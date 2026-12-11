@@ -31,7 +31,7 @@ export const viewport = {
     { media: '(prefers-color-scheme: dark)', color: '#0A0910' },
   ],
 };
-const initTheme = "try{var a=localStorage.getItem('forsa-appearance');if(!['system','light','dark','purple'].includes(a))a='system';document.documentElement.dataset.theme=a==='system'?(matchMedia('(prefers-color-scheme:dark)').matches?'dark':'light'):a;var l=localStorage.getItem('forsa-language');if(l==='ar'||l==='en'){document.documentElement.lang=l;document.documentElement.dir=l==='ar'?'rtl':'ltr'}}catch(e){}";
+const initTheme = "try{var a=localStorage.getItem('forsa-appearance');if(!['system','light','dark','purple'].includes(a))a='system';document.documentElement.dataset.theme=a==='system'?(matchMedia('(prefers-color-scheme:dark)').matches?'dark':'light'):a;var q=new URLSearchParams(location.search).get('lang');var l=q==='ar'||q==='en'?q:localStorage.getItem('forsa-language');if(l==='ar'||l==='en'){document.documentElement.lang=l;document.documentElement.dir=l==='ar'?'rtl':'ltr'}}catch(e){}";
 export default function Layout({ children }) {
   return <html lang="en" suppressHydrationWarning><head><script dangerouslySetInnerHTML={{ __html: initTheme }} /></head><body>{children}<ShareButton /></body></html>;
 }

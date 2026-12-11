@@ -29,8 +29,8 @@ export default function Home({initialPath='/'}){
  const [ar,A]=useState(false),[page,P]=useState(initial.page),[user,U]=useState(null),[admin,AD]=useState(false),[profile,PR]=useState(blankProfile),[ops,O]=useState([]),[saved,S]=useState([]),[apps,AP]=useState([]),[audit,AU]=useState([]),[busy,B]=useState(true),[notice,N]=useState(''),[error,E]=useState(''),[query,Q]=useState(initial.query||''),[category,C]=useState(initial.category||''),[country,CO]=useState(initial.country||''),[selected,SEL]=useState(null),[mode,M]=useState(initial.mode||'login'),[email,EM]=useState(''),[password,PW]=useState(''),[draft,D]=useState(empty),[editing,ED]=useState(null),[confirmed,CF]=useState(false),[firstName,FN]=useState(''),[lastName,LN]=useState(''),[otp,OTP]=useState(''),[oauthPending,setOAuthPending]=useState(false);
  const pwa=usePwa();
  const [languageReady,setLanguageReady]=useState(false);const localeSyncRef=useRef('');
- useEffect(()=>{try{const lang=localStorage.getItem('forsa-language');if(lang==='ar'||lang==='en')A(lang==='ar')}catch{}setLanguageReady(true)},[]);
- useEffect(()=>{if(languageReady)try{localStorage.setItem('forsa-language',ar?'ar':'en')}catch{}},[ar,languageReady]);
+ useEffect(()=>{try{const urlLang=new URLSearchParams(window.location.search).get('lang');const lang=urlLang==='ar'||urlLang==='en'?urlLang:localStorage.getItem('forsa-language');if(lang==='ar'||lang==='en')A(lang==='ar')}catch{}setLanguageReady(true)},[]);
+ useEffect(()=>{if(!languageReady)return;try{const lang=ar?'ar':'en';localStorage.setItem('forsa-language',lang);document.documentElement.lang=lang;document.documentElement.dir=lang==='ar'?'rtl':'ltr';const url=new URL(window.location.href);if(url.searchParams.get('lang')!==lang){url.searchParams.set('lang',lang);window.history.replaceState(window.history.state,'',url.toString())}}catch{}},[ar,languageReady]);
 
  const [allCountries,setAllCountries]=useState(false);
  const [appearance,setAppearance]=useState('system');
