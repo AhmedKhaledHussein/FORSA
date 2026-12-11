@@ -6,7 +6,6 @@ const read = path => readFileSync(new URL(path, import.meta.url), 'utf8');
 const admin = read('../app/admin-console.jsx');
 const workspace = read('../app/workspace-tools.jsx');
 const home = read('../app/home-client.jsx');
-const migrations = read('../supabase/migrations/');
 
 test('opportunity operations use secure paginated RPCs and explicit review decisions', () => {
   assert.ok(admin.includes('export function AdminOpportunityTable'));
