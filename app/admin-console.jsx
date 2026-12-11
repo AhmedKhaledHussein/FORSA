@@ -89,6 +89,7 @@ export function AdminDashboard({db,user,t,ar,go}){
  const m=data?.metrics||{},n=data?.notifications||{};const qualityCount=quality?['missing_official_url','missing_source','missing_deadline','missing_organization','unverified_active','possible_duplicates'].reduce((sum,key)=>sum+(Number(quality[key])||0),0):null;
  const actions=[
   {key:'review',icon:'review',label:t('Opportunities awaiting review','فرص تنتظر المراجعة'),count:m.opportunities_pending||0,to:'admin-review',tone:'warning'},
+  {key:'changes',icon:'review',label:t('Opportunities awaiting corrections','فرص بانتظار التعديلات'),count:m.opportunities_changes_requested||0,to:'admin-opportunities',tone:'warning'},
   {key:'reports',icon:'flag',label:t('Open user reports','بلاغات المستخدمين المفتوحة'),count:m.reports_open||0,to:'admin-reports',tone:'danger'},
   {key:'sources',icon:'database',label:t('Sources needing manual review','مصادر تحتاج مراجعة يدوية'),count:m.sources_need_review||0,to:'admin-sources',tone:'warning'},
   {key:'quality',icon:'alert',label:t('Data quality flags','ملاحظات جودة البيانات'),count:qualityCount,to:'admin-quality',tone:'info'},
@@ -108,6 +109,7 @@ export function AdminDashboard({db,user,t,ar,go}){
    <StatCard icon="activity" label={t('Applications tracked','التقديمات المتابعة')} value={loading?'…':fmt(m.applications_total,ar)} detail={t('Saved opportunities: ','الفرص المحفوظة: ')+fmt(m.saved_total,ar)} onClick={()=>go('admin-analytics')}/>
    <StatCard icon="bell" label={t('Notification failures','فشل الإشعارات')} value={loading?'…':fmt(m.notification_failed,ar)} detail={t('Pending: ','قيد المعالجة: ')+fmt(m.notification_pending,ar)} tone="rose" onClick={()=>go('admin-notifications')}/>
    <StatCard icon="panels" label={t('All opportunities','إجمالي الفرص')} value={loading?'…':fmt(m.opportunities_total,ar)} detail={t('Drafts: ','المسودات: ')+fmt(m.opportunities_draft,ar)} onClick={()=>go('admin-opportunities')}/>
+   <StatCard icon="archive" label={t('Archived opportunities','الفرص المؤرشفة')} value={loading?'…':fmt(m.opportunities_archived,ar)} detail={t('Hidden from public discovery','مخفية عن عرض المستخدمين')} onClick={()=>go('admin-opportunities')}/>
   </div>
   <div className="admin-dashboard-grid">
    <section className="admin-card admin-trend-card"><div className="admin-card-heading"><div><h2>{t('Platform activity','نشاط المنصة')}</h2><p>{t('Daily registrations, opportunity publishing and application updates','التسجيلات اليومية والفرص الجديدة وتحديثات التقديم')}</p></div><span className="admin-card-period">{days} {t('days','يوم')}</span></div>{loading?<div className="admin-skeleton"/>:<TrendChart rows={data?.daily||[]} ar={ar}/>}</section>
