@@ -5,3 +5,5 @@ test('super admin can access every admin page',()=>assert.equal(canAccessAdminPa
 test('editor is limited to own opportunity workspace',()=>{assert.equal(canAccessAdminPage('admin-opportunities','editor',['opportunities.edit_own']),true);assert.equal(canAccessAdminPage('admin-review','editor',['opportunities.edit_own']),false)});
 test('admin access follows granted page permissions',()=>{assert.equal(canAccessAdminPage('admin-sources','admin',['sources.manage']),true);assert.equal(canAccessAdminPage('admin-sources','admin',[]),false)});
 test('page permissions are explicit',()=>assert.equal(permissionForAdminPage('admin-analytics','admin'),'analytics.view'));
+
+test('master data pages use catalog management permission',()=>{for(const page of ['admin-skills','admin-languages','admin-education','admin-majors'])assert.equal(canAccessAdminPage(page,'admin',['catalog.manage']),true)});
