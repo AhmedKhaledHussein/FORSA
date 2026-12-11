@@ -123,3 +123,8 @@ test('enabled category master data drives public discovery and custom category r
   assert.ok(home.includes('activeCategories.map(c=>'));
   assert.ok(home.includes("descriptions[c]?.[ar?1:0]"));
 });
+
+test('admin opportunity filters use the same dynamic category catalog', () => {
+  assert.ok(admin.includes('categories.length?categories:'));
+  assert.ok(home.includes('categories={activeCategories}'));
+});
