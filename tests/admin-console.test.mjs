@@ -110,9 +110,9 @@ test('source owner writes an empty string instead of null when unassigned', () =
 });
 
 test('master data catalog drives profile and opportunity field suggestions', () => {
-  assert.ok(home.includes("catalogOptions('education_level')"));
-  assert.ok(home.includes("catalogOptions('skill')"));
-  assert.ok(home.includes("catalogOptions('language')"));
+  assert.ok(home.includes("['education_level','education_level']"));
+  assert.ok(home.includes("['skills','skill']"));
+  assert.ok(home.includes("['languages','language']"));
   assert.ok(home.includes('categoryCatalog.filter(x=>x.enabled)'));
   assert.ok(home.includes("'profile-'+field+'-options'"));
 });
