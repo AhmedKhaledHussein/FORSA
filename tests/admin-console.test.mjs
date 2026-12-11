@@ -55,3 +55,9 @@ test('opportunities support reversible archive and restore actions', () => {
   assert.ok(admin.includes("bulk('archive')"));
   assert.ok(admin.includes("bulk('restore')"));
 });
+
+test('roles directory uses a server-side staff-only filter', () => {
+  assert.ok(workspace.includes("p_role:rolesOnly?'staff':''"));
+  const sql = read('../supabase/migrations/20261211202123_admin_user_directory_staff_filter.sql');
+  assert.ok(sql.includes("p_role='staff' and coalesce(m.role,'user')<>'user'"));
+});
