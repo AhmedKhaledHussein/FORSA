@@ -7,6 +7,8 @@ const light=await readFile('public/brand/symbol-light.svg','utf8');
 const star=svg.match(/<path fill="#F5F2FF" d="([^"]+)"/)?.[1];
 if(!star)throw Error('Official brand star missing');
 const render=async (size,mode,maskable=false)=>{const bg=mode==='light'?'#FFFFFF':'#0A0910';const art=mode==='light'?light:svg;const extent=Math.floor(size*(maskable?.56:.70));const layer=await sharp(Buffer.from(art),{density:Math.max(72,Math.ceil(extent/250*72)+12)}).resize(extent,extent,{fit:'contain',background:'#00000000'}).png().toBuffer();return sharp({create:{width:size,height:size,channels:4,background:bg}}).composite([{input:layer,gravity:'center'}]).png().toBuffer()};
+// Root favicons are tightly cropped from the official SVG and retain full alpha transparency.
+const renderTransparent=async size=>sharp(Buffer.from(svg),{density:512}).trim({background:{r:0,g:0,b:0,alpha:0},threshold:0}).resize(size-4,size-4,{fit:'contain',background:{r:0,g:0,b:0,alpha:0}}).extend({top:2,bottom:2,left:2,right:2,background:{r:0,g:0,b:0,alpha:0}}).png().toBuffer();
 for(const mode of ['light','dark']){
  for(const size of [192,512,1024,2048])await writeFile('public/pwa/icon-'+mode+'-'+size+'.png',await render(size,mode));
  for(const size of [192,512])await writeFile('public/pwa/maskable-icon-'+mode+'-'+size+'.png',await render(size,mode,true));
@@ -21,7 +23,7 @@ await writeFile('public/pwa/notification-badge.png',await sharp(Buffer.from(mono
 await writeFile('public/pwa/icon.svg',svg);
 // Build a standards-compliant multi-resolution ICO so crawlers and browsers can select a suitable raster size.
 const icoSizes=[16,32,48,64,128,256];
-const icoImages=await Promise.all(icoSizes.map(size=>render(size,'dark')));
+const icoImages=await Promise.all(icoSizes.map(size=>renderTransparent(size)));
 const icoHeader=Buffer.alloc(6+icoSizes.length*16);
 icoHeader.writeUInt16LE(0,0);icoHeader.writeUInt16LE(1,2);icoHeader.writeUInt16LE(icoSizes.length,4);
 let icoOffset=icoHeader.length;
@@ -36,7 +38,8 @@ await writeFile('public/pwa/favicon.ico',multiIco);
 // Publish the same official FORSA symbol in conventional root paths used by browsers and link-preview crawlers.
 await writeFile('public/favicon.ico',multiIco);
 await writeFile('public/favicon.svg',svg);
-for(const size of [32,48,96])await writeFile('public/favicon-'+size+'x'+size+'.png',await render(size,'dark'));
+await writeFile('public/favicon-transparent.png',await renderTransparent(512));
+for(const size of [32,48,96])await writeFile('public/favicon-'+size+'x'+size+'.png',await renderTransparent(size));
 await writeFile('public/apple-touch-icon.png',await render(180,'dark'));
 const sw=await readFile('scripts/service-worker.template.js','utf8');
 const hash=createHash('sha256').update(sw);
