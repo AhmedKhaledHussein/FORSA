@@ -10,7 +10,6 @@ const render=async (size,mode,maskable=false)=>{const bg=mode==='light'?'#FFFFFF
 // Root favicons are tightly cropped from the official SVG and retain full alpha transparency.
 const renderTransparent=async size=>sharp(Buffer.from(svg),{density:512}).trim({background:{r:0,g:0,b:0,alpha:0},threshold:0}).resize(size-4,size-4,{fit:'contain',background:{r:0,g:0,b:0,alpha:0}}).extend({top:2,bottom:2,left:2,right:2,background:{r:0,g:0,b:0,alpha:0}}).png().toBuffer();
 // Root favicons are tightly cropped from the official SVG and retain full alpha transparency.
-const renderTransparent=async size=>sharp(Buffer.from(svg),{density:512}).trim({background:{r:0,g:0,b:0,alpha:0},threshold:0}).resize(size-4,size-4,{fit:'contain',background:{r:0,g:0,b:0,alpha:0}}).extend({top:2,bottom:2,left:2,right:2,background:{r:0,g:0,b:0,alpha:0}}).png().toBuffer();
 for(const mode of ['light','dark']){
  for(const size of [192,512,1024,2048])await writeFile('public/pwa/icon-'+mode+'-'+size+'.png',await render(size,mode));
  for(const size of [192,512])await writeFile('public/pwa/maskable-icon-'+mode+'-'+size+'.png',await render(size,mode,true));
