@@ -40,7 +40,7 @@ async function loadOgFonts(site) {
 
 function renderText(value, isArabic, style = {}) {
   if (!isArabic) return h('div', { style }, value);
-  const words = safeText(value, 240).split(/\\s+/).filter(Boolean);
+  const words = safeText(value, 240).split(/\s+/).filter(Boolean);
   return h('div', {
     style: {
       ...style, display: 'flex', flexWrap: 'wrap', flexDirection: 'row',
