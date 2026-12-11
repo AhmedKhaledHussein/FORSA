@@ -206,3 +206,15 @@ html[data-theme=purple] .tools-page .tool-art{background:linear-gradient(140deg,
 @media(max-width:850px){.resource-page.tools-page .tools-grid{grid-template-columns:repeat(2,minmax(0,1fr))}.resource-page.tools-page .tool-featured,.resource-page.tools-page .tool-wide{grid-column:1/-1}.resource-page.tools-page .tool-card{min-height:290px}.resource-page.tools-page .tool-wide{min-height:180px}.resource-page.tools-page .tool-art{min-height:155px}}
 @media(max-width:480px){.resource-page.tools-page .tools-grid{grid-template-columns:minmax(0,1fr);gap:12px}.resource-page.tools-page .tool-card,.resource-page.tools-page .tool-featured,.resource-page.tools-page .tool-wide{grid-column:1;grid-template-columns:1fr;min-height:0;display:flex}.resource-page.tools-page .tool-featured .tool-art{order:0}.resource-page.tools-page .tool-art{min-height:155px}.resource-page.tools-page .tool-copy{padding:18px}.app > header.public-header{gap:8px;padding-inline:12px}.app > header.public-header .headerActions{gap:4px}}
 @media(prefers-reduced-motion:reduce){.resource-page.tools-page .tool-illustration{transition:none;transform:none!important}}
+
+/* Brand mark: same vector geometry, contrasting star on pale surfaces. */
+html[data-theme=light] img[src="/brand/symbol.svg"]{content:url("/brand/symbol-light.svg")}
+html[data-theme=light] .site-footer img[src="/brand/symbol.svg"]{content:url("/brand/symbol.svg")}
+@media(prefers-color-scheme:light){html:not([data-theme]) img[src="/brand/symbol.svg"]{content:url("/brand/symbol-light.svg")}html:not([data-theme]) .site-footer img[src="/brand/symbol.svg"]{content:url("/brand/symbol.svg")}}
+/* Arabic uses native connected shaping, never tracking intended for Latin capitals. */
+html[lang=ar] body{font-family:Alexandria,"Noto Sans Arabic",Tahoma,sans-serif}
+html[lang=ar] :lang(ar){letter-spacing:normal!important;word-spacing:normal;font-kerning:normal;font-variant-ligatures:normal;font-feature-settings:normal}
+html[lang=ar] .brand b{white-space:nowrap;letter-spacing:normal;font-weight:700;line-height:1.5}
+html[lang=ar] .brand img{flex-shrink:0}
+html[lang=ar] .eyebrow,html[lang=ar] .about-kicker,html[lang=ar] .sidebar-label,html[lang=ar] .visual-caption{text-transform:none}
+html[lang=ar] h1,html[lang=ar] h2,html[lang=ar] h3,html[lang=ar] p,html[lang=ar] nav button{word-break:normal}
