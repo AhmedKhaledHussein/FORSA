@@ -153,3 +153,11 @@ test('expired and suspended records are rejected even if a backend response unex
   globalThis.fetch = async () => new Response(JSON.stringify([suspended]), { status: 200, headers: { 'content-type': 'application/json' } });
   assert.equal(await getPublicOpportunity(uuid), null);
 });
+
+test('private routes do not advertise a public Open Graph or Twitter image', async () => {
+  process.env.NEXT_PUBLIC_SITE_URL = 'https://forrsa.vercel.app';
+  const metadata = await generateShareMetadata('/workspace', { lang: 'ar' });
+  assert.equal(metadata.robots.index, false);
+  assert.equal(metadata.openGraph.images, undefined);
+  assert.equal(metadata.twitter.images, undefined);
+});
