@@ -7,3 +7,5 @@ test('admin access follows granted page permissions',()=>{assert.equal(canAccess
 test('page permissions are explicit',()=>assert.equal(permissionForAdminPage('admin-analytics','admin'),'analytics.view'));
 
 test('master data pages use catalog management permission',()=>{for(const page of ['admin-skills','admin-languages','admin-education','admin-majors'])assert.equal(canAccessAdminPage(page,'admin',['catalog.manage']),true)});
+
+test('only Super Admin can open the permission matrix',()=>{assert.equal(canAccessAdminPage('admin-permissions','super_admin',[]),true);assert.equal(canAccessAdminPage('admin-permissions','admin',['roles.manage']),false);assert.equal(canAccessAdminPage('admin-permissions','editor',['roles.manage']),false)});
