@@ -1,4 +1,4 @@
-import Home from '../page';
+import Home from '../home-client';
 import { generateShareMetadata } from '../../lib/share-metadata.mjs';
 
 export async function generateMetadata({ params, searchParams }) {

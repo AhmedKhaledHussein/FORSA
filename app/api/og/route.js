@@ -3,9 +3,9 @@ import React from 'react';
 import { getShareContent, getSiteUrl } from '../../../lib/share-metadata.mjs';
 
 export const runtime = 'edge';
+const size = { width: 1200, height: 630 };
 const h = React.createElement;
 const safeText = (value, max = 150) => String(value || '').replace(/\s+/g, ' ').trim().slice(0, max);
-const categoryTypes = new Set(['scholarship', 'internship', 'job', 'course', 'program', 'competition', 'opportunities']);
 
 export async function GET(request) {
   const url = new URL(request.url);
