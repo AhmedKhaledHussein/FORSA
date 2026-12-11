@@ -161,3 +161,16 @@ test('private routes do not advertise a public Open Graph or Twitter image', asy
   assert.equal(metadata.openGraph.images, undefined);
   assert.equal(metadata.twitter.images, undefined);
 });
+
+test('social preview content retains safe category filters for visual context', async () => {
+  const info = await getShareContent({
+    pathname: '/jobs',
+    lang: 'ar',
+    searchParams: { q: 'مهندس برمجيات', country: 'مصر', category: 'تقنية' },
+  });
+  assert.equal(info.filters.q, 'مهندس برمجيات');
+  assert.equal(info.filters.country, 'مصر');
+  assert.equal(info.filters.category, 'تقنية');
+  assert.match(info.description, /مهندس برمجيات/);
+  assert.match(info.description, /مصر/);
+});
