@@ -1,0 +1,4 @@
+import test from 'node:test';import assert from 'node:assert/strict';import {readFileSync} from 'node:fs';
+const css=readFileSync(new URL('../app/experience.css',import.meta.url),'utf8');
+test('resource section reset does not override horizontal centering',()=>{assert.ok(css.includes('.resource-page section{margin-block:0}'));assert.ok(css.includes('.about-page section{margin-block:0}'));assert.ok(css.includes('.resource-page section.resource-inner,.about-page section.about-inner{margin-block:0;margin-inline:auto}'));assert.ok(!css.includes('.resource-page section{margin:0}'));});
+test('resource tool grid has explicit desktop and mobile spans',()=>{assert.ok(css.includes('grid-template-columns:repeat(12,minmax(0,1fr))'));assert.ok(css.includes('.resource-page .tool-featured{grid-column:span 8'));assert.ok(css.includes('.resource-page .tool-card:last-child,.resource-page .tool-featured{grid-column:1'));});
