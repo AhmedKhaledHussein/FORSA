@@ -9,8 +9,8 @@
   --forsa-warning: #A15C00;
   --forsa-error: #C73549;
   --forsa-info: #2563EB;
-  --font-ar: "Alexandria", sans-serif;
-  --font-en: "Outfit", sans-serif;
+  --font-ar: "IBM Plex Sans Arabic","IBM Plex Sans Arabic Fallback",sans-serif;
+  --font-en: "IBM Plex Sans Arabic","IBM Plex Sans Arabic Fallback",sans-serif;
   --radius: 12px;
   --space-unit: 4px;
 }
