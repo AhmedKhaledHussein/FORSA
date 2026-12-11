@@ -19,10 +19,24 @@ const mono=svg.replace(/fill="url\(#(?:g|h)\)"/g,'fill="#FFFFFF"').replace('fill
 await writeFile('public/pwa/monochrome-icon.svg',mono);
 await writeFile('public/pwa/notification-badge.png',await sharp(Buffer.from(mono),{density:192}).resize(96,96,{fit:'contain',background:'#00000000'}).png().toBuffer());
 await writeFile('public/pwa/icon.svg',svg);
-const ico=await render(48,'dark');const header=Buffer.alloc(22);header.writeUInt16LE(1,2);header.writeUInt16LE(1,4);header[6]=48;header[7]=48;header.writeUInt16LE(1,10);header.writeUInt16LE(32,12);header.writeUInt32LE(ico.length,14);header.writeUInt32LE(22,18);await writeFile('public/pwa/favicon.ico',Buffer.concat([header,ico]));
-// Publish standard root-level icons for browsers and social crawlers that request /favicon.ico directly.
-await writeFile('public/favicon.ico',Buffer.concat([header,ico]));
+// Build a standards-compliant multi-resolution ICO so crawlers and browsers can select a suitable raster size.
+const icoSizes=[16,32,48,64,128,256];
+const icoImages=await Promise.all(icoSizes.map(size=>render(size,'dark')));
+const icoHeader=Buffer.alloc(6+icoSizes.length*16);
+icoHeader.writeUInt16LE(0,0);icoHeader.writeUInt16LE(1,2);icoHeader.writeUInt16LE(icoSizes.length,4);
+let icoOffset=icoHeader.length;
+for(let i=0;i<icoSizes.length;i++){
+ const size=icoSizes[i],data=icoImages[i],entry=6+i*16;
+ icoHeader[entry]=size===256?0:size;icoHeader[entry+1]=size===256?0:size;
+ icoHeader[entry+2]=0;icoHeader[entry+3]=0;icoHeader.writeUInt16LE(1,entry+4);icoHeader.writeUInt16LE(32,entry+6);
+ icoHeader.writeUInt32LE(data.length,entry+8);icoHeader.writeUInt32LE(icoOffset,entry+12);icoOffset+=data.length;
+}
+const multiIco=Buffer.concat([icoHeader,...icoImages]);
+await writeFile('public/pwa/favicon.ico',multiIco);
+// Publish the same official FORSA symbol in conventional root paths used by browsers and link-preview crawlers.
+await writeFile('public/favicon.ico',multiIco);
 await writeFile('public/favicon.svg',svg);
+for(const size of [32,48,96])await writeFile('public/favicon-'+size+'x'+size+'.png',await render(size,'dark'));
 await writeFile('public/apple-touch-icon.png',await render(180,'dark'));
 const sw=await readFile('scripts/service-worker.template.js','utf8');
 const hash=createHash('sha256').update(sw);
