@@ -47,3 +47,11 @@ test('admin sidebar exposes searchable grouped navigation and master data pages'
     assert.ok(home.includes(page));
   }
 });
+
+test('opportunities support reversible archive and restore actions', () => {
+  const sql = read('../supabase/migrations/20261211201822_admin_opportunity_archive.sql');
+  assert.ok(sql.includes("'archived'::text"));
+  assert.ok(sql.includes("p_action not in ('suspend','request_review','expire','archive','restore')"));
+  assert.ok(admin.includes("bulk('archive')"));
+  assert.ok(admin.includes("bulk('restore')"));
+});
