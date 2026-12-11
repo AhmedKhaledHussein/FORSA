@@ -7,6 +7,21 @@
 - Unique delivery tracking in `public.welcome_email_deliveries`.
 - Existing `forsa-notifications` Push function is not modified.
 
+## SMTP prerequisite (required on this Free project)
+
+This project is on the Supabase Free plan and was created after 3 June 2026. New Free projects cannot customize Auth email templates while using Supabase's default SMTP provider. Configure custom SMTP first, then apply the templates.
+
+Recommended provider: Resend.
+
+- Host: `smtp.resend.com`
+- Port: `465`
+- Username: `resend`
+- Password: a Resend API key
+- Sender email: an address on a domain verified in Resend
+- Sender name: `FORSA | فرصة`
+
+Do not use `forrsa.vercel.app` as the sender domain; it is a Vercel-hosted app domain, not a DNS domain you control. The sender domain must be verified with Resend. Configure this under Supabase Authentication → Email → SMTP Settings. See [Supabase custom SMTP](https://supabase.com/docs/guides/auth/auth-smtp) and [Resend's Supabase SMTP guide](https://resend.com/docs/send-with-supabase-smtp).
+
 ## Apply Supabase Auth templates
 Supabase's hosted Auth configuration is managed through the Supabase Management API. The API requires a Supabase Personal Access Token; it is not the project's publishable key.
 
@@ -14,6 +29,15 @@ Supabase's hosted Auth configuration is managed through the Supabase Management 
 2. Create the token in Supabase Account → Access Tokens. Never commit or paste it into chat.
 3. Open GitHub Actions → **Apply FORSA Supabase email templates** → **Run workflow**.
 4. The workflow updates only email subjects, HTML bodies, and the seven security-notification enabled flags. It leaves SMTP, Site URL, and redirect allowlists unchanged.
+
+If GitHub Actions is unavailable, run the same script locally from the repository root with Node.js 22 after pulling `main`. In zsh, enter the token without putting it in shell history:
+
+```sh
+read -s "SUPABASE_ACCESS_TOKEN?Supabase Personal Access Token: "; echo
+export SUPABASE_ACCESS_TOKEN
+node scripts/apply-supabase-auth-email-templates.mjs
+unset SUPABASE_ACCESS_TOKEN
+```
 
 ## Configure the welcome sender
 Add these Edge Function secrets in Supabase:
