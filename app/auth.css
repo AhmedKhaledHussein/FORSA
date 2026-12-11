@@ -70,6 +70,7 @@ html[lang=en] .auth-form-panel{direction:ltr}
 .auth-support{margin-top:30px;padding-top:18px;border-top:1px solid #30273c;text-align:center;color:#81778e;font-size:10px}
 .auth-support a{color:#b99aff;text-decoration:none;margin-inline-start:4px}
 .auth-support a:hover{text-decoration:underline}
+html[lang=ar] .auth-visual{direction:rtl;text-align:right}html[lang=ar] .auth-visual-footer{letter-spacing:0}
 html[data-theme=light] .auth-experience{background:#fff;border-color:#e2d9f0;box-shadow:0 24px 70px #34205d18}
 html[data-theme=light] .auth-form-panel{background:linear-gradient(155deg,#fff,#faf8ff);color:#281d3c}
 html[data-theme=light] .auth-form-heading h1{color:#21172f}
