@@ -214,8 +214,12 @@ export async function GET(request) {
   const metaItems = opportunity ? [
     opportunity.organization,
     opportunity.country,
-    opportunity.deadlineAt ? (isArabic ? 'آخر موعد: ' + new Date(opportunity.deadlineAt).toLocaleDateString('ar-EG') : 'Deadline: ' + new Date(opportunity.deadlineAt).toLocaleDateString('en-US')) : '',
-  ].filter(Boolean).slice(0, 3) : [];
+    opportunity.deadlineAt ? (isArabic ? 'آخر موعد للتقديم: ' + new Date(opportunity.deadlineAt).toLocaleDateString('ar-EG') : 'Deadline: ' + new Date(opportunity.deadlineAt).toLocaleDateString('en-US')) : '',
+  ].filter(Boolean).slice(0, 3) : [
+    info.filters?.q ? (isArabic ? 'بحث: ' + info.filters.q : 'Search: ' + info.filters.q) : '',
+    info.filters?.country ? (isArabic ? 'الدولة: ' + info.filters.country : 'Country: ' + info.filters.country) : '',
+    info.filters?.category ? (isArabic ? 'التصنيف: ' + info.filters.category : 'Category: ' + info.filters.category) : '',
+  ].filter(Boolean).slice(0, 3);
   const root = h('div', {
     style: {
       width: WIDTH, height: HEIGHT, display: 'flex', flexDirection: 'column', position: 'relative',
@@ -242,8 +246,8 @@ export async function GET(request) {
         renderText(categoryLabel, isArabic, { width: '100%', fontSize: 17, fontWeight: 700, color: theme.accent, letterSpacing: isArabic ? 0 : 2 }),
         renderText(visualTitle, isArabic, { width: '100%', fontSize: titleSize, fontWeight: 700, lineHeight: isArabic ? 1.38 : 1.22, maxHeight: 176, overflow: 'hidden', color: '#FFFFFF' }),
         renderText(description, isArabic, { width: '100%', fontSize: isArabic ? 20 : 22, fontWeight: 400, lineHeight: isArabic ? 1.58 : 1.45, maxHeight: 112, overflow: 'hidden', color: '#D0C8E5' }),
-        opportunity ? h('div', { style: { display: 'flex', flexWrap: 'wrap', gap: 9, marginTop: 4, direction: isArabic ? 'rtl' : 'ltr' } },
-          ...metaItems.map((item, index) => h('div', { key: String(index), style: { display: 'flex', padding: '8px 13px', borderRadius: 999, background: 'rgba(255,255,255,.08)', border: '1px solid rgba(255,255,255,.12)', color: '#E5DFFF', fontSize: 15, maxWidth: 280 } }, safeText(item, 48))),
+        metaItems.length ? h('div', { style: { display: 'flex', flexWrap: 'wrap', gap: 9, marginTop: 5, direction: isArabic ? 'rtl' : 'ltr' } },
+          ...metaItems.map((item, index) => h('div', { key: String(index), style: { display: 'flex', padding: '8px 13px', borderRadius: 999, background: 'rgba(255,255,255,.08)', border: '1px solid rgba(255,255,255,.12)', color: '#F0EBFF', fontSize: 14, maxWidth: 280 } }, safeText(item, 48))),
         ) : null,
       ),
       h('div', { style: { width: 318, display: 'flex', alignItems: 'center', justifyContent: 'center' } }, visual),
