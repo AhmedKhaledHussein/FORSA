@@ -306,6 +306,7 @@ export function AdminOpportunityTable({db,user,t,ar,reviewOnly=false,categoryOnl
  const [rows,setRows]=useState([]),[total,setTotal]=useState(0),[offset,setOffset]=useState(0),[reloadKey,setReloadKey]=useState(0),[status,setStatus]=useState(''),[category,setCategory]=useState(categoryOnly||''),[searchInput,setSearchInput]=useState(''),[search,setSearch]=useState(''),[selected,setSelected]=useState([]),[expanded,setExpanded]=useState(''),[loading,setLoading]=useState(true),[busy,setBusy]=useState(''),[error,setError]=useState(''),[notice,setNotice]=useState(''),[review,setReview]=useState(null),[reviewNote,setReviewNote]=useState('');
  useEffect(()=>{const timer=window.setTimeout(()=>{setSearch(searchInput.trim());setOffset(0)},250);return()=>window.clearTimeout(timer)},[searchInput]);
  useEffect(()=>{setOffset(0);setCategory(categoryOnly||'');setSelected([])},[categoryOnly,reviewOnly]);
+ useEffect(()=>{setSelected([])},[status,category,search,offset]);
  async function load(){
   setLoading(true);setError('');
   const r=await db.rpc('forsa_admin_opportunities',{p_limit:pageSize,p_offset:offset,p_status:reviewOnly?null:(status||null),p_category:categoryOnly||category||null,p_query:search,p_review_only:reviewOnly});
@@ -317,7 +318,7 @@ export function AdminOpportunityTable({db,user,t,ar,reviewOnly=false,categoryOnl
   if(!selected.length||!window.confirm(t('Apply this action to the selected opportunities?','تأكيد تنفيذ الإجراء على الفرص المحددة؟')))return;
   setBusy('bulk');setError('');setNotice('');
   const r=await db.rpc('forsa_admin_bulk_opportunities',{p_ids:selected,p_action:action});
-  if(r.error)setError(errorText(r.error));else{setNotice(t('Updated records: ','السجلات التي تم تحديثها: ')+fmt(r.data,ar));await load();await onRefresh?.()}
+  if(r.error)setError(errorText(r.error));else{setSelected([]);setNotice(t('Updated records: ','السجلات التي تم تحديثها: ')+fmt(r.data,ar));await load();await onRefresh?.()}
   setBusy(''); 
  }
  async function submitReview(){
