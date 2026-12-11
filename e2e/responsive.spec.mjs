@@ -1,0 +1,23 @@
+import {test,expect} from '@playwright/test';
+const widths=[320,360,375,390,393,414,430,480,768,1024,1280,1440,1920];
+const publicPages=['/','/opportunities','/about','/contact','/for-business','/tools','/tools/cv-builder','/login','/register','/faq','/countries','/organizations'];
+for(const width of widths)for(const lang of ['en','ar'])test('responsive public '+width+' '+lang,async({page})=>{
+ await page.setViewportSize({width,height:900});
+ await page.addInitScript(({lang,width})=>{localStorage.setItem('forsa-language',lang);localStorage.setItem('forsa-appearance',width%2?'dark':'light')},{lang,width});
+ for(const route of publicPages){
+  await page.goto(route,{waitUntil:'domcontentloaded'});await expect(page.locator('html')).toHaveAttribute('lang',lang);
+  await expect(page.locator('main')).toBeVisible();
+  const size=await page.evaluate(()=>({actual:document.documentElement.scrollWidth,viewport:innerWidth}));
+  expect(size.actual,route+' '+width+' '+lang).toBeLessThanOrEqual(size.viewport+2);
+ }
+});
+test('PWA manifest, service worker, offline page and generated icons',async({page,request})=>{
+ const response=await request.get('/manifest.webmanifest');expect(response.ok()).toBeTruthy();const manifest=await response.json();expect(manifest.id).toBe('/');expect(manifest.display).toBe('standalone');
+ for(const icon of manifest.icons){const r=await request.get(icon.src);expect(r.ok()).toBeTruthy();expect(r.headers()['content-type']).toContain('image/png')}
+ await page.goto('/');await page.evaluate(()=>navigator.serviceWorker.ready.then(()=>true));await expect.poll(()=>page.evaluate(()=>!!navigator.serviceWorker.controller)).toBeTruthy();
+ await expect(page.locator('link[rel=manifest]')).toHaveCount(1);
+ await page.context().setOffline(true);await page.goto('/about');await expect(page.getByText("You're offline")).toBeVisible();await page.context().setOffline(false);
+});
+test('system and purple appearance, mobile dock and guest protected route',async({page})=>{
+ await page.setViewportSize({width:390,height:844});await page.emulateMedia({colorScheme:'dark'});await page.addInitScript(()=>localStorage.setItem('forsa-appearance','system'));await page.goto('/');await expect(page.locator('html')).toHaveAttribute('data-theme','dark');await expect(page.locator('.mobile-nav')).toBeVisible();await page.emulateMedia({colorScheme:'light'});await expect(page.locator('html')).toHaveAttribute('data-theme','light');await page.goto('/workspace/notifications');await expect(page.getByRole('heading',{name:'Sign in to continue'})).toBeVisible();
+});

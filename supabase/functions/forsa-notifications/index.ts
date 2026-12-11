@@ -2,7 +2,7 @@ import {createClient} from 'npm:@supabase/supabase-js@2.120.0';
 import webpush from 'npm:web-push@3.6.7';
 
 const env=(name:string)=>Deno.env.get(name)||'';
-const allowedOrigins=new Set((env('FORSA_ALLOWED_ORIGINS')||'https://forsa-git-main-oka7med.vercel.app,https://forsa-oka7med.vercel.app').split(',').map(x=>x.trim()).filter(Boolean));
+const allowedOrigins=new Set((env('FORSA_ALLOWED_ORIGINS')||'https://forrsa.vercel.app,https://forsa-git-main-oka7med.vercel.app,https://forsa-oka7med.vercel.app').split(',').map(x=>x.trim()).filter(Boolean));
 const vapid={publicKey:env('FORSA_VAPID_PUBLIC_KEY'),privateKey:env('FORSA_VAPID_PRIVATE_KEY'),subject:env('FORSA_VAPID_SUBJECT')};
 const pushConfigured=(()=>{try{webpush.setVapidDetails(vapid.subject,vapid.publicKey,vapid.privateKey);return true}catch{return false}})();
 const svcKey=env('SUPABASE_SERVICE_ROLE_KEY')||(()=>{try{return JSON.parse(env('SUPABASE_SECRET_KEYS')).default||''}catch{return ''}})();
@@ -47,7 +47,7 @@ async function sendOne(r:any){
 async function processQueue(){if(!pushConfigured)throw new InputError('Configure Web Push credentials first',503);const prepared=expect(await svc.rpc('forsa_prepare_notification_campaigns',{p_limit:5}));const reminders=expect(await svc.rpc('forsa_enqueue_deadline_reminders'));const claimed=expect(await svc.rpc('forsa_claim_notification_recipients',{p_limit:10}))||[];await Promise.allSettled(claimed.map(sendOne));await svc.rpc('forsa_complete_notification_campaigns');await svc.rpc('forsa_cleanup_notification_rate_limits');return {prepared,reminders,claimed:claimed.length,metrics:expect(await svc.rpc('forsa_notification_metrics'))}}
 Deno.serve(async req=>{
  const origin=req.headers.get('origin')||'';
- const cors={'Access-Control-Allow-Origin':allowedOrigins.has(origin)?origin:'https://forsa-git-main-oka7med.vercel.app','Access-Control-Allow-Headers':'authorization, apikey, content-type, x-client-info, x-forsa-worker','Access-Control-Allow-Methods':'POST, OPTIONS','Vary':'Origin','Cache-Control':'no-store'};
+ const cors={'Access-Control-Allow-Origin':allowedOrigins.has(origin)?origin:'https://forrsa.vercel.app','Access-Control-Allow-Headers':'authorization, apikey, content-type, x-client-info, x-forsa-worker','Access-Control-Allow-Methods':'POST, OPTIONS','Vary':'Origin','Cache-Control':'no-store'};
  const reply=(data:any,status=200)=>new Response(JSON.stringify(data),{status,headers:{...cors,'Content-Type':'application/json'}});
  if(origin&&!allowedOrigins.has(origin))return reply({error:'Origin not approved'},403);
  if(req.method==='OPTIONS')return new Response(null,{status:204,headers:cors});
