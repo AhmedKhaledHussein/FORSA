@@ -4,3 +4,5 @@ test('category route',()=>assert.equal(resolveRoute('/scholarships').category,'s
 test('auth route',()=>assert.equal(resolveRoute('/register').mode,'signup'));
 test('country route',()=>assert.equal(resolveRoute('/countries/United%20Kingdom').country,'United Kingdom'));
 test('unknown route',()=>assert.equal(resolveRoute('/nope').page,'not-found'));
+
+test('admin control center routes',()=>{for(const path of ['/admin/analytics','/admin/quality','/admin/matching','/admin/permissions','/admin/settings'])assert.equal(resolveRoute(path).page,({ '/admin/analytics':'admin-analytics','/admin/quality':'admin-quality','/admin/matching':'admin-matching','/admin/permissions':'admin-permissions','/admin/settings':'admin-settings'})[path])});
