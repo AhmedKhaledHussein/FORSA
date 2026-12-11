@@ -247,7 +247,24 @@ export async function GET(request) {
         h('span', { style: { display: 'flex', color: theme.accent, fontSize: 22 } }, '↗'),
         h('span', {}, domain),
       ),
-      h('div', { style: { display: 'flex', alignItems: 'center', gap: 10, color: '#B7A9DB', fontSize: 15 } }, isArabic ? renderText('فرصة | اكتشف مستقبلك', true, { fontSize: 15, fontWeight: 500 }) : 'FORSA | Your next opportunity'),
+      h('div', { style: { display: 'flex', alignItems: 'center', justifyContent: 'flex-end', gap: 10, color: '#B7A9DB', fontSize: 15, direction: isArabic ? 'rtl' : 'ltr' } },
+        h('img', {
+          src: logo,
+          width: 34,
+          height: 34,
+          alt: 'FORSA | فرصة',
+          style: {
+            width: 34,
+            height: 34,
+            objectFit: 'contain',
+            opacity: 0.98,
+            filter: 'drop-shadow(0 2px 8px rgba(113,60,255,.38))',
+          },
+        }),
+        isArabic
+          ? renderText('فرصة | اكتشف مستقبلك', true, { fontSize: 15, fontWeight: 500 })
+          : h('span', { style: { display: 'flex' } }, 'FORSA | Your next opportunity'),
+      ),
     ),
   );
   return new ImageResponse(root, {
