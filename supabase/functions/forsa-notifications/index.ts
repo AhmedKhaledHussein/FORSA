@@ -27,14 +27,14 @@ async function finish(r:any,status:string,http:number|null,error:string|null){re
 async function sendOne(r:any){
  try{
   const s=expect(await svc.from('push_subscriptions').select('user_id,endpoint,valid').eq('id',r.subscription_id).maybeSingle());
-  const n=expect(await svc.from('notifications').select('user_id,campaign_id,deleted_at').eq('id',r.notification_id).maybeSingle());
+  const n=expect(await svc.from('notifications').select('user_id,campaign_id,deleted_at,title,body').eq('id',r.notification_id).maybeSingle());
   if(!s||!n||!s.valid||s.endpoint!==r.endpoint||s.user_id!==n.user_id||n.deleted_at)return await finish(r,'canceled',null,'Subscription or notification revoked');
   const p=expect(await svc.from('notification_preferences').select('*').eq('user_id',s.user_id).maybeSingle());if(!prefAllows(p,r.category))return await finish(r,'canceled',null,'Consent revoked');
   if(n.campaign_id){const c=expect(await svc.from('notification_campaigns').select('status,created_by').eq('id',n.campaign_id).maybeSingle());if(c?.status!=='queued')return await finish(r,'canceled',null,'Campaign stopped');const actor=expect(await svc.from('admin_members').select('role').eq('user_id',c.created_by).maybeSingle());if(!actor||!['admin','super_admin'].includes(actor.role))return await finish(r,'canceled',null,'Campaign authorization revoked')}
   if(!validEndpoint(r.endpoint)||!keyBytes(r.p256dh,65)||!keyBytes(r.auth_key,16))return await finish(r,'invalid',null,'Invalid subscription');
   const remaining=r.expires_at?Math.floor((Date.parse(r.expires_at)-Date.now())/1000):86400;if(remaining<=0)return await finish(r,'expired',null,'Expired');
-  // Never include personal content, private opportunity details or subscription data in the lock-screen payload.
-  const payload=JSON.stringify({id:r.notification_id,language:r.language,url:'/workspace/notifications?forsa_notification='+r.notification_id});
+  // Include only the authored, localized notification title and body on the device banner. Do not add profile data or private opportunity details.
+  const payload=JSON.stringify({id:r.notification_id,language:r.language,title:n.title,body:n.body,url:'/workspace/notifications?forsa_notification='+r.notification_id});
   const details=webpush.generateRequestDetails({endpoint:r.endpoint,keys:{p256dh:r.p256dh,auth:r.auth_key}},payload,{vapidDetails:vapid,TTL:Math.min(remaining,86400),urgency:r.priority==='high'?'high':r.priority==='low'?'low':'normal',topic:r.notification_id.replace(/-/g,'').slice(0,32)});
   const headers=new Headers(details.headers as Record<string,string>);headers.delete('content-length');
   const response=await fetch(details.endpoint,{method:'POST',headers,body:details.body?new Uint8Array(details.body):undefined,redirect:'error',signal:AbortSignal.timeout(8000)});
