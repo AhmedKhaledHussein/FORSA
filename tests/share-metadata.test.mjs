@@ -67,7 +67,7 @@ test('canonical and social metadata preserve safe language and search context', 
   const metadata = await generateShareMetadata('/jobs', { lang: 'ar', q: 'developer', country: 'Egypt', utm_source: 'ignore-me' });
   assert.equal(metadata.alternates.canonical, 'https://forrsa.vercel.app/jobs?q=developer&country=Egypt&lang=ar');
   assert.match(metadata.openGraph.images[0].url, /\/api\/og\?/);
-  assert.match(metadata.openGraph.images[0].url, /v=5/);
+  assert.match(metadata.openGraph.images[0].url, /v=6/);
   assert.match(metadata.openGraph.images[0].url, /rev=/);
   assert.match(metadata.openGraph.images[0].url, /q=developer/);
   assert.match(metadata.openGraph.images[0].url, /country=Egypt/);
