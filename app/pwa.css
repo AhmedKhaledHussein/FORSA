@@ -51,15 +51,15 @@ form,.panel,.card,.op,.formgrid,.filters,.cards,.stats,.actions{min-width:0}
  button,a.button{min-height:44px;touch-action:manipulation}
  .hero-search input{width:0;min-width:0;flex:1}.hero-search button{flex-shrink:0}
  .nav-popover{max-width:calc(100vw - 24px)}
- .mobile-dock{display:block;position:fixed;inset-inline:0;bottom:0;z-index:45;padding:0 max(8px,env(safe-area-inset-right),env(safe-area-inset-left)) env(safe-area-inset-bottom);background:var(--header);border-top:1px solid var(--line);box-shadow:0 -6px 20px #0000000d}
- .mobile-nav{display:grid;grid-template-columns:repeat(5,minmax(0,1fr));gap:0;padding:4px 0}
+ .mobile-dock{display:flex;flex-direction:column;position:fixed;inset-inline:0;bottom:0;z-index:45;padding:0 max(8px,env(safe-area-inset-right),env(safe-area-inset-left)) env(safe-area-inset-bottom);background:var(--header);border-top:1px solid var(--line);box-shadow:0 -6px 20px #0000000d}
+ .mobile-nav{order:2;display:grid;grid-template-columns:repeat(5,minmax(0,1fr));gap:0;padding:4px 0}
  .mobile-nav button{display:flex;flex-direction:column;align-items:center;justify-content:center;gap:4px;padding:6px 1px;min-width:0;min-height:56px;border:0!important;background:transparent!important;color:var(--muted);font-size:10px;line-height:1.4}
  .mobile-nav button span{max-width:100%;white-space:normal;overflow-wrap:anywhere}
  .mobile-nav .mobile-active,.mobile-nav button:hover{color:var(--accent)!important}
  .mobile-nav .mobile-active svg{stroke-width:2.2}
- .install-banner{display:grid;grid-template-columns:44px minmax(0,1fr) 36px;align-items:start;gap:10px;margin:0;padding:12px 4px;border-bottom:1px solid var(--line);animation:pwa-enter .25s ease}
+ .install-banner{order:1;display:grid;grid-template-columns:44px minmax(0,1fr) 36px;align-items:start;gap:10px;margin:0;padding:12px 4px;border-bottom:1px solid var(--line);animation:pwa-enter .25s ease}
  .install-banner img{width:44px;height:44px;border-radius:11px}.install-banner strong,.install-banner small{display:block}.install-banner strong{font-size:13px}.install-banner small{font-size:11px;color:var(--muted);margin:4px 0 7px}
- .install-banner div button{font-size:12px;padding:8px 14px;min-height:38px}
+ .install-banner div button{display:inline-flex;align-items:center;justify-content:center;gap:7px;font-size:12px;padding:8px 14px;min-height:38px}
  .pwa-install-dialog{align-self:end;border-radius:20px 20px 8px 8px;margin-bottom:env(safe-area-inset-bottom)}
  .pwa-install-dialog button{min-height:44px}
 }
