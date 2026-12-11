@@ -1,3 +1,5 @@
+export const dynamic = 'force-dynamic';
+
 import Home from '../home-client';
 import { generateShareMetadata } from '../../lib/share-metadata.mjs';
 
