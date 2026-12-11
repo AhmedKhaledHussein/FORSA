@@ -1,7 +1,7 @@
 'use client';
 import {useEffect,useRef,useState} from 'react';
 import {Icon} from './navigation-ui';
-import {notificationRequest,deviceId,platform,supportsPush,enableDevice,revokeDevice,checkPushOwnership,safeDestination} from '../lib/notifications-client.mjs';
+import {notificationRequest,deviceId,platform,supportsPush,enableDevice,revokeDevice,checkPushOwnership,safeDestination,shouldShowNotificationOnboarding} from '../lib/notifications-client.mjs';
 const labels={system:['System','النظام'],opportunity:['Opportunities','الفرص'],application:['Applications','التقديمات'],marketing:['Marketing','العروض']};
 const categoryName=(t,key)=>t(...(labels[key]||labels.system));
 const showDate=(value)=>value?new Date(value).toLocaleString(): '—';
@@ -14,6 +14,44 @@ export function useNotificationInbox(db,user){const uid=user?.id||null,owner=use
  return {...(state.uid===uid?state:{items:[],count:0,loading:!!uid,error:''}),refresh,update,incoming};
 }
 export function useDeviceLifecycle(db,user,pwa,authReady){useEffect(()=>{if(!authReady)return;checkPushOwnership(user?.id||null);if(!db||!user||!pwa.installed)return;try{notificationRequest(db,'install',{device_id:deviceId(),platform:platform(),evidence:'standalone'}).catch(()=>{})}catch{}},[user?.id,pwa.installed,authReady])}
+export function NotificationOnboarding({db,user,pwa,t}){
+ const [view,V]=useState('checking'),[data,D]=useState(null),[busy,B]=useState(false),[error,E]=useState('');
+ const dismissKey=useRef('');
+ useEffect(()=>{
+  let live=true;V('checking');D(null);E('');
+  if(!db||!user?.id||!pwa?.installed||!supportsPush()){V('hidden');return}
+  let id,permission,key;
+  try{id=deviceId();permission=Notification.permission;key='forsa-notification-onboarding:'+user.id+':'+id;dismissKey.current=key;if(sessionStorage.getItem(key)==='dismissed'){V('hidden');return}}catch{V('hidden');return}
+  if(permission==='denied'){V('hidden');return}
+  notificationRequest(db,'status').then(result=>{
+   if(!live)return;
+   D(result);
+   const registered=!!result.devices?.some(d=>d.device_id===id&&d.origin===window.location.origin&&d.valid);
+   const show=shouldShowNotificationOnboarding({installed:pwa.installed,supported:supportsPush(),permission,configured:result.configured===true,deviceRegistered:registered,pushEnabled:result.prefs?.push_enabled===true,dismissed:false});
+   V(show?'show':'hidden');
+  }).catch(()=>{if(live)V('hidden')});
+  return()=>{live=false};
+ },[db,user?.id,pwa?.installed]);
+ function dismiss(){try{sessionStorage.setItem(dismissKey.current,'dismissed')}catch{}V('hidden')}
+ async function enable(){
+  B(true);E('');
+  try{await enableDevice(db,user,data?.publicKey);V('hidden');try{sessionStorage.setItem(dismissKey.current,'enabled')}catch{}}
+  catch(e){E(e.message||t('Unable to enable notifications.','تعذر تفعيل الإشعارات.'));if(typeof Notification!=='undefined'&&Notification.permission==='denied')V('blocked')}
+  finally{B(false)}
+ }
+ if(view!=='show'&&view!=='blocked')return null;
+ return <div className="pwa-modal-backdrop notification-permission-backdrop" onClick={dismiss}>
+  <section className="pwa-install-dialog notification-permission-dialog" role="dialog" aria-modal="true" aria-labelledby="notification-onboarding-title" onClick={e=>e.stopPropagation()}>
+   <button type="button" className="ghost pwa-close" aria-label={t('Close','إغلاق')} onClick={dismiss}>×</button>
+   <img src="/pwa/icon-dark-192.png" alt="FORSA"/>
+   <span className="eyebrow">{t('STAY IN THE LOOP','خليك على اطلاع')}</span>
+   <h2 id="notification-onboarding-title">{view==='blocked'?t('Notifications are blocked','الإشعارات محظورة'):t('Never miss an opportunity','متفوتش فرصتك')}</h2>
+   <p>{view==='blocked'?t('Notifications were blocked on this device. Open iPhone Settings → Notifications → FORSA and allow notifications, then return to the app.','تم حظر الإشعارات على هذا الجهاز. افتح إعدادات iPhone ثم الإشعارات ثم فرصة واسمح بالإشعارات، وبعدها ارجع للتطبيق.'):t('Allow FORSA to notify you about relevant opportunities, application updates and important reminders. You can change your preferences anytime.','اسمح لفرصة بتنبيهك بالفرص المناسبة وتحديثات التقديم والتذكيرات المهمة. تقدر تغيّر تفضيلاتك في أي وقت.')}</p>
+   {error&&<ErrorMessage error={error}/>}
+   {view==='show'?<><button type="button" disabled={busy||!data?.configured} onClick={enable}>{busy?t('Enabling…','جارٍ التفعيل…'):t('Enable notifications','تفعيل الإشعارات')}</button><button type="button" className="secondary" disabled={busy} onClick={dismiss}>{t('Not now','ليس الآن')}</button></>:<button type="button" onClick={dismiss}>{t('Close','إغلاق')}</button>}
+  </section>
+ </div>
+}
 export function NotificationBell({t,count,go}){return <button type="button" className="ghost notification-bell" aria-label={t('Notifications','التنبيهات')+(count?' '+count:'')} onClick={()=>go('notifications')}><Icon name="bell" size={21}/>{count>0&&<span>{count>99?'99+':count}</span>}</button>}
 export function NotificationSettings({db,user,t,pwa}){const [data,D]=useState(null),[prefs,P]=useState(null),[busy,B]=useState(false),[error,E]=useState(''),[notice,N]=useState('');const uid=user.id;
  const update=v=>{D(v);P(v.prefs)};async function refresh(){B(true);E('');try{update(await notificationRequest(db,'status'))}catch(e){E(e.message)}finally{B(false)}}
