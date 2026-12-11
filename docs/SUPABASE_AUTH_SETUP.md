@@ -7,7 +7,7 @@ This repository implements the frontend flow. The following provider settings mu
 - Supabase project: \`FORSA\`
 - Project ref: \`izxzpkfofblhghcmmnau\`
 - Supabase URL: \`https://izxzpkfofblhghcmmnau.supabase.co\`
-- Production site URL: \`https://forrsa.vercel.app\`
+- Production site URL: \`https://forrsa.vercel.app\`\n- Vercel production environment variable: \`NEXT_PUBLIC_SITE_URL=https://forrsa.vercel.app\`
 
 ## 1. Google sign-in
 
@@ -31,7 +31,7 @@ The client code returns Google OAuth to \`/login?oauth=google\`, then continues 
 Use the requested platform sender:
 
 - Sender name: \`FORSA | فرصة\`
-- Sender email / SMTP username: \`forrsae@gmail.com\`
+- Sender email / SMTP username: \`ahmed.khaaledh@gmail.com\` (current configured mailbox)
 
 For Google SMTP, configure a Google App Password (not the normal Google account password). The mailbox should have 2-Step Verification enabled and App Passwords available. Supabase's Google SMTP troubleshooting guide is based on Google Workspace and notes that the sender address and SMTP username must match the Workspace admin mailbox; if `forrsae@gmail.com` is a consumer Gmail account, first confirm that Google exposes App Passwords and permits SMTP for it before relying on it for production.
 
@@ -39,11 +39,11 @@ In [Supabase → Authentication → SMTP Settings](https://supabase.com/dashboar
 
 | Setting | Value |
 | --- | --- |
-| Sender email | \`forrsae@gmail.com\` |
+| Sender email | \`ahmed.khaaledh@gmail.com\` (the mailbox currently configured in Supabase) |
 | Sender name | \`FORSA | فرصة\` |
 | SMTP host | \`smtp.gmail.com\` |
 | SMTP port | \`465\` (SSL) |
-| SMTP username | \`forrsae@gmail.com\` |
+| SMTP username | \`ahmed.khaaledh@gmail.com\` |
 | SMTP password | The Google App Password generated for this mailbox |
 
 Alternatively, use port \`587\` with STARTTLS if preferred by the account/provider. Do not put the App Password in this repository, frontend code, or Vercel public environment variables.
