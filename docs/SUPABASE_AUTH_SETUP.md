@@ -23,6 +23,9 @@ This repository implements the frontend flow. The following provider settings mu
    - Site URL: \`https://forrsa.vercel.app\`
    - Additional redirect URLs: \`https://forrsa.vercel.app/**\`
    - Local development (optional): \`http://localhost:3000/**\`
+The production client uses `NEXT_PUBLIC_SITE_URL` as the canonical redirect base for signup confirmation, Google OAuth, and password reset. The Vercel Production environment variable is set to `https://forrsa.vercel.app`. Local development falls back to the current origin when the variable is absent.
+
+**Important for mobile testing:** do not open `http://localhost:3000` on an iPhone or Android device. On a phone, `localhost` points to the phone itself, not the Mac running Next.js. Test the live site at `https://forrsa.vercel.app`, or use the Mac's LAN IP for local testing and allowlist that exact URL.
 
 The client code returns Google OAuth to \`/login?oauth=google\`, then continues to onboarding for a first-time profile.
 
@@ -33,7 +36,7 @@ Use the requested platform sender:
 - Sender name: \`FORSA | فرصة\`
 - Sender email / SMTP username: \`ahmed.khaaledh@gmail.com\` (current configured mailbox)
 
-For Google SMTP, configure a Google App Password (not the normal Google account password). The mailbox should have 2-Step Verification enabled and App Passwords available. Supabase's Google SMTP troubleshooting guide is based on Google Workspace and notes that the sender address and SMTP username must match the Workspace admin mailbox; if `forrsae@gmail.com` is a consumer Gmail account, first confirm that Google exposes App Passwords and permits SMTP for it before relying on it for production.
+For Google SMTP, configure a Google App Password (not the normal Google account password). The mailbox should have 2-Step Verification enabled and App Passwords available. Supabase's Google SMTP troubleshooting guide is based on Google Workspace and notes that the sender address and SMTP username must match the Workspace admin mailbox; if `ahmed.khaaledh@gmail.com` is a consumer Gmail account, first confirm that Google exposes App Passwords and permits SMTP for it before relying on it for production.
 
 In [Supabase → Authentication → SMTP Settings](https://supabase.com/dashboard/project/izxzpkfofblhghcmmnau/auth/smtp), enable custom SMTP and enter:
 
