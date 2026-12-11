@@ -1,4 +1,4 @@
-import {readFile,mkdir,writeFile} from 'node:fs/promises';
+import {readFile,mkdir,writeFile,readdir} from 'node:fs/promises';
 import sharp from 'sharp';
 import {createHash} from 'node:crypto';
 await mkdir('public/pwa',{recursive:true});
@@ -21,6 +21,10 @@ await writeFile('public/pwa/notification-badge.png',await sharp(Buffer.from(mono
 await writeFile('public/pwa/icon.svg',svg);
 const ico=await render(48,'dark');const header=Buffer.alloc(22);header.writeUInt16LE(1,2);header.writeUInt16LE(1,4);header[6]=48;header[7]=48;header.writeUInt16LE(1,10);header.writeUInt16LE(32,12);header.writeUInt32LE(ico.length,14);header.writeUInt32LE(22,18);await writeFile('public/pwa/favicon.ico',Buffer.concat([header,ico]));
 const sw=await readFile('scripts/service-worker.template.js','utf8');
-const version=createHash('sha256').update(sw).update(svg).update(light).update(await readFile('public/manifest.webmanifest')).update(await readFile('public/offline.html')).update(await readFile('app/page.jsx')).update(await readFile('app/pwa-ui.jsx')).digest('hex').slice(0,16);
+const hash=createHash('sha256').update(sw);
+async function hashDirectory(dir){for(const item of (await readdir(dir,{withFileTypes:true})).sort((a,b)=>a.name.localeCompare(b.name))){const path=dir+'/'+item.name;if(item.isDirectory())await hashDirectory(path);else if(item.isFile())hash.update(path).update(await readFile(path))}}
+for(const dir of ['app','lib','public/brand'])await hashDirectory(dir);
+for(const path of ['package.json','next.config.mjs','public/manifest.webmanifest','public/offline.html','scripts/generate-pwa-assets.mjs'])hash.update(path).update(await readFile(path));
+const version=hash.digest('hex').slice(0,16);
 await writeFile('public/sw.js',sw.replace('__BUILD_VERSION__',version));
 console.log('FORSA PWA assets generated from official SVGs: '+version);

@@ -30,7 +30,7 @@ async function sendOne(r:any){
   const n=expect(await svc.from('notifications').select('user_id,campaign_id,deleted_at').eq('id',r.notification_id).maybeSingle());
   if(!s||!n||!s.valid||s.endpoint!==r.endpoint||s.user_id!==n.user_id||n.deleted_at)return await finish(r,'canceled',null,'Subscription or notification revoked');
   const p=expect(await svc.from('notification_preferences').select('*').eq('user_id',s.user_id).maybeSingle());if(!prefAllows(p,r.category))return await finish(r,'canceled',null,'Consent revoked');
-  if(n.campaign_id){const c=expect(await svc.from('notification_campaigns').select('status').eq('id',n.campaign_id).maybeSingle());if(c?.status!=='queued')return await finish(r,'canceled',null,'Campaign stopped')}
+  if(n.campaign_id){const c=expect(await svc.from('notification_campaigns').select('status,created_by').eq('id',n.campaign_id).maybeSingle());if(c?.status!=='queued')return await finish(r,'canceled',null,'Campaign stopped');const actor=expect(await svc.from('admin_members').select('role').eq('user_id',c.created_by).maybeSingle());if(!actor||!['admin','super_admin'].includes(actor.role))return await finish(r,'canceled',null,'Campaign authorization revoked')}
   if(!validEndpoint(r.endpoint)||!keyBytes(r.p256dh,65)||!keyBytes(r.auth_key,16))return await finish(r,'invalid',null,'Invalid subscription');
   const remaining=r.expires_at?Math.floor((Date.parse(r.expires_at)-Date.now())/1000):86400;if(remaining<=0)return await finish(r,'expired',null,'Expired');
   // Never include personal content, private opportunity details or subscription data in the lock-screen payload.
