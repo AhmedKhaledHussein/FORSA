@@ -1,0 +1,50 @@
+import test from 'node:test';
+import assert from 'node:assert/strict';
+import { readFileSync } from 'node:fs';
+
+const read = path => readFileSync(new URL(path, import.meta.url), 'utf8');
+const admin = read('../app/admin-console.jsx');
+const workspace = read('../app/workspace-tools.jsx');
+const home = read('../app/home-client.jsx');
+const migrations = read('../supabase/migrations/');
+
+test('opportunity operations use secure paginated RPCs and explicit review decisions', () => {
+  assert.ok(admin.includes('export function AdminOpportunityTable'));
+  assert.ok(admin.includes("db.rpc('forsa_admin_opportunities'"));
+  assert.ok(admin.includes("db.rpc('forsa_admin_bulk_opportunities'"));
+  assert.ok(admin.includes("db.rpc('forsa_admin_review_opportunity'"));
+  assert.ok(admin.includes("decision:'request_changes'"));
+});
+
+test('homepage CMS separates draft save from publish and supports version restore', () => {
+  assert.ok(admin.includes("db.rpc('forsa_admin_save_homepage_draft'"));
+  assert.ok(admin.includes("db.rpc('forsa_admin_publish_homepage'"));
+  assert.ok(admin.includes("db.rpc('forsa_admin_discard_homepage_drafts'"));
+  assert.ok(admin.includes("db.rpc('forsa_admin_restore_homepage_version'"));
+});
+
+test('reports can be assigned to database-backed administrators', () => {
+  assert.ok(admin.includes("db.rpc('forsa_admin_assignees'"));
+  assert.ok(admin.includes("db.rpc('forsa_admin_update_report'"));
+  assert.ok(admin.includes("value('assigned_to',row.assigned_to||null)"));
+});
+
+test('source registry distinguishes metadata from configured ingestion', () => {
+  assert.ok(admin.includes('automated fetching is not configured'));
+  assert.ok(workspace.includes('source_owner'));
+  assert.ok(workspace.includes('source_type'));
+});
+
+test('admin audit feed includes notification campaign actions', () => {
+  assert.ok(admin.includes("db.rpc('forsa_admin_activity'"));
+  const sql = read('../supabase/migrations/20261211201419_admin_unified_audit_feed.sql');
+  assert.ok(sql.includes('public.notification_audit_logs'));
+});
+
+test('admin sidebar exposes searchable grouped navigation and master data pages', () => {
+  assert.ok(home.includes('admin-sidebar-search'));
+  assert.ok(home.includes('adminGroupsCollapsed'));
+  for (const page of ['admin-skills','admin-languages','admin-education','admin-majors']) {
+    assert.ok(home.includes(page));
+  }
+});
