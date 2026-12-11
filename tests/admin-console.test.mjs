@@ -99,3 +99,7 @@ test('admin overview exposes correction backlog and archive counts', () => {
 test('opportunity selection is cleared when the active filters or page change', () => {
   assert.ok(admin.includes('setSelected([])},[status,category,search,offset]'));
 });
+
+test('course opportunities remain reachable from the admin sidebar', () => {
+  assert.ok(home.includes("items:['admin-opportunities','admin-review','admin-courses','admin-sources']"));
+});
