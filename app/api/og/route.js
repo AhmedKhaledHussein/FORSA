@@ -173,7 +173,7 @@ export async function GET(request) {
       ),
       h('div', { style: { width: 318, display: 'flex', alignItems: 'center', justifyContent: 'center' } }, visual),
     ),
-    h('div', { style: { display: 'flex', alignItems: 'center', justifyContent: 'space-between', borderTop: '1px solid rgba(255,255,255,.14)', paddingTop: 18, direction: 'ltr', zIndex: 1 } },
+    h('div', { style: { display: 'flex', alignItems: 'center', justifyContent: 'space-between', borderTop: '1px solid rgba(255,255,255,.14)', paddingTop: 18, direction: 'ltr' } },
       h('div', { style: { display: 'flex', alignItems: 'center', gap: 10, color: '#F5F2FF', fontSize: 19, fontWeight: 700 } },
         h('span', { style: { display: 'flex', color: theme.accent, fontSize: 22 } }, '↗'),
         h('span', {}, domain),
