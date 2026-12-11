@@ -38,3 +38,13 @@ test('private workspace and admin routes are never indexable', () => {
 test('public informational pages have distinct titles', () => {
   assert.notEqual(getShareRouteInfo('/about', 'en').title, getShareRouteInfo('/contact', 'en').title);
 });
+
+test('social preview image URL is versioned and declares a PNG image', async () => {
+  const { generateShareMetadata } = await import('../lib/share-metadata.mjs');
+  const metadata = await generateShareMetadata('/jobs', { lang: 'ar' });
+  assert.match(metadata.openGraph.images[0].url, /\/api\/og\?/);
+  assert.match(metadata.openGraph.images[0].url, /v=2/);
+  assert.equal(metadata.openGraph.images[0].type, 'image/png');
+  assert.equal(metadata.openGraph.images[0].width, 1200);
+  assert.equal(metadata.openGraph.images[0].height, 630);
+});

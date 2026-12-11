@@ -4,6 +4,13 @@ import { getShareContent, getSiteUrl } from '../../../lib/share-metadata.mjs';
 
 export const runtime = 'edge';
 const size = { width: 1200, height: 630 };
+const brandMark = (width, height) => h('svg', {
+  width, height, viewBox: '0 0 252 250', xmlns: 'http://www.w3.org/2000/svg',
+}, 
+  h('path', { fill: '#713CFF', d: 'M14 224V112C14 80 29 58 56 43L118 9C169 -19 232 15 232 70V216L183 191V91C183 75 172 70 158 78L95 113C85 119 80 130 80 143V196Z' }),
+  h('path', { fill: '#9B65FF', d: 'M45 210V125C45 105 56 90 75 79L160 32C190 15 232 39 232 74V216L183 191V91C183 75 172 70 158 78L95 113C85 119 80 130 80 143V196Z' }),
+  h('path', { fill: '#F5F2FF', d: 'M133 103C136 117 141 122 154 125C141 128 136 133 133 147C130 133 125 128 112 125C125 122 130 117 133 103Z' }),
+);
 const h = React.createElement;
 const safeText = (value, max = 150) => String(value || '').replace(/\s+/g, ' ').trim().slice(0, max);
 
@@ -23,7 +30,6 @@ export async function GET(request) {
   const label = safeText(info.label, 48);
   const isArabic = lang === 'ar';
   const site = getSiteUrl();
-  const symbol = site + '/brand/symbol.svg';
   const domain = new URL(site).host;
   const direction = isArabic ? 'rtl' : 'ltr';
   const align = isArabic ? 'right' : 'left';
@@ -38,10 +44,9 @@ export async function GET(request) {
   },
     h('div', { style: { position: 'absolute', width: '530px', height: '530px', borderRadius: '50%', border: '1px solid rgba(155,101,255,.25)', right: '-145px', top: '-175px', display: 'flex' } }),
     h('div', { style: { position: 'absolute', width: '390px', height: '390px', borderRadius: '50%', border: '1px solid rgba(155,101,255,.18)', right: '-75px', top: '-105px', display: 'flex' } }),
-    h('div', { style: { position: 'absolute', width: '240px', height: '240px', borderRadius: '50%', background: 'radial-gradient(circle,rgba(113,60,255,.23),rgba(113,60,255,0))', right: '90px', bottom: '10px', display: 'flex' } }),
     h('div', { style: { display: 'flex', alignItems: 'center', justifyContent: 'space-between', direction: 'ltr', zIndex: 1 } },
       h('div', { style: { display: 'flex', alignItems: 'center', gap: '16px' } },
-        h('img', { src: symbol, width: 62, height: 62 }),
+        brandMark(62, 62),
         h('div', { style: { display: 'flex', flexDirection: 'column', gap: '2px' } },
           h('span', { style: { fontSize: 30, fontWeight: 800, letterSpacing: 1.5 } }, 'FORSA'),
           h('span', { style: { fontSize: 18, color: '#C9B9FF' } }, 'فرصة'),
@@ -56,7 +61,7 @@ export async function GET(request) {
     ),
     h('div', { style: { display: 'flex', alignItems: 'center', justifyContent: 'space-between', borderTop: '1px solid rgba(226,215,255,.18)', paddingTop: 22, zIndex: 1, direction: 'ltr' } },
       h('div', { style: { display: 'flex', alignItems: 'center', gap: 12, fontSize: 21, fontWeight: 700 } },
-        h('img', { src: symbol, width: 30, height: 30 }),
+        brandMark(30, 30),
         h('span', {}, 'FORSA | فرصة'),
       ),
       h('div', { style: { display: 'flex', fontSize: 19, color: '#BCA5FF' } }, domain),
@@ -65,6 +70,6 @@ export async function GET(request) {
 
   return new ImageResponse(artwork, {
     ...size,
-    headers: { 'Cache-Control': 'public, max-age=300, s-maxage=300, stale-while-revalidate=86400' },
+    headers: { 'Content-Type': 'image/png', 'Cache-Control': 'public, max-age=300, s-maxage=300, stale-while-revalidate=86400', 'Access-Control-Allow-Origin': '*', 'X-Content-Type-Options': 'nosniff' },
   });
 }
