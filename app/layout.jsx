@@ -1,3 +1,4 @@
+import { IBM_Plex_Sans_Arabic } from 'next/font/google';
 import './globals.css';
 import './experience.css';
 import './pwa.css';
@@ -7,6 +8,8 @@ import './admin-reference.css';
 import './typography.css';
 import ShareButton from './share-button';
 import { getSiteUrl } from '../lib/share-metadata.mjs';
+
+const platformFont = IBM_Plex_Sans_Arabic({ subsets: ['arabic', 'latin'], weight: ['400', '500', '600', '700'], display: 'swap', variable: '--forsa-platform-font' });
 
 export const metadata = {
   metadataBase: new URL(getSiteUrl()),
@@ -39,5 +42,5 @@ export const viewport = {
 };
 const initTheme = "try{var a=localStorage.getItem('forsa-appearance');if(!['system','light','dark','purple'].includes(a))a='system';document.documentElement.dataset.theme=a==='system'?(matchMedia('(prefers-color-scheme:dark)').matches?'dark':'light'):a;var q=new URLSearchParams(location.search).get('lang');var l=q==='ar'||q==='en'?q:localStorage.getItem('forsa-language');if(l==='ar'||l==='en'){document.documentElement.lang=l;document.documentElement.dir=l==='ar'?'rtl':'ltr'}}catch(e){}";
 export default function Layout({ children }) {
-  return <html lang="en" suppressHydrationWarning><head><script dangerouslySetInnerHTML={{ __html: initTheme }} /></head><body>{children}<ShareButton /></body></html>;
+  return <html lang="en" className={platformFont.variable} suppressHydrationWarning><head><script dangerouslySetInnerHTML={{ __html: initTheme }} /></head><body>{children}<ShareButton /></body></html>;
 }
