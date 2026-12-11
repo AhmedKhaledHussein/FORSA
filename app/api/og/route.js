@@ -39,18 +39,15 @@ async function loadOgFonts(site) {
 }
 
 function renderText(value, isArabic, style = {}) {
-  if (!isArabic) return h('div', { style }, value);
-  const words = safeText(value, 240).split(/\s+/).filter(Boolean);
+  // Keep Arabic as one shaped text run. Splitting words into flex children
+  // breaks natural bidi ordering and creates artificial gaps in Satori.
   return h('div', {
     style: {
-      ...style, display: 'flex', flexWrap: 'wrap', flexDirection: 'row',
-      direction: 'rtl', textAlign: 'right', justifyContent: 'flex-start',
-      columnGap: 9, rowGap: 0, alignItems: 'flex-start',
+      ...style,
+      direction: isArabic ? 'rtl' : 'ltr',
+      textAlign: isArabic ? 'right' : (style.textAlign || 'left'),
     },
-  }, ...words.map((word, index) => h('span', {
-    key: String(index),
-    style: { display: 'flex', direction: 'rtl' },
-  }, word)));
+  }, safeText(value, 260));
 }
 
 async function loadOfficialLogo(site) {
@@ -190,21 +187,30 @@ export async function GET(request) {
   const isArabic = lang === 'ar';
   const direction = isArabic ? 'rtl' : 'ltr';
   const align = isArabic ? 'right' : 'left';
-  const title = safeText(info.title, 112);
+  const title = safeText(info.title, 150);
+  // The brand is already visible in the header. Removing its suffix/prefix
+  // keeps mixed-direction punctuation out of the headline.
+  const visualTitle = isArabic
+    ? title.replace(/\\s*[|｜]\\s*فرصة\\s*$/u, '').replace(/^فرصة\\s*[|｜]\\s*/u, '')
+    : title.replace(/\\s*\\|\\s*FORSA$/i, '');
   const description = safeText(info.description, 185);
   const [logo, fonts] = await Promise.all([loadOfficialLogo(site), loadOgFonts(site)]);
   const customImage = await loadOpportunityImage(info.imageUrl);
   const opportunity = info.opportunity || null;
+  const visualType = opportunity?.category || info.type;
+  const visualTheme = themes[visualType] || theme;
   const visual = customImage
     ? h('img', { src: customImage, width: 300, height: 300, style: { width: 300, height: 300, objectFit: 'cover', borderRadius: 30, border: '1px solid rgba(255,255,255,.16)' } })
     : h('div', { style: { width: 300, height: 300, display: 'flex', alignItems: 'center', justifyContent: 'center', borderRadius: 34, border: '1px solid rgba(185,157,255,.35)', background: 'linear-gradient(145deg,rgba(113,60,255,.24),rgba(28,22,184,.10))', position: 'relative', overflow: 'hidden' } },
         h('div', { style: { position: 'absolute', width: 260, height: 260, borderRadius: 999, border: '1px solid rgba(198,173,255,.22)', top: 18, left: 18, display: 'flex' } }),
-        categoryMotif(info.type, theme.accent, logo),
+        categoryMotif(visualType, visualTheme.accent, logo),
       );
   const categoryLabel = opportunity
     ? (isArabic ? (themes[opportunity.category]?.labelAr || theme.labelAr) : (themes[opportunity.category]?.labelEn || theme.labelEn))
     : (isArabic ? theme.labelAr : theme.labelEn);
-  const titleSize = title.length > 80 ? 43 : title.length > 52 ? 50 : 58;
+  const titleSize = isArabic
+    ? (visualTitle.length > 62 ? 40 : visualTitle.length > 38 ? 45 : 51)
+    : (visualTitle.length > 80 ? 43 : visualTitle.length > 52 ? 50 : 58);
   const metaItems = opportunity ? [
     opportunity.organization,
     opportunity.country,
@@ -234,8 +240,8 @@ export async function GET(request) {
     h('div', { style: { display: 'flex', flex: 1, alignItems: 'center', gap: 34, direction: isArabic ? 'rtl' : 'ltr', paddingTop: 12 } },
       h('div', { style: { display: 'flex', flexDirection: 'column', flex: 1, gap: 15, direction, textAlign: align, minWidth: 0 } },
         renderText(categoryLabel, isArabic, { width: '100%', fontSize: 17, fontWeight: 700, color: theme.accent, letterSpacing: isArabic ? 0 : 2 }),
-        renderText(title, isArabic, { width: '100%', fontSize: titleSize, fontWeight: 700, lineHeight: 1.22, maxHeight: 168, overflow: 'hidden', color: '#FFFFFF' }),
-        renderText(description, isArabic, { width: '100%', fontSize: 22, fontWeight: 400, lineHeight: 1.45, maxHeight: 96, overflow: 'hidden', color: '#C7BEDF' }),
+        renderText(visualTitle, isArabic, { width: '100%', fontSize: titleSize, fontWeight: 700, lineHeight: isArabic ? 1.38 : 1.22, maxHeight: 176, overflow: 'hidden', color: '#FFFFFF' }),
+        renderText(description, isArabic, { width: '100%', fontSize: isArabic ? 20 : 22, fontWeight: 400, lineHeight: isArabic ? 1.58 : 1.45, maxHeight: 112, overflow: 'hidden', color: '#D0C8E5' }),
         opportunity ? h('div', { style: { display: 'flex', flexWrap: 'wrap', gap: 9, marginTop: 4, direction: isArabic ? 'rtl' : 'ltr' } },
           ...metaItems.map((item, index) => h('div', { key: String(index), style: { display: 'flex', padding: '8px 13px', borderRadius: 999, background: 'rgba(255,255,255,.08)', border: '1px solid rgba(255,255,255,.12)', color: '#E5DFFF', fontSize: 15, maxWidth: 280 } }, safeText(item, 48))),
         ) : null,
