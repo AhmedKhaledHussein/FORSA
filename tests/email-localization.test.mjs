@@ -4,14 +4,14 @@ import { readFileSync } from 'node:fs';
 const read = path => readFileSync(new URL('../' + path, import.meta.url), 'utf8');
 
 test('signup stores the selected locale before Supabase renders the confirmation email', () => {
-  const page = read('app/page.jsx');
+  const page = read('app/home-client.jsx');
   assert.ok(page.includes("locale:ar?'ar':'en'"));
   assert.ok(page.includes('user.user_metadata?.locale'));
   assert.ok(page.includes("db.auth.updateUser({data:{locale}})"));
 });
 
 test('verified signup and first-time Google onboarding request a non-blocking welcome email', () => {
-  const page = read('app/page.jsx');
+  const page = read('app/home-client.jsx');
   assert.ok(page.includes("void sendWelcomeEmail()"));
   assert.ok(page.includes("db.functions.invoke('send-welcome-email'"));
   assert.ok(page.includes("else if(data)go('dashboard');else{go('onboarding');void sendWelcomeEmail()}"));
