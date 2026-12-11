@@ -13,7 +13,7 @@ test('signup collects names and stores a display name in auth metadata', () => {
 test('signup verification is a six-digit Supabase signup OTP', () => {
   const page = read('app/page.jsx');
   const ui = read('app/auth-ui.jsx');
-  assert.ok(page.includes("verifyOtp({email,token:otp,type:'signup'})"));
+  assert.ok(page.includes("verifyOtp({email:email.trim(),token:otp,type:'signup'})"));
   assert.ok(page.includes("resend({type:'signup',email:email.trim()}"));
   assert.ok(ui.includes('pattern="[0-9]{6}"'));
   assert.ok(ui.includes('autoComplete="one-time-code"'));
