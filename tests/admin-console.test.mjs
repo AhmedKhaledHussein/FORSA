@@ -116,3 +116,10 @@ test('master data catalog drives profile and opportunity field suggestions', () 
   assert.ok(home.includes('categoryCatalog.filter(x=>x.enabled)'));
   assert.ok(home.includes("'profile-'+field+'-options'"));
 });
+
+test('enabled category master data drives public discovery and custom category routes', () => {
+  assert.ok(home.includes("const activeCategories=categoryCatalog.length?categoryCatalog.filter(x=>x.enabled).map(x=>x.name):cats"));
+  assert.ok(home.includes("if(c&&!categoryPaths[c])params.set('category',c)"));
+  assert.ok(home.includes('activeCategories.map(c=>'));
+  assert.ok(home.includes("descriptions[c]?.[ar?1:0]"));
+});
