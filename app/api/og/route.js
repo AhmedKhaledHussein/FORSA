@@ -120,14 +120,14 @@ function categoryMotif(type, accent, logo) {
     case 'internship':
       return h('div', { style: { width: 210, height: 180, display: 'flex', alignItems: 'center', justifyContent: 'center', position: 'relative' } },
         h('div', { style: { position: 'absolute', width: 146, height: 110, top: 24, borderRadius: 22, border: '2px solid ' + accent + '77', background: 'rgba(113,60,255,.12)' } }),
-        h('div', { style: { position: 'absolute', width: 84, height: 32, top: 10, border: '2px solid ' + accent + '99', borderBottom: 0, borderRadius: '16px 16px 0 0' } }),
+        h('div', { style: { position: 'absolute', width: 84, height: 32, top: 10, border: '2px solid ' + accent + '99', borderBottom: '0px', borderRadius: '16px 16px 0 0' } }),
         h('div', { style: { width: 180, height: 118, display: 'flex', flexDirection: 'column', justifyContent: 'center', gap: 15, padding: 22, borderRadius: 20, border: '2px solid ' + accent, background: 'linear-gradient(145deg,rgba(113,60,255,.38),rgba(11,9,32,.8))' } },
           line(94), line(128), line(70),
         ),
       );
     case 'job':
       return h('div', { style: { width: 214, height: 172, display: 'flex', alignItems: 'center', justifyContent: 'center', position: 'relative' } },
-        h('div', { style: { position: 'absolute', top: 16, width: 90, height: 38, border: '3px solid ' + accent, borderBottom: 0, borderRadius: '14px 14px 0 0' } }),
+        h('div', { style: { position: 'absolute', top: 16, width: 90, height: 38, border: '3px solid ' + accent, borderBottom: '0px', borderRadius: '14px 14px 0 0' } }),
         h('div', { style: { width: 206, height: 132, marginTop: 34, display: 'flex', flexDirection: 'column', justifyContent: 'center', gap: 19, padding: 25, borderRadius: 22, border: '3px solid ' + accent, background: 'linear-gradient(145deg,rgba(113,60,255,.35),rgba(11,9,32,.8))' } },
           h('div', { style: { width: '100%', height: 3, background: accent, opacity: 0.8 } }),
           h('div', { style: { display: 'flex', gap: 12 } }, h('div', { style: { width: 13, height: 13, borderRadius: 99, background: accent } }), h('div', { style: { width: 13, height: 13, borderRadius: 99, background: accent } })),
@@ -146,9 +146,9 @@ function categoryMotif(type, accent, logo) {
       );
     case 'competition':
       return h('div', { style: { width: 210, height: 208, display: 'flex', flexDirection: 'column', alignItems: 'center', justifyContent: 'center', position: 'relative' } },
-        h('div', { style: { width: 104, height: 80, border: '4px solid ' + accent, borderTop: 0, borderRadius: '0 0 52px 52px', background: 'rgba(113,60,255,.28)' } }),
-        h('div', { style: { position: 'absolute', top: 47, left: 25, width: 52, height: 54, border: '4px solid ' + accent, borderRight: 0, borderRadius: '30px 0 0 30px' } }),
-        h('div', { style: { position: 'absolute', top: 47, right: 25, width: 52, height: 54, border: '4px solid ' + accent, borderLeft: 0, borderRadius: '0 30px 30px 0' } }),
+        h('div', { style: { width: 104, height: 80, border: '4px solid ' + accent, borderTop: '0px', borderRadius: '0 0 52px 52px', background: 'rgba(113,60,255,.28)' } }),
+        h('div', { style: { position: 'absolute', top: 47, left: 25, width: 52, height: 54, border: '4px solid ' + accent, borderRight: '0px', borderRadius: '30px 0 0 30px' } }),
+        h('div', { style: { position: 'absolute', top: 47, right: 25, width: 52, height: 54, border: '4px solid ' + accent, borderLeft: '0px', borderRadius: '0 30px 30px 0' } }),
         h('div', { style: { width: 10, height: 44, background: accent } }),
         h('div', { style: { width: 92, height: 13, borderRadius: 8, background: accent } }),
         h('div', { style: { width: 132, height: 14, borderRadius: 8, background: accent, opacity: 0.75 } }),
