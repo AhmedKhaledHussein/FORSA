@@ -4,3 +4,7 @@ node_modules/
 !.env.example
 .vercel/
 coverage/
+
+.env.forsa-push
+/public/sw.js
+/public/pwa/
