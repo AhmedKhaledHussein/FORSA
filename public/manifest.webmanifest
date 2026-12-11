@@ -1,0 +1,83 @@
+{
+  "id": "/",
+  "name": "FORSA | فرصة",
+  "short_name": "FORSA",
+  "description": "Discover verified educational and career opportunities | اكتشف الفرص التعليمية والمهنية",
+  "start_url": "/",
+  "scope": "/",
+  "display": "standalone",
+  "display_override": [
+    "standalone",
+    "minimal-ui"
+  ],
+  "background_color": "#0A0910",
+  "theme_color": "#0A0910",
+  "lang": "ar",
+  "dir": "auto",
+  "categories": [
+    "education",
+    "productivity",
+    "business"
+  ],
+  "icons": [
+    {
+      "src": "/pwa/icon-dark-192.png",
+      "sizes": "192x192",
+      "type": "image/png",
+      "purpose": "any"
+    },
+    {
+      "src": "/pwa/icon-dark-512.png",
+      "sizes": "512x512",
+      "type": "image/png",
+      "purpose": "any"
+    },
+    {
+      "src": "/pwa/maskable-icon-dark-192.png",
+      "sizes": "192x192",
+      "type": "image/png",
+      "purpose": "maskable"
+    },
+    {
+      "src": "/pwa/maskable-icon-dark-512.png",
+      "sizes": "512x512",
+      "type": "image/png",
+      "purpose": "maskable"
+    }
+  ],
+  "shortcuts": [
+    {
+      "name": "استكشف الفرص | Explore",
+      "short_name": "Explore",
+      "url": "/opportunities",
+      "icons": [
+        {
+          "src": "/pwa/icon-dark-192.png",
+          "sizes": "192x192"
+        }
+      ]
+    },
+    {
+      "name": "فرص لك | For You",
+      "short_name": "For You",
+      "url": "/workspace/recommendations",
+      "icons": [
+        {
+          "src": "/pwa/icon-dark-192.png",
+          "sizes": "192x192"
+        }
+      ]
+    },
+    {
+      "name": "المحفوظات | Saved",
+      "short_name": "Saved",
+      "url": "/workspace/saved",
+      "icons": [
+        {
+          "src": "/pwa/icon-dark-192.png",
+          "sizes": "192x192"
+        }
+      ]
+    }
+  ]
+}
