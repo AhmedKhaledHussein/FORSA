@@ -108,3 +108,11 @@ test('source owner writes an empty string instead of null when unassigned', () =
   assert.ok(workspace.includes('data.source_owner=draft.source_owner.trim()'));
   assert.ok(!workspace.includes('data.source_owner=draft.source_owner.trim()||null'));
 });
+
+test('master data catalog drives profile and opportunity field suggestions', () => {
+  assert.ok(home.includes("catalogOptions('education_level')"));
+  assert.ok(home.includes("catalogOptions('skill')"));
+  assert.ok(home.includes("catalogOptions('language')"));
+  assert.ok(home.includes('categoryCatalog.filter(x=>x.enabled)'));
+  assert.ok(home.includes("'profile-'+field+'-options'"));
+});
