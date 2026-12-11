@@ -166,3 +166,28 @@ html[dir=rtl] .admin-action-list button>svg{transform:rotate(180deg)}
  .admin-shell .admin-dashboard-table{min-width:350px}
 }
 @media(prefers-reduced-motion:reduce){.admin-shell .admin-stat-card{transition:none}}
+
+/* Admin navigation: compact, balanced, direction-aware toolbar. */
+.workspace-shell.admin-shell{--admin-nav-height:64px;grid-template-rows:var(--admin-nav-height) minmax(0,1fr)}
+html[data-theme] .admin-shell .workspace-header{height:var(--admin-nav-height);min-height:var(--admin-nav-height);padding:0 24px;gap:12px;flex-wrap:nowrap;justify-content:flex-start;background:var(--header);border-bottom:1px solid var(--admin-border);box-shadow:none}
+.admin-shell .workspace-header .brand{margin:0;padding:0;gap:8px;flex-shrink:0}
+.admin-shell .workspace-header .brand img{width:30px;height:30px}
+.admin-shell .workspace-header .side-toggle{display:inline-flex;align-items:center;justify-content:center;width:36px;height:36px;padding:0;flex:none;border-radius:8px;color:var(--admin-muted)}
+.admin-shell .workspace-header .side-toggle:hover{background:var(--admin-hover);color:var(--admin-text)}
+.admin-shell .workspace-header .workspace-label{border-inline-start:1px solid var(--admin-border);padding-inline-start:14px;font-size:12px;font-weight:400;color:var(--admin-muted)}
+.admin-shell .workspace-header .admin-header-context{margin:0;gap:9px;font-size:12px}
+.admin-shell .workspace-header .admin-header-context b{font-weight:600}
+.admin-shell .workspace-header .admin-header-search{flex:1 1 260px;max-width:340px;min-width:120px;height:36px;margin-inline:auto;padding:0 11px;gap:9px;border-radius:8px;background:var(--admin-hover)}
+html[data-theme] .admin-shell .admin-header-search input{min-height:0;height:100%;padding:0;background:transparent;border:0;font-size:12px;line-height:normal}
+.admin-shell .workspace-header .admin-header-connection{background:transparent;border:0;padding:0;font-size:11px;font-weight:500;gap:7px}
+.admin-shell .workspace-header .headerActions{margin-inline-start:auto;display:flex;align-items:center;flex-wrap:nowrap;gap:6px;padding-inline-start:12px;border-inline-start:1px solid var(--admin-border)}
+.admin-shell .workspace-header .headerActions .nav-trigger{height:36px;min-height:36px;padding:4px 6px!important;gap:6px}
+.admin-shell .workspace-header .language-trigger{height:36px;min-width:36px;padding:0 6px;font-size:12px;font-weight:500}
+.admin-shell .workspace-header .account-dropdown{margin-inline-start:3px;padding-inline-start:10px;border-inline-start:1px solid var(--admin-border)}
+.admin-shell .workspace-header .nav-avatar{width:32px;height:32px;flex-shrink:0}
+.admin-shell .workspace-header .nav-account-name{font-size:12px;font-weight:600;max-width:132px;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
+.admin-shell .workspace-header .nav-account-role{padding:0;background:transparent;font-size:10px;font-weight:400;color:var(--admin-muted)}
+html[data-theme] .admin-shell .workspace-sidebar{top:var(--admin-nav-height);height:calc(100dvh - var(--admin-nav-height))}
+@media(max-width:1190px){.admin-shell .workspace-header .admin-header-connection{display:none}.admin-shell .workspace-header .admin-header-search{max-width:260px}}
+@media(max-width:900px){.workspace-shell.admin-shell,.workspace-shell.admin-shell[data-sidebar-collapsed=true]{grid-template-rows:var(--admin-nav-height) minmax(0,1fr)}html[data-theme] .admin-shell .workspace-header{padding:0 14px;gap:8px}.admin-shell .workspace-header .headerActions{padding-inline-start:0;border-inline-start:0}.admin-shell .workspace-header .admin-header-search{display:none}}
+@media(max-width:540px){.admin-shell .workspace-header .nav-account-identity{display:none}.admin-shell .workspace-header .account-dropdown{padding-inline-start:5px;margin:0}.admin-shell .workspace-header .brand img{width:25px;height:25px}.admin-shell .workspace-header .headerActions{gap:2px!important}.admin-shell .workspace-header .side-toggle{width:30px}.admin-shell .workspace-header .nav-chevron{display:none}.admin-shell .workspace-header .headerActions .nav-trigger{padding:3px!important}}
