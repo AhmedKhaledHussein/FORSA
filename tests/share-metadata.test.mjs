@@ -69,6 +69,12 @@ test('canonical and social metadata preserve safe language and search context', 
   assert.match(metadata.openGraph.images[0].url, /\/api\/og\?/);
   assert.match(metadata.openGraph.images[0].url, /v=4/);
   assert.match(metadata.openGraph.images[0].url, /rev=/);
+  assert.match(metadata.openGraph.images[0].url, /q=developer/);
+  assert.match(metadata.openGraph.images[0].url, /country=Egypt/);
+  assert.equal(metadata.openGraph.siteName, 'FORSA | فرصة');
+  assert.equal(metadata.openGraph.images[0].alt, metadata.title);
+  assert.equal(metadata.openGraph.images[0].secureUrl, metadata.openGraph.images[0].url);
+  assert.equal(metadata.twitter.images[0].alt, metadata.title);
   assert.equal(metadata.openGraph.images[0].type, 'image/png');
   assert.equal(metadata.openGraph.images[0].width, 1200);
   assert.equal(metadata.openGraph.images[0].height, 630);
@@ -129,4 +135,21 @@ test('unavailable and expired opportunities receive safe noindex fallbacks', asy
   assert.equal(info.noindex, true);
   assert.equal(info.opportunity, null);
   assert.match(info.title, /غير متاحة/);
+});
+
+test('expired and suspended records are rejected even if a backend response unexpectedly includes them', async () => {
+  process.env.NEXT_PUBLIC_SUPABASE_URL = 'https://project.supabase.co';
+  process.env.NEXT_PUBLIC_SUPABASE_PUBLISHABLE_KEY = 'sb_publishable_test';
+  const expired = {
+    id: uuid, title: 'Expired Scholarship', organization: 'Example University',
+    category: 'scholarship', summary: 'Expired record', country: 'Germany',
+    official_url: 'https://university.example', eligibility: 'Students',
+    deadline_at: '2020-01-01T00:00:00.000Z', last_verified_at: '2026-12-10T00:00:00.000Z',
+    status: 'active', share_image_url: null,
+  };
+  globalThis.fetch = async () => new Response(JSON.stringify([expired]), { status: 200, headers: { 'content-type': 'application/json' } });
+  assert.equal(await getPublicOpportunity(uuid), null);
+  const suspended = { ...expired, deadline_at: '2027-01-01T00:00:00.000Z', status: 'suspended' };
+  globalThis.fetch = async () => new Response(JSON.stringify([suspended]), { status: 200, headers: { 'content-type': 'application/json' } });
+  assert.equal(await getPublicOpportunity(uuid), null);
 });

@@ -110,7 +110,11 @@ export async function GET(request) {
     opportunity: '/opportunities/' + id,
   };
   const pathname = routeMap[requestedType] || '/';
-  const info = await getShareContent({ pathname, lang });
+  const info = await getShareContent({ pathname, lang, searchParams: {
+    q: requestUrl.searchParams.get('q') || '',
+    country: requestUrl.searchParams.get('country') || '',
+    category: requestUrl.searchParams.get('category') || '',
+  } });
   const site = getSiteUrl();
   const domain = new URL(site).host;
   const theme = themes[info.type] || themes.home;
