@@ -103,3 +103,8 @@ test('opportunity selection is cleared when the active filters or page change', 
 test('course opportunities remain reachable from the admin sidebar', () => {
   assert.ok(home.includes("items:['admin-opportunities','admin-review','admin-courses','admin-sources']"));
 });
+
+test('source owner writes an empty string instead of null when unassigned', () => {
+  assert.ok(workspace.includes('data.source_owner=draft.source_owner.trim()'));
+  assert.ok(!workspace.includes('data.source_owner=draft.source_owner.trim()||null'));
+});
