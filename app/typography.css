@@ -1,0 +1,69 @@
+/* Platform type scale; keep the existing brand wordmark independent. */
+:root{--ui-font-en:Outfit,Arial,sans-serif;--ui-font-ar:Tajawal,"Noto Sans Arabic",Tahoma,sans-serif;--brand-font-ar:Alexandria,sans-serif;--brand-font-en:Outfit,sans-serif}
+html body{font-family:var(--ui-font-en);font-size:15px;font-weight:400}
+html[lang=ar] body{font-family:var(--ui-font-ar);font-size:15px;font-weight:400;line-height:1.65}
+html[lang=ar] .brand,html[lang=ar] .brand b,html[lang=ar] .brand strong{font-family:var(--brand-font-ar);font-weight:700}
+html:not([lang=ar]) .brand,html:not([lang=ar]) .brand b,html:not([lang=ar]) .brand strong,.admin-sidebar-brand{font-family:var(--brand-font-en)}
+html[lang=ar] :is(button,input,select,textarea){font-family:inherit}
+html[lang=ar] .brand{font-family:var(--brand-font-ar)}
+html[lang=ar] :is(h1,h2,h3,h4){font-weight:700;letter-spacing:0;line-height:1.45}
+html[lang=ar] :is(strong,b){font-weight:700}
+html[lang=ar] button{font-weight:500}
+html[lang=ar] :is(.hero h1,.hero-new h1,.hero-copy h1){font-size:clamp(29px,3.25vw,46px);font-weight:700;line-height:1.38}
+html[lang=ar] :is(.pagehead h1,.about-page h1,.resource-page h1){font-size:clamp(26px,3vw,40px);font-weight:700;line-height:1.4}
+html[lang=ar] :is(.section-heading h2,.center-heading h2,.about-page h2,.resource-page h2){font-size:clamp(22px,2.3vw,30px);font-weight:700;line-height:1.45}
+html[lang=ar] :is(.hero p,.hero-new p,.hero-copy p,.pagehead p){font-size:15px;line-height:1.8;font-weight:400}
+html[lang=ar] :is(.op h3,.guide-card h3,.category h3){font-size:16px;font-weight:700;line-height:1.5}
+html[lang=ar] .public-header nav button{font-size:13px;font-weight:500}
+html[lang=ar] .public-header .headerActions button:not(.brand){font-size:13px;font-weight:500}
+/* The reporting controls form a single aligned group, not a native cramped select. */
+.admin-shell .admin-dashboard-page .admin-page-heading{min-height:92px;align-items:flex-start}
+.admin-shell .admin-dashboard-page .admin-page-heading h1{font-size:clamp(24px,2.15vw,30px);font-weight:700;line-height:1.35;margin:4px 0}
+.admin-shell .admin-dashboard-page .admin-page-heading p{font-size:12px;font-weight:400;line-height:1.6}
+.admin-shell .admin-dashboard-page .admin-eyebrow{font-size:10px;font-weight:500;letter-spacing:.025em}
+.admin-shell .admin-dashboard-heading-actions{display:flex;flex-direction:column;align-items:flex-end;gap:8px;width:max-content;max-width:100%}
+.admin-shell .admin-dashboard-period{display:flex;align-items:flex-end;justify-content:flex-end;gap:8px;width:100%}
+.admin-shell .admin-period-field{display:grid;gap:3px;min-width:156px}
+.admin-shell .admin-period-field>label{color:var(--admin-muted);font-size:11px;font-weight:500;line-height:1.3;margin:0}
+.admin-shell .admin-period-select{position:relative;display:flex;align-items:center;height:34px;min-width:156px;border:1px solid var(--admin-border);border-radius:8px;background:var(--admin-card)}
+.admin-shell .admin-period-select>svg{position:absolute;inset-inline-start:9px;pointer-events:none;color:var(--admin-violet);flex:none}
+.admin-shell .admin-period-select>svg:last-child{inset-inline-start:auto;inset-inline-end:9px;color:var(--admin-muted)}
+html[data-theme] .admin-shell .admin-period-select select{appearance:none;-webkit-appearance:none;height:100%;min-height:0;min-width:0;width:100%;margin:0;padding:0 30px;background:transparent;border:0;border-radius:8px;font-size:12px;line-height:normal;font-weight:500;color:var(--admin-text);cursor:pointer}
+.admin-shell .admin-period-refresh{height:34px;min-height:34px;font-size:12px;font-weight:500;padding:0 11px}
+.admin-shell .admin-dashboard-quick-actions{display:flex;align-items:center;gap:7px;width:100%;flex-wrap:wrap}
+.admin-shell .admin-dashboard-quick-actions .admin-button{height:34px;min-height:34px;display:inline-flex;align-items:center;justify-content:center;font-size:12px;font-weight:500;line-height:1.2;padding:0 11px;gap:6px;border-radius:8px}
+.admin-shell .admin-dashboard-quick-actions .admin-button svg{width:15px;height:15px;flex:none}
+.admin-shell .admin-dashboard-quick-actions .admin-button.primary{font-weight:700}
+.admin-shell .admin-dashboard-page .admin-section-title h2{font-size:15px;font-weight:700}
+.admin-shell .admin-dashboard-page .admin-section-title p{font-size:11px;font-weight:400}
+.admin-shell .admin-dashboard-page .admin-stat-card{min-height:82px;align-items:flex-start;padding:10px 12px}
+.admin-shell .admin-dashboard-page .admin-stat-copy{align-content:start;gap:3px;text-align:start}
+.admin-shell .admin-dashboard-page .admin-stat-copy small{font-size:12px;font-weight:500;line-height:1.4}
+.admin-shell .admin-dashboard-page .admin-stat-copy strong{direction:inherit;font-size:24px;font-weight:700;line-height:1.16;letter-spacing:0;text-align:start;font-variant-numeric:tabular-nums}
+html[dir=rtl] .admin-shell .admin-dashboard-page .admin-stat-copy strong{text-align:right}
+.admin-shell .admin-dashboard-page .admin-stat-copy em{font-size:11px;font-weight:400;line-height:1.4}
+.admin-shell .admin-page .admin-card-heading h2{font-size:14px;font-weight:700;line-height:1.4}
+.admin-shell .admin-page .admin-card-heading p{font-size:11px;font-weight:400}
+html[data-theme] .admin-shell .workspace-sidebar .admin-sidebar-group-title{font-size:12px;font-weight:700;line-height:1.4}
+html[data-theme] .admin-shell .workspace-sidebar .admin-nav-item{font-size:12px;font-weight:500;line-height:1.4}
+.admin-shell .admin-dashboard-actions-card .admin-action-copy strong,.admin-shell .admin-dashboard-activity .admin-activity-feed strong,.admin-shell .admin-system-copy strong{font-size:11px;font-weight:500}
+.admin-shell .admin-dashboard-activity .admin-activity-feed p,.admin-shell .admin-dashboard-activity .admin-activity-feed small{font-weight:400;line-height:1.45}
+.admin-shell .admin-dashboard-activity .admin-activity-feed p{font-size:10px}
+.admin-shell .admin-dashboard-activity .admin-activity-feed small{font-size:10px}
+.admin-shell .admin-dashboard-page .admin-button:not(.primary),.admin-shell .admin-dashboard-page .admin-link{font-weight:500}
+.admin-shell .admin-dashboard-page .admin-donut-center strong{font-weight:700;font-size:22px}
+.admin-shell .admin-dashboard-page .admin-donut-center small,.admin-shell .admin-dashboard-page .admin-donut-legend small{font-size:10px;font-weight:400}
+.admin-shell .admin-dashboard-page .admin-donut-legend>div{font-size:11px}
+@media(max-width:1190px){.admin-shell .admin-dashboard-heading-actions{align-items:flex-start}.admin-shell .admin-dashboard-period{justify-content:flex-start}}
+@media(max-width:620px){
+ .admin-shell .admin-dashboard-page .admin-page-heading{min-height:0}
+ .admin-shell .admin-dashboard-heading-actions{width:100%}
+ .admin-shell .admin-dashboard-period{justify-content:space-between}
+ .admin-shell .admin-period-field{flex:1;min-width:0}
+ .admin-shell .admin-period-select{min-width:0}
+ .admin-shell .admin-dashboard-quick-actions{display:grid;grid-template-columns:repeat(2,minmax(0,1fr))}
+ .admin-shell .admin-dashboard-quick-actions .admin-button{padding:0 6px;font-size:11px}
+ .admin-shell .admin-dashboard-page .admin-stat-copy strong{font-size:21px}
+ .admin-shell .admin-dashboard-page .admin-stat-copy small{font-size:11px}
+ .admin-shell .admin-dashboard-page .admin-stat-copy em{font-size:10px}
+}

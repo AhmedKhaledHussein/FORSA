@@ -172,3 +172,14 @@ test('reference admin layout isolates public CTA styles and uses logical grid ar
  assert.ok(admin.includes('const visibleActions=actions.filter'));
  assert.ok(admin.includes('Number(r[k])||0'));
 });
+
+test('platform typography separates the Arabic UI from the existing brand font',()=>{
+ const css=read('../app/typography.css');
+ assert.ok(css.includes('--ui-font-ar:Tajawal'));
+ assert.ok(css.includes('--brand-font-ar:Alexandria'));
+ assert.ok(css.includes('.brand b'));
+ assert.ok(read('../app/layout.jsx').includes("import './typography.css'"));
+ assert.ok(admin.includes('id="admin-report-period"'));
+ assert.ok(admin.includes('className="admin-period-select"'));
+ assert.ok(css.includes('text-align:right'));
+});
