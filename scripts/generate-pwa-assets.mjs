@@ -9,6 +9,8 @@ if(!star)throw Error('Official brand star missing');
 const render=async (size,mode,maskable=false)=>{const bg=mode==='light'?'#FFFFFF':'#0A0910';const art=mode==='light'?light:svg;const extent=Math.floor(size*(maskable?.56:.70));const layer=await sharp(Buffer.from(art),{density:Math.max(72,Math.ceil(extent/250*72)+12)}).resize(extent,extent,{fit:'contain',background:'#00000000'}).png().toBuffer();return sharp({create:{width:size,height:size,channels:4,background:bg}}).composite([{input:layer,gravity:'center'}]).png().toBuffer()};
 // Root favicons are tightly cropped from the official SVG and retain full alpha transparency.
 const renderTransparent=async size=>sharp(Buffer.from(svg),{density:512}).trim({background:{r:0,g:0,b:0,alpha:0},threshold:0}).resize(size-4,size-4,{fit:'contain',background:{r:0,g:0,b:0,alpha:0}}).extend({top:2,bottom:2,left:2,right:2,background:{r:0,g:0,b:0,alpha:0}}).png().toBuffer();
+// Root favicons are tightly cropped from the official SVG and retain full alpha transparency.
+const renderTransparent=async size=>sharp(Buffer.from(svg),{density:512}).trim({background:{r:0,g:0,b:0,alpha:0},threshold:0}).resize(size-4,size-4,{fit:'contain',background:{r:0,g:0,b:0,alpha:0}}).extend({top:2,bottom:2,left:2,right:2,background:{r:0,g:0,b:0,alpha:0}}).png().toBuffer();
 for(const mode of ['light','dark']){
  for(const size of [192,512,1024,2048])await writeFile('public/pwa/icon-'+mode+'-'+size+'.png',await render(size,mode));
  for(const size of [192,512])await writeFile('public/pwa/maskable-icon-'+mode+'-'+size+'.png',await render(size,mode,true));
