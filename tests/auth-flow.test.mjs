@@ -4,14 +4,14 @@ import { readFileSync } from 'node:fs';
 const read = path => readFileSync(new URL('../' + path, import.meta.url), 'utf8');
 
 test('signup collects names and stores a display name in auth metadata', () => {
-  const page = read('app/page.jsx');
+  const page = read('app/home-client.jsx');
   assert.ok(page.includes('first_name:first'));
   assert.ok(page.includes('last_name:last'));
   assert.ok(page.includes('full_name:first'));
 });
 
 test('signup verification is a six-digit Supabase signup OTP', () => {
-  const page = read('app/page.jsx');
+  const page = read('app/home-client.jsx');
   const ui = read('app/auth-ui.jsx');
   assert.ok(page.includes("verifyOtp({email:email.trim(),token:otp,type:'signup'})"));
   assert.ok(page.includes("resend({type:'signup',email:email.trim()}"));
@@ -20,7 +20,7 @@ test('signup verification is a six-digit Supabase signup OTP', () => {
 });
 
 test('Google OAuth is wired to the production callback and onboarding', () => {
-  const page = read('app/page.jsx');
+  const page = read('app/home-client.jsx');
   const ui = read('app/auth-ui.jsx');
   assert.ok(page.includes("provider:'google'"));
   assert.ok(page.includes("'/login?oauth=google'"));
@@ -32,7 +32,7 @@ test('Google OAuth is wired to the production callback and onboarding', () => {
 
 
 test('signup, Google OAuth, and password reset use the configured canonical site URL', () => {
-  const page = read('app/page.jsx');
+  const page = read('app/home-client.jsx');
   assert.ok(page.includes('function authRedirectUrl(path)'));
   assert.ok(page.includes('process.env.NEXT_PUBLIC_SITE_URL||location.origin'));
   assert.ok(page.includes("emailRedirectTo:authRedirectUrl('/login')"));
