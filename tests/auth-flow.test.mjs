@@ -30,6 +30,16 @@ test('Google OAuth is wired to the production callback and onboarding', () => {
   assert.ok(ui.includes('onClick={onGoogle}'));
 });
 
+
+test('signup, Google OAuth, and password reset use the configured canonical site URL', () => {
+  const page = read('app/page.jsx');
+  assert.ok(page.includes('function authRedirectUrl(path)'));
+  assert.ok(page.includes('process.env.NEXT_PUBLIC_SITE_URL||location.origin'));
+  assert.ok(page.includes("emailRedirectTo:authRedirectUrl('/login')"));
+  assert.ok(page.includes("redirectTo:authRedirectUrl('/login?oauth=google')"));
+  assert.ok(page.includes("redirectTo:authRedirectUrl('/reset-password')"));
+});
+
 test('signup email template contains a branded six-digit OTP and support address', () => {
   const template = read('docs/email-templates/forsa-confirm-signup.html');
   assert.ok(template.includes('{{ .Token }}'));
