@@ -61,3 +61,37 @@ test('roles directory uses a server-side staff-only filter', () => {
   const sql = read('../supabase/migrations/20261211202123_admin_user_directory_staff_filter.sql');
   assert.ok(sql.includes("p_role='staff' and coalesce(m.role,'user')<>'user'"));
 });
+
+test('user directory exposes complete profile and last sign-in fields', () => {
+  const sql = read('../supabase/migrations/20261211202345_admin_user_directory_profile_details.sql');
+  for (const field of ['major text','skills text','languages text','experience_years integer','graduation_year integer','last_sign_in_at timestamptz']) {
+    assert.ok(sql.includes(field));
+  }
+  assert.ok(workspace.includes('selected.last_sign_in_at'));
+  assert.ok(workspace.includes('selected.skills'));
+});
+
+test('editors can resubmit opportunities after requested corrections', () => {
+  const sql = read('../supabase/migrations/20261211202554_admin_editor_changes_and_directory_acl.sql');
+  assert.ok(sql.includes("'changes_requested'::text"));
+  assert.ok(sql.includes('opportunities_authenticated_update'));
+});
+
+test('data quality report lists duplicate opportunity records', () => {
+  const sql = read('../supabase/migrations/20261211203012_admin_quality_duplicate_records.sql');
+  assert.ok(sql.includes("'possible_duplicate'"));
+  assert.ok(sql.includes('d.title_key'));
+});
+
+test('admin RPCs are not executable by anonymous callers', () => {
+  const sql = read('../supabase/migrations/20261211202811_restrict_admin_rpc_execute.sql');
+  assert.ok(sql.includes('revoke all on function public.%I(%s) from public, anon'));
+  assert.ok(sql.includes('grant execute on function public.%I(%s) to authenticated'));
+});
+
+test('admin overview exposes correction backlog and archive counts', () => {
+  const sql = read('../supabase/migrations/20261211202700_admin_dashboard_review_states.sql');
+  assert.ok(sql.includes("'opportunities_changes_requested'"));
+  assert.ok(sql.includes("'opportunities_archived'"));
+  assert.ok(admin.includes("label={t('Archived opportunities'"));
+});
