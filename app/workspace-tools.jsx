@@ -9,7 +9,7 @@ export function CatalogEditor({db,kind,t,entries,onRefresh}){
  useEffect(()=>{D(blank);I(null);M('')},[kind]);
  async function save(e){e.preventDefault();B(true);M('');try{
   const data={kind,name:draft.name.trim(),description:draft.description,url:draft.url.trim()||null,enabled:draft.enabled};
-  if(kind==='source'){data.source_type=draft.source_type||'manual';data.source_owner=draft.source_owner.trim()||null}
+  if(kind==='source'){data.source_type=draft.source_type||'manual';data.source_owner=draft.source_owner.trim()}
   const r=id?await db.from('catalog_entries').update(data).eq('id',id).select('id').single():await db.from('catalog_entries').insert(data).select('id').single();
   if(r.error)throw r.error;D(blank);I(null);await onRefresh();M(t('Saved','تم الحفظ'))
  }catch(e){M(e.message)}finally{B(false)}}
