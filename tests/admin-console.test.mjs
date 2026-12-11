@@ -128,3 +128,34 @@ test('admin opportunity filters use the same dynamic category catalog', () => {
   assert.ok(admin.includes('(categories||['));
   assert.ok(home.includes('categories={activeCategories}'));
 });
+
+test('admin overview uses live dashboard extras for active users and recent opportunities', () => {
+  const sql = read('../supabase/migrations/20261211205527_admin_dashboard_recent_activity.sql');
+  assert.ok(sql.includes("'users_active'"));
+  assert.ok(sql.includes("'recent_opportunities'"));
+  assert.ok(sql.includes('last_sign_in_at'));
+  assert.ok(sql.includes('order by created_at desc'));
+  assert.ok(admin.includes("db.rpc('forsa_admin_dashboard_extras'"));
+});
+
+test('admin overview follows the reference dashboard composition with real status distribution', () => {
+  assert.ok(admin.includes('admin-dashboard-main-grid'));
+  assert.ok(admin.includes('admin-dashboard-bottom-grid'));
+  assert.ok(admin.includes('OpportunityDonut'));
+  assert.ok(admin.includes('RecentOpportunitiesPanel'));
+  assert.ok(admin.includes('AdminOperationsStatus'));
+  assert.ok(admin.includes("data?.opportunities_by_status||[]"));
+  assert.ok(admin.includes("extras?.recent_opportunities||[]"));
+});
+
+test('dashboard quick actions navigate to existing admin workflows', () => {
+  for (const page of ['admin-roles','admin-notifications','admin-review','admin-opportunities']) {
+    assert.ok(admin.includes("go('"+page+"')"));
+  }
+});
+
+test('dashboard notification rate is calculated from recorded provider outcomes', () => {
+  assert.ok(admin.includes('Number(n.accepted||0)+Number(n.failed||0)+Number(n.uncertain||0)'));
+  assert.ok(admin.includes("t('Provider acceptance rate','نسبة قبول مزود الإشعارات')"));
+  assert.ok(admin.includes('No opportunities have been added yet'));
+});
