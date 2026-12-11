@@ -98,6 +98,75 @@ const themes = {
   opportunity: { accent: '#9B65FF', labelEn: 'VERIFIED OPPORTUNITY', labelAr: 'فرصة موثقة', code: '09' },
 };
 
+function categoryMotif(type, accent, logo) {
+  const line = (width, opacity = 0.28) => h('div', {
+    style: { width, height: 7, borderRadius: 8, background: 'rgba(245,242,255,' + opacity + ')', display: 'flex' },
+  });
+  const page = (reverse = false) => h('div', {
+    style: {
+      width: 104, height: 138, display: 'flex', flexDirection: 'column',
+      justifyContent: 'center', gap: 13, padding: 17,
+      border: '2px solid ' + accent + '99',
+      borderRadius: reverse ? '8px 20px 20px 8px' : '20px 8px 8px 20px',
+      background: 'linear-gradient(145deg,rgba(113,60,255,.25),rgba(255,255,255,.035))',
+    },
+  }, line(62), line(48), line(56), line(35, 0.18));
+  switch (type) {
+    case 'scholarship':
+      return h('div', { style: { display: 'flex', alignItems: 'center', gap: 3 } },
+        page(false), page(true),
+        h('div', { style: { position: 'absolute', width: 3, height: 124, borderRadius: 4, background: accent, opacity: 0.75 } }),
+      );
+    case 'internship':
+      return h('div', { style: { width: 210, height: 180, display: 'flex', alignItems: 'center', justifyContent: 'center', position: 'relative' } },
+        h('div', { style: { position: 'absolute', width: 146, height: 110, top: 24, borderRadius: 22, border: '2px solid ' + accent + '77', background: 'rgba(113,60,255,.12)' } }),
+        h('div', { style: { position: 'absolute', width: 84, height: 32, top: 10, border: '2px solid ' + accent + '99', borderBottom: 0, borderRadius: '16px 16px 0 0' } }),
+        h('div', { style: { width: 180, height: 118, display: 'flex', flexDirection: 'column', justifyContent: 'center', gap: 15, padding: 22, borderRadius: 20, border: '2px solid ' + accent, background: 'linear-gradient(145deg,rgba(113,60,255,.38),rgba(11,9,32,.8))' } },
+          line(94), line(128), line(70),
+        ),
+      );
+    case 'job':
+      return h('div', { style: { width: 214, height: 172, display: 'flex', alignItems: 'center', justifyContent: 'center', position: 'relative' } },
+        h('div', { style: { position: 'absolute', top: 16, width: 90, height: 38, border: '3px solid ' + accent, borderBottom: 0, borderRadius: '14px 14px 0 0' } }),
+        h('div', { style: { width: 206, height: 132, marginTop: 34, display: 'flex', flexDirection: 'column', justifyContent: 'center', gap: 19, padding: 25, borderRadius: 22, border: '3px solid ' + accent, background: 'linear-gradient(145deg,rgba(113,60,255,.35),rgba(11,9,32,.8))' } },
+          h('div', { style: { width: '100%', height: 3, background: accent, opacity: 0.8 } }),
+          h('div', { style: { display: 'flex', gap: 12 } }, h('div', { style: { width: 13, height: 13, borderRadius: 99, background: accent } }), h('div', { style: { width: 13, height: 13, borderRadius: 99, background: accent } })),
+        ),
+      );
+    case 'course':
+      return h('div', { style: { width: 220, height: 180, display: 'flex', flexDirection: 'column', justifyContent: 'center', gap: 9, padding: 16 } },
+        ...[0, 1, 2].map((n) => h('div', { key: String(n), style: { width: 190 - n * 18, height: 38, display: 'flex', alignItems: 'center', padding: 12, borderRadius: 10, border: '2px solid ' + accent + '99', background: 'linear-gradient(90deg,rgba(113,60,255,.36),rgba(255,255,255,.06))' } }, line(105 - n * 12))),
+      );
+    case 'program':
+      return h('div', { style: { width: 230, height: 230, display: 'flex', alignItems: 'center', justifyContent: 'center', position: 'relative' } },
+        h('div', { style: { position: 'absolute', width: 208, height: 208, borderRadius: 999, border: '2px solid ' + accent + '66' } }),
+        h('div', { style: { position: 'absolute', width: 142, height: 142, borderRadius: 999, border: '2px solid ' + accent + '99' } }),
+        h('div', { style: { width: 64, height: 64, borderRadius: 999, background: accent, boxShadow: '0 0 40px ' + accent + '66' } }),
+        ...[[18, 72], [166, 72], [92, 170]].map(([left, top], n) => h('div', { key: String(n), style: { position: 'absolute', left, top, width: 28, height: 28, borderRadius: 999, background: '#F5F2FF', border: '5px solid ' + accent } })),
+      );
+    case 'competition':
+      return h('div', { style: { width: 210, height: 208, display: 'flex', flexDirection: 'column', alignItems: 'center', justifyContent: 'center', position: 'relative' } },
+        h('div', { style: { width: 104, height: 80, border: '4px solid ' + accent, borderTop: 0, borderRadius: '0 0 52px 52px', background: 'rgba(113,60,255,.28)' } }),
+        h('div', { style: { position: 'absolute', top: 47, left: 25, width: 52, height: 54, border: '4px solid ' + accent, borderRight: 0, borderRadius: '30px 0 0 30px' } }),
+        h('div', { style: { position: 'absolute', top: 47, right: 25, width: 52, height: 54, border: '4px solid ' + accent, borderLeft: 0, borderRadius: '0 30px 30px 0' } }),
+        h('div', { style: { width: 10, height: 44, background: accent } }),
+        h('div', { style: { width: 92, height: 13, borderRadius: 8, background: accent } }),
+        h('div', { style: { width: 132, height: 14, borderRadius: 8, background: accent, opacity: 0.75 } }),
+      );
+    case 'opportunity':
+      return h('div', { style: { width: 170, height: 208, display: 'flex', flexDirection: 'column', justifyContent: 'center', gap: 17, padding: 23, borderRadius: 22, border: '2px solid ' + accent, background: 'linear-gradient(145deg,rgba(113,60,255,.32),rgba(11,9,32,.8))' } },
+        h('div', { style: { width: 58, height: 58, borderRadius: 16, border: '2px solid ' + accent, display: 'flex', alignItems: 'center', justifyContent: 'center' } },
+          h('img', { src: logo, width: 42, height: 42, style: { width: 42, height: 42, objectFit: 'contain' } }),
+        ),
+        line(112), line(122), line(78),
+      );
+    default:
+      return h('div', { style: { width: 150, height: 150, display: 'flex', alignItems: 'center', justifyContent: 'center', padding: 18, borderRadius: 38, background: 'rgba(11,9,32,.8)', border: '1px solid ' + accent + '99', boxShadow: '0 18px 60px rgba(0,0,0,.25)' } },
+        h('img', { src: logo, width: 110, height: 110, style: { width: 110, height: 110, objectFit: 'contain' } }),
+      );
+  }
+}
+
 export async function GET(request) {
   const requestUrl = new URL(request.url);
   const lang = requestUrl.searchParams.get('lang') === 'ar' ? 'ar' : 'en';
@@ -128,13 +197,9 @@ export async function GET(request) {
   const opportunity = info.opportunity || null;
   const visual = customImage
     ? h('img', { src: customImage, width: 300, height: 300, style: { width: 300, height: 300, objectFit: 'cover', borderRadius: 30, border: '1px solid rgba(255,255,255,.16)' } })
-    : h('div', { style: { width: 300, height: 300, display: 'flex', alignItems: 'center', justifyContent: 'center', borderRadius: 34, border: '1px solid rgba(185,157,255,.35)', background: 'linear-gradient(145deg,rgba(113,60,255,.30),rgba(28,22,184,.12))', position: 'relative', overflow: 'hidden' } },
-        h('div', { style: { position: 'absolute', width: 260, height: 260, borderRadius: 999, border: '1px solid rgba(198,173,255,.32)', top: 18, left: 18, display: 'flex' } }),
-        h('div', { style: { position: 'absolute', width: 190, height: 190, borderRadius: 999, border: '1px solid rgba(198,173,255,.28)', top: 53, left: 53, display: 'flex' } }),
-        h('div', { style: { position: 'absolute', width: 120, height: 120, borderRadius: 999, border: '1px solid rgba(198,173,255,.24)', top: 88, left: 88, display: 'flex' } }),
-        h('div', { style: { width: 112, height: 112, display: 'flex', alignItems: 'center', justifyContent: 'center', padding: 10, borderRadius: 28, background: 'rgba(11,9,32,.8)', boxShadow: '0 18px 60px rgba(0,0,0,.25)' } },
-          h('img', { src: logo, width: 86, height: 86, style: { width: 86, height: 86, objectFit: 'contain' } }),
-        ),
+    : h('div', { style: { width: 300, height: 300, display: 'flex', alignItems: 'center', justifyContent: 'center', borderRadius: 34, border: '1px solid rgba(185,157,255,.35)', background: 'linear-gradient(145deg,rgba(113,60,255,.24),rgba(28,22,184,.10))', position: 'relative', overflow: 'hidden' } },
+        h('div', { style: { position: 'absolute', width: 260, height: 260, borderRadius: 999, border: '1px solid rgba(198,173,255,.22)', top: 18, left: 18, display: 'flex' } }),
+        categoryMotif(info.type, theme.accent, logo),
       );
   const categoryLabel = opportunity
     ? (isArabic ? (themes[opportunity.category]?.labelAr || theme.labelAr) : (themes[opportunity.category]?.labelEn || theme.labelEn))
