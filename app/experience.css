@@ -541,3 +541,44 @@ html[data-theme] .topbar button,html[data-theme] header nav button,html[data-the
  .admin-shell .workspace-header .headerActions{gap:3px}
 }
 @media(prefers-reduced-motion:reduce){.workspace-shell.admin-shell,.admin-shell .workspace-sidebar,.admin-stat-card,.admin-skeleton{transition:none;animation:none}}
+
+
+/* Admin control center: searchable navigation, review detail and CMS workflow. */
+.admin-sidebar-search{display:flex;align-items:center;gap:8px;margin:9px 4px 12px;padding:9px 10px;border:1px solid var(--line);border-radius:10px;background:var(--surface);color:var(--muted);min-width:0}
+.admin-sidebar-search input{width:100%;min-width:0;border:0;outline:0;background:transparent;color:var(--fg);font:inherit;font-size:11px}
+.admin-sidebar-search input::placeholder{color:var(--muted)}
+.admin-sidebar-search button{border:0;background:transparent;color:var(--muted);font-size:18px;line-height:1;padding:0 2px;cursor:pointer}
+.admin-shell .workspace-sidebar .admin-sidebar-group-title{width:100%;display:flex;align-items:center;justify-content:space-between;gap:8px;padding:12px 11px 5px;border:0;background:transparent;color:var(--muted);font:inherit;font-size:9px;font-weight:800;letter-spacing:.12em;text-align:start;text-transform:uppercase;white-space:nowrap;cursor:pointer}
+.admin-shell .workspace-sidebar .admin-sidebar-group-title:disabled{cursor:default;opacity:1}
+.admin-shell .workspace-sidebar .admin-sidebar-group-title:focus-visible,.admin-sidebar-search:focus-within{outline:2px solid var(--accent);outline-offset:2px}
+.admin-cms-preview{display:grid;gap:10px;padding:clamp(18px,3vw,30px);border:1px solid color-mix(in srgb,var(--primary) 22%,var(--line));border-radius:16px;background:linear-gradient(140deg,color-mix(in srgb,var(--primary) 12%,var(--surface)),var(--surface-2));}
+.admin-cms-preview>small{color:var(--accent);font-size:10px;font-weight:800;letter-spacing:.12em}
+.admin-cms-preview h2{margin:0;font-size:clamp(22px,3vw,34px);line-height:1.35;font-weight:850}
+.admin-cms-preview h2 em{color:var(--accent);font-style:normal}
+.admin-cms-preview p{max-width:720px;margin:0;color:var(--muted);font-size:12px;line-height:1.8}
+.admin-cms-preview>span{display:block;max-width:480px;padding:11px 14px;border:1px solid var(--line);border-radius:10px;background:var(--surface);color:var(--muted);font-size:11px}
+.admin-user-dialog{width:min(640px,calc(100vw - 28px));max-height:min(82vh,820px);overflow:auto}
+.admin-user-detail-grid{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:10px;margin:18px 0}
+.admin-user-detail-grid>div{display:grid;gap:5px;min-width:0;padding:12px;border:1px solid var(--line);border-radius:11px;background:var(--surface-2)}
+.admin-user-detail-grid small{color:var(--muted);font-size:10px}
+.admin-user-detail-grid strong{font-size:12px;overflow-wrap:anywhere}
+.admin-report-meta{display:flex;gap:12px;flex-wrap:wrap;margin:8px 0;color:var(--muted);font-size:9px}
+.admin-opportunity-details{display:grid;gap:9px;white-space:normal;overflow-wrap:anywhere}
+.admin-opportunity-details p{margin:0;color:var(--fg);font-size:11px;line-height:1.8}
+.admin-opportunity-details>div{display:grid;gap:6px;color:var(--muted);font-size:10px}
+.admin-opportunity-details a{color:var(--accent);overflow-wrap:anywhere}
+.admin-data-table .admin-expanded-row td{white-space:normal;background:var(--surface-2)}
+.admin-opportunity-table .admin-table-toolbar{align-items:center;flex-wrap:wrap}
+.admin-opportunity-table .admin-table-toolbar form{min-width:min(100%,300px)}
+.admin-opportunity-table .admin-table-toolbar>div{flex-wrap:wrap}
+.admin-opportunity-table .admin-card-heading{margin-top:14px}
+.admin-report-list article>p{overflow-wrap:anywhere}
+@media(max-width:760px){
+ .admin-user-detail-grid{grid-template-columns:1fr}
+ .admin-report-controls{grid-template-columns:repeat(2,minmax(0,1fr))}
+ .admin-opportunity-table .admin-table-toolbar form{max-width:none;width:100%}
+ .admin-opportunity-table .admin-table-toolbar>div{width:100%}
+ .admin-opportunity-table .admin-table-toolbar select{max-width:100%;min-width:0}
+ .admin-bulk-toolbar{align-items:flex-start;flex-direction:column}
+ .admin-row-actions{min-width:190px}
+}
