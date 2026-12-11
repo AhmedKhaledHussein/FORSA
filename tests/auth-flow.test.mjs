@@ -35,6 +35,6 @@ test('signup email template contains a branded six-digit OTP and support address
   assert.ok(template.includes('{{ .Token }}'));
   assert.ok(template.includes('https://forrsa.vercel.app/pwa/icon-dark-192.png'));
   assert.ok(template.includes('forrsae@gmail.com'));
-  assert.ok(template.includes('{{ .Data.full_name }}'));
+  assert.ok(template.includes('{{ if eq .Data.locale "ar" }}'));
   assert.ok(!template.includes('{{ .ConfirmationURL }}'));
 });
