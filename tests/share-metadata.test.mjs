@@ -52,6 +52,6 @@ test('social preview image URL is versioned and declares a PNG image', async () 
 test('category previews use editorial photography instead of a logo poster', async () => {
   const { getShareContent } = await import('../lib/share-metadata.mjs');
   const info = await getShareContent({ pathname: '/jobs', lang: 'ar' });
-  assert.match(info.imageUrl, /^https:\/\/images\\.unsplash\\.com\//);
+  assert.ok(info.imageUrl.startsWith('https://images.unsplash.com/'));
   assert.match(info.title, /الوظائف/);
 });

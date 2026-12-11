@@ -7,7 +7,7 @@ export const dynamic = 'force-dynamic';
 const size = { width: 1200, height: 630 };
 const h = React.createElement;
 
-const safeText = (value, max = 150) => String(value || '').replace(/\\s+/g, ' ').trim().slice(0, max);
+const safeText = (value, max = 150) => String(value || '').replace(/\s+/g, ' ').trim().slice(0, max);
 const allowedImageHost = (hostname) => (
   hostname === 'images.unsplash.com' ||
   hostname === 'images.pexels.com' ||
@@ -32,6 +32,8 @@ async function loadShareImage(source) {
     if (url.protocol !== 'https:' || !allowedImageHost(url.hostname)) return null;
     const response = await fetch(url, { signal: AbortSignal.timeout(3500), redirect: 'follow' });
     if (!response.ok) return null;
+    const finalUrl = new URL(response.url || url);
+    if (finalUrl.protocol !== 'https:' || !allowedImageHost(finalUrl.hostname)) return null;
     const contentType = (response.headers.get('content-type') || '').split(';')[0].toLowerCase();
     if (!['image/jpeg', 'image/png', 'image/webp', 'image/avif'].includes(contentType)) return null;
     const declaredSize = Number(response.headers.get('content-length') || 0);
