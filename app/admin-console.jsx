@@ -263,12 +263,13 @@ export function AdminReports({db,user,t,ar,go}){
  </div>
 }
 export function AdminAudit({db,user,t,ar}){
- const [rows,setRows]=useState([]),[loading,setLoading]=useState(true),[error,setError]=useState('');
- async function load(){setLoading(true);const r=await db.rpc('forsa_admin_activity',{p_limit:100});if(r.error)setError(errorText(r.error));else setRows(r.data||[]);setLoading(false)}
+ const [rows,setRows]=useState([]),[loading,setLoading]=useState(true),[error,setError]=useState(''),[query,setQuery]=useState(''),[kind,setKind]=useState('all');
+ async function load(){setLoading(true);setError('');const r=await db.rpc('forsa_admin_activity',{p_limit:100});if(r.error)setError(errorText(r.error));else setRows(r.data||[]);setLoading(false)}
  useEffect(()=>{load()},[user?.id]);
- return <div className="admin-page"><PageHeading title={t('Audit trail','سجل التدقيق')} description={t('A searchable operational history of opportunity, catalog, homepage, report and permission changes.','سجل تشغيلي لتغييرات الفرص والبيانات الأساسية والرئيسية والبلاغات والصلاحيات.')} actions={<button className="admin-button secondary" onClick={load} disabled={loading}><AdminIcon name="refresh"/> {t('Refresh','تحديث')}</button>}/>{error&&<Notice kind="danger">{error}</Notice>}{loading?<div className="admin-skeleton"/>:<section className="admin-card"><ActivityFeed items={rows} ar={ar}/></section>}</div>
+ const kinds=[...new Set(rows.map(x=>x.entity_type).filter(Boolean))];
+ const visible=rows.filter(x=>(kind==='all'||x.entity_type===kind)&&(!query||[x.actor_email,x.action,x.entity_type,x.entity_id].some(v=>String(v||'').toLowerCase().includes(query.toLowerCase()))));
+ return <div className="admin-page"><PageHeading title={t('Audit trail','سجل التدقيق')} description={t('Unified history of opportunity, catalog, homepage, report, permission and notification campaign actions.','سجل موحد لتغييرات الفرص والبيانات الأساسية والرئيسية والبلاغات والصلاحيات وحملات الإشعارات.')} actions={<button className="admin-button secondary" onClick={load} disabled={loading}><AdminIcon name="refresh"/> {t('Refresh','تحديث')}</button>}/>{error&&<Notice kind="danger">{error}</Notice>}<div className="admin-table-toolbar"><input value={query} onChange={e=>setQuery(e.target.value)} placeholder={t('Search actor, action or record ID…','ابحث عن المسؤول أو الإجراء أو رقم السجل…')}/><select value={kind} onChange={e=>setKind(e.target.value)}><option value="all">{t('All activity','كل العمليات')}</option>{kinds.map(x=><option key={x} value={x}>{x.replaceAll('_',' ')}</option>)}</select><span className="admin-count">{fmt(visible.length,ar)} / {fmt(rows.length,ar)}</span></div>{loading?<div className="admin-skeleton"/>:<section className="admin-card"><ActivityFeed items={visible} ar={ar}/>{!visible.length&&<EmptyState icon="history" title={t('No matching activity','لا توجد عمليات مطابقة')}/>}</section>}<p className="muted">{t('The audit feed shows the latest 100 records. Sensitive authentication and personal data are not exposed here.','يعرض سجل التدقيق أحدث 100 عملية فقط، ولا يكشف بيانات المصادقة أو المعلومات الشخصية الحساسة.')}</p></div>
 }
-
 export function AdminQuality({db,user,t,ar,go}){
  const [data,setData]=useState(null),[loading,setLoading]=useState(true),[error,setError]=useState('');
  async function load(){setLoading(true);const r=await db.rpc('forsa_admin_quality_report');if(r.error)setError(errorText(r.error));else setData(r.data);setLoading(false)}
