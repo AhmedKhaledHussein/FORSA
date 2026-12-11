@@ -159,3 +159,50 @@ html[data-theme=dark] .guide-cover,html[data-theme=dark] .tool-art,html[data-the
 html[data-theme=dark] .match-ring{box-shadow:0 0 0 22px #7C4DFF0A,0 0 0 43px #7C4DFF05}
 html[data-theme=dark] .about-feature.featured,html[data-theme=dark] .about-final,html[data-theme=dark] .partnership-panel,html[data-theme=dark] .tools-quote{background:var(--surface-2)}
 html[data-theme=dark] .sidebar-label,html[data-theme=dark] .visual-caption{color:var(--muted)}
+
+/* Tools: original editorial illustrations, a balanced 3-column desktop layout. */
+.tools-page{
+ --illustration-paper:#fff;--illustration-ink:#30273E;--illustration-accent:#6840DF;--illustration-soft:#DCD0FB;--illustration-pale:#EEEAF5;
+ background:var(--surface-2)
+}
+html[data-theme=dark] .tools-page{--illustration-paper:#211D2C;--illustration-ink:#E5DDF3;--illustration-accent:#8B63FF;--illustration-soft:#382A58;--illustration-pale:#302A3E}
+html[data-theme=purple] .tools-page{--illustration-paper:#251A42;--illustration-ink:#E9DFFF;--illustration-accent:#956AFF;--illustration-soft:#45306D;--illustration-pale:#36264F}
+.tools-page .tools-heading h1{font-size:clamp(28px,2.6vw,38px);font-weight:700;margin:8px 0 10px}
+.tools-page .tools-heading p{margin-bottom:0}
+.resource-page.tools-page .tools-grid{grid-template-columns:repeat(3,minmax(0,1fr));gap:16px;margin-top:28px}
+.resource-page.tools-page .tool-card{grid-column:span 1;min-height:330px;border-radius:18px;border-color:var(--line)}
+.resource-page.tools-page .tool-card:nth-child(2){grid-column:span 1}
+.resource-page.tools-page .tool-featured{grid-column:span 2;grid-template-columns:1fr 1fr;border-color:var(--art-line);min-height:350px}
+.resource-page.tools-page .tool-wide{grid-column:1/-1;display:grid;grid-template-columns:1fr 2fr;min-height:205px}
+.resource-page.tools-page .tool-art{min-height:178px;padding:20px;isolation:isolate}
+html[data-theme] .tools-page .tool-art{background:var(--surface-2)}
+html[data-theme=light] .tools-page .tool-art{background:linear-gradient(140deg,#FAF9FC,#F4F0FA)}
+html[data-theme=dark] .tools-page .tool-art{background:linear-gradient(140deg,#16141E,#1B1824)}
+html[data-theme=purple] .tools-page .tool-art{background:linear-gradient(140deg,#19122F,#211638)}
+.resource-page.tools-page .tool-featured .tool-art{order:2}
+.resource-page.tools-page .tool-illustration{display:block;width:clamp(108px,14vw,156px);height:auto;max-width:100%;transition:transform .35s cubic-bezier(.2,.7,.3,1)}
+.resource-page.tools-page .tool-featured .tool-illustration{width:clamp(150px,18vw,208px)}
+.resource-page.tools-page .tool-wide .tool-illustration{width:132px}
+.resource-page.tools-page .tool-card:not(.tool-unavailable):hover .tool-illustration{transform:translateY(-4px)}
+.resource-page.tools-page .tool-copy{padding:20px 22px;justify-content:flex-start;gap:6px;align-items:stretch}
+.resource-page.tools-page .tool-featured .tool-copy{justify-content:center;padding:clamp(20px,3vw,34px)}
+.resource-page.tools-page .tool-copy h3{font-size:17px;line-height:1.6;margin:3px 0 0}
+.resource-page.tools-page .tool-copy p{font-size:13px;line-height:1.8;margin:0 0 9px;flex:0}
+.resource-page.tools-page .tool-meta{display:flex;align-items:center;justify-content:space-between;gap:8px;margin-bottom:7px}
+.tool-mini-icon{width:34px;height:34px;display:grid;place-items:center;border-radius:9px;background:var(--soft);color:var(--accent)}
+.tool-status{font-size:11px;padding:4px 9px;border:1px solid var(--line);border-radius:999px;color:var(--muted)}
+.resource-page.tools-page .tool-action{display:inline-flex;align-items:center;gap:7px;align-self:flex-start;margin-top:auto;padding:7px 0 0;text-align:start}
+.resource-page.tools-page .tool-featured .tool-action,.resource-page.tools-page .tool-wide .tool-action{margin-top:12px}
+[dir=rtl] .tool-action svg{transform:scaleX(-1)}
+.resource-page.tools-page .tool-unavailable .tool-mini-icon{background:var(--surface-2);color:var(--muted)}
+.resource-page.tools-page .tool-unavailable .tool-art{--illustration-accent:var(--muted);--illustration-soft:var(--line)}
+/* Keep all desktop public navigation links on one line. On small screens use a scrollable second row. */
+.app > header.public-header{padding-inline:max(22px,calc((100% - 1320px)/2));gap:14px;flex-wrap:nowrap}
+.app > header.public-header .brand{flex-shrink:0}
+.app > header.public-header nav{flex:1 1 0%;min-width:0;flex-wrap:nowrap;gap:3px;overflow-x:auto;justify-content:safe center;scrollbar-width:thin;order:0}
+.app > header.public-header nav button{flex:none;white-space:nowrap;font-size:13px;padding:8px 7px}
+.app > header.public-header .headerActions{flex-wrap:nowrap;flex-shrink:0}
+@media(max-width:1100px){.app > header.public-header{flex-wrap:wrap;padding-inline:18px}.app > header.public-header nav{order:3;flex:1 1 100%;justify-content:flex-start}}
+@media(max-width:850px){.resource-page.tools-page .tools-grid{grid-template-columns:repeat(2,minmax(0,1fr))}.resource-page.tools-page .tool-featured,.resource-page.tools-page .tool-wide{grid-column:1/-1}.resource-page.tools-page .tool-card{min-height:290px}.resource-page.tools-page .tool-wide{min-height:180px}.resource-page.tools-page .tool-art{min-height:155px}}
+@media(max-width:480px){.resource-page.tools-page .tools-grid{grid-template-columns:minmax(0,1fr);gap:12px}.resource-page.tools-page .tool-card,.resource-page.tools-page .tool-featured,.resource-page.tools-page .tool-wide{grid-column:1;grid-template-columns:1fr;min-height:0;display:flex}.resource-page.tools-page .tool-featured .tool-art{order:0}.resource-page.tools-page .tool-art{min-height:155px}.resource-page.tools-page .tool-copy{padding:18px}.app > header.public-header{gap:8px;padding-inline:12px}.app > header.public-header .headerActions{gap:4px}}
+@media(prefers-reduced-motion:reduce){.resource-page.tools-page .tool-illustration{transition:none;transform:none!important}}
