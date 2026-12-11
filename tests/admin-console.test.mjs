@@ -93,7 +93,7 @@ test('admin overview exposes correction backlog and archive counts', () => {
   const sql = read('../supabase/migrations/20261211202700_admin_dashboard_review_states.sql');
   assert.ok(sql.includes("'opportunities_changes_requested'"));
   assert.ok(sql.includes("'opportunities_archived'"));
-  assert.ok(admin.includes("label={t('Archived opportunities'"));
+  assert.ok(admin.includes("archived:t('Archived','مؤرشفة')"));
 });
 
 test('opportunity selection is cleared when the active filters or page change', () => {
