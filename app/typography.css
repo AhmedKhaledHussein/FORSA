@@ -1,5 +1,5 @@
 /* Platform type scale; keep the existing brand wordmark independent. */
-:root{--ui-font-en:"IBM Plex Sans Arabic","IBM Plex Sans Arabic Fallback",sans-serif;--ui-font-ar:"IBM Plex Sans Arabic","IBM Plex Sans Arabic Fallback",sans-serif;--brand-font-ar:Alexandria,sans-serif;--brand-font-en:Outfit,sans-serif}
+:root{--ui-font-en:var(--forsa-platform-font,"IBM Plex Sans Arabic"),sans-serif;--ui-font-ar:var(--forsa-platform-font,"IBM Plex Sans Arabic"),sans-serif;--brand-font-ar:Alexandria,sans-serif;--brand-font-en:Outfit,sans-serif}
 html body{font-family:var(--ui-font-en);font-size:15px;font-weight:400}
 html[lang=ar] body{font-family:var(--ui-font-ar);font-size:15px;font-weight:400;line-height:1.65}
 html[lang=ar] .brand,html[lang=ar] .brand b,html[lang=ar] .brand strong{font-family:var(--brand-font-ar);font-weight:700}
@@ -74,3 +74,7 @@ html[lang=ar]{font-family:var(--ui-font-ar)}
 html body :is(button,input,select,textarea){font-family:inherit}
 html[lang=ar] body .brand{font-family:var(--brand-font-ar)}
 html:not([lang=ar]) body .brand,html body .admin-sidebar-brand{font-family:var(--brand-font-en)}
+
+/* Next.js self-hosted font is the authoritative UI family. Brand stays independent. */
+html body,html[lang=ar] body,html[lang=en] body{font-family:var(--ui-font-ar)!important}
+html body :is(h1,h2,h3,h4,h5,h6,p,label,input,select,textarea,button,a):not(.brand):not(.admin-sidebar-brand):not(.brand *):not(.admin-sidebar-brand *){font-family:inherit}
