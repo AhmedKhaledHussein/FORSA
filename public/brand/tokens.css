@@ -1,0 +1,19 @@
+:root {
+  --forsa-primary: #3210E8;
+  --forsa-violet: #713CFF;
+  --forsa-lightViolet: #9B65FF;
+  --forsa-deepViolet: #1C16B8;
+  --forsa-dark: #0B0920;
+  --forsa-light: #F5F2FF;
+  --forsa-success: #16865A;
+  --forsa-warning: #A15C00;
+  --forsa-error: #C73549;
+  --forsa-info: #2563EB;
+  --font-ar: "Alexandria", sans-serif;
+  --font-en: "Outfit", sans-serif;
+  --radius: 12px;
+  --space-unit: 4px;
+}
+[lang="ar"] {font-family:var(--font-ar); direction:rtl;}
+[lang="en"] {font-family:var(--font-en); direction:ltr;}
+[data-theme="dark"] {color:var(--forsa-light);background:var(--forsa-dark);}
