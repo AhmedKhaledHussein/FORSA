@@ -7,6 +7,7 @@ export const revalidate = 60;
 const WIDTH = 1200;
 const HEIGHT = 630;
 const h = React.createElement;
+let fontCache = null;
 
 const safeText = (value, max = 180) => String(value || '')
   .replace(/<[^>]*>/g, ' ')
@@ -19,6 +20,37 @@ function toBase64(bytes) {
   let binary = '';
   for (let offset = 0; offset < bytes.length; offset += 0x8000) binary += String.fromCharCode(...bytes.subarray(offset, offset + 0x8000));
   return btoa(binary);
+}
+
+async function loadOgFonts(site) {
+  if (!fontCache) {
+    fontCache = Promise.all([
+      fetch(new URL('/fonts/Alexandria.ttf', site), { cache: 'force-cache' }).then(async response => {
+        if (!response.ok) throw new Error('Alexandria font could not be loaded.');
+        return response.arrayBuffer();
+      }),
+      fetch(new URL('/fonts/Outfit.ttf', site), { cache: 'force-cache' }).then(async response => {
+        if (!response.ok) throw new Error('Outfit font could not be loaded.');
+        return response.arrayBuffer();
+      }),
+    ]).catch(error => { fontCache = null; throw error; });
+  }
+  return fontCache;
+}
+
+function renderText(value, isArabic, style = {}) {
+  if (!isArabic) return h('div', { style }, value);
+  const words = safeText(value, 240).split(/\\s+/).filter(Boolean);
+  return h('div', {
+    style: {
+      ...style, display: 'flex', flexWrap: 'wrap', flexDirection: 'row',
+      direction: 'rtl', textAlign: 'right', justifyContent: 'flex-start',
+      columnGap: 9, rowGap: 0, alignItems: 'flex-start',
+    },
+  }, ...words.map((word, index) => h('span', {
+    key: String(index),
+    style: { display: 'flex', direction: 'rtl' },
+  }, word)));
 }
 
 async function loadOfficialLogo(site) {
@@ -87,7 +119,7 @@ export async function GET(request) {
   const align = isArabic ? 'right' : 'left';
   const title = safeText(info.title, 112);
   const description = safeText(info.description, 185);
-  const logo = await loadOfficialLogo(site);
+  const [logo, fonts] = await Promise.all([loadOfficialLogo(site), loadOgFonts(site)]);
   const customImage = await loadOpportunityImage(info.imageUrl);
   const opportunity = info.opportunity || null;
   const visual = customImage
@@ -119,8 +151,8 @@ export async function GET(request) {
   },
     h('div', { style: { position: 'absolute', width: 540, height: 540, borderRadius: 999, border: '1px solid rgba(155,101,255,.15)', right: -250, top: -280, display: 'flex' } }),
     h('div', { style: { position: 'absolute', width: 420, height: 420, borderRadius: 999, border: '1px solid rgba(155,101,255,.12)', right: -190, top: -220, display: 'flex' } }),
-    h('div', { style: { position: 'absolute', width: 250, height: 250, borderRadius: 999, background: 'rgba(113,60,255,.09)', filter: 'blur(1px)', left: -120, bottom: -140, display: 'flex' } }),
-    h('div', { style: { display: 'flex', alignItems: 'center', justifyContent: 'space-between', direction: 'ltr', zIndex: 1, minHeight: 74 } },
+    h('div', { style: { position: 'absolute', width: 250, height: 250, borderRadius: 999, background: 'rgba(113,60,255,.09)', left: -120, bottom: -140, display: 'flex' } }),
+    h('div', { style: { display: 'flex', alignItems: 'center', justifyContent: 'space-between', direction: 'ltr', minHeight: 74 } },
       h('div', { style: { display: 'flex', alignItems: 'center', gap: 14 } },
         h('img', { src: logo, width: 56, height: 56, style: { width: 56, height: 56, objectFit: 'contain' } }),
         h('div', { style: { display: 'flex', flexDirection: 'column', gap: 1 } },
@@ -130,11 +162,11 @@ export async function GET(request) {
       ),
       h('div', { style: { display: 'flex', padding: '10px 18px', border: '1px solid rgba(155,101,255,.38)', borderRadius: 999, background: 'rgba(50,16,232,.16)', color: '#D7C8FF', fontSize: 15, fontWeight: 700, letterSpacing: 1 } }, 'DISCOVER • LEARN • GROW'),
     ),
-    h('div', { style: { display: 'flex', flex: 1, alignItems: 'center', gap: 34, direction: isArabic ? 'rtl' : 'ltr', zIndex: 1, paddingTop: 12 } },
+    h('div', { style: { display: 'flex', flex: 1, alignItems: 'center', gap: 34, direction: isArabic ? 'rtl' : 'ltr', paddingTop: 12 } },
       h('div', { style: { display: 'flex', flexDirection: 'column', flex: 1, gap: 15, direction, textAlign: align, minWidth: 0 } },
-        h('div', { style: { display: 'flex', fontSize: 17, fontWeight: 800, color: theme.accent, letterSpacing: isArabic ? 0 : 2 } }, categoryLabel),
-        h('div', { style: { display: 'flex', fontSize: titleSize, fontWeight: 800, lineHeight: 1.22, maxHeight: 168, overflow: 'hidden', color: '#FFFFFF' } }, title),
-        h('div', { style: { display: 'flex', fontSize: 22, fontWeight: 500, lineHeight: 1.45, maxHeight: 96, overflow: 'hidden', color: '#C7BEDF' } }, description),
+        renderText(categoryLabel, isArabic, { width: '100%', fontSize: 17, fontWeight: 700, color: theme.accent, letterSpacing: isArabic ? 0 : 2 }),
+        renderText(title, isArabic, { width: '100%', fontSize: titleSize, fontWeight: 700, lineHeight: 1.22, maxHeight: 168, overflow: 'hidden', color: '#FFFFFF' }),
+        renderText(description, isArabic, { width: '100%', fontSize: 22, fontWeight: 400, lineHeight: 1.45, maxHeight: 96, overflow: 'hidden', color: '#C7BEDF' }),
         opportunity ? h('div', { style: { display: 'flex', flexWrap: 'wrap', gap: 9, marginTop: 4, direction: isArabic ? 'rtl' : 'ltr' } },
           ...metaItems.map((item, index) => h('div', { key: String(index), style: { display: 'flex', padding: '8px 13px', borderRadius: 999, background: 'rgba(255,255,255,.08)', border: '1px solid rgba(255,255,255,.12)', color: '#E5DFFF', fontSize: 15, maxWidth: 280 } }, safeText(item, 48))),
         ) : null,
@@ -146,12 +178,18 @@ export async function GET(request) {
         h('span', { style: { display: 'flex', color: theme.accent, fontSize: 22 } }, '↗'),
         h('span', {}, domain),
       ),
-      h('div', { style: { display: 'flex', alignItems: 'center', gap: 10, color: '#B7A9DB', fontSize: 15 } }, isArabic ? 'فرصة | اكتشف مستقبلك' : 'FORSA | Your next opportunity'),
+      h('div', { style: { display: 'flex', alignItems: 'center', gap: 10, color: '#B7A9DB', fontSize: 15 } }, isArabic ? renderText('فرصة | اكتشف مستقبلك', true, { fontSize: 15, fontWeight: 500 }) : 'FORSA | Your next opportunity'),
     ),
   );
   return new ImageResponse(root, {
     width: WIDTH,
     height: HEIGHT,
+    fonts: [
+      { name: 'Alexandria', data: fonts[0], weight: 400, style: 'normal' },
+      { name: 'Alexandria', data: fonts[0], weight: 700, style: 'normal' },
+      { name: 'Outfit', data: fonts[1], weight: 400, style: 'normal' },
+      { name: 'Outfit', data: fonts[1], weight: 700, style: 'normal' },
+    ],
     headers: {
       'Content-Type': 'image/png',
       'Cache-Control': 'public, max-age=60, s-maxage=300, stale-while-revalidate=3600',
