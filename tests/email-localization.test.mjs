@@ -37,6 +37,9 @@ test('welcome sender validates identity, skips pre-existing accounts, and is ide
   assert.ok(fn.includes('created<Date.parse(rolloutAt)'));
   assert.ok(fn.includes('https://api.resend.com/emails'));
   assert.ok(fn.includes('escapeHtml(firstName)'));
+  assert.ok(fn.includes('const welcomeAr='));
+  assert.ok(fn.includes('const welcomeEn='));
+  assert.ok(!fn.includes('Deno.readTextFile'));
 });
 
 test('Auth template script only patches email templates and notification toggles', () => {
