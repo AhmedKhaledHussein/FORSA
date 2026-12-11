@@ -191,8 +191,8 @@ export async function GET(request) {
   // The brand is already visible in the header. Removing its suffix/prefix
   // keeps mixed-direction punctuation out of the headline.
   const visualTitle = isArabic
-    ? title.replace(/\\s*[|｜]\\s*فرصة\\s*$/u, '').replace(/^فرصة\\s*[|｜]\\s*/u, '')
-    : title.replace(/\\s*\\|\\s*FORSA$/i, '');
+    ? title.replace(/\s*[|｜]\s*فرصة\s*$/u, '').replace(/^فرصة\s*[|｜]\s*/u, '')
+    : title.replace(/\s*\\|\s*FORSA$/i, '');
   const description = safeText(info.description, 185);
   const [logo, fonts] = await Promise.all([loadOfficialLogo(site), loadOgFonts(site)]);
   const customImage = await loadOpportunityImage(info.imageUrl);
