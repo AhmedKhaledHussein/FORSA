@@ -82,13 +82,89 @@ function Notice({kind='info',children}){return <div className={'admin-notice '+k
 function EmptyState({icon='grid',title,description}){return <div className="admin-empty"><AdminIcon name={icon} size={28}/><strong>{title}</strong>{description&&<p>{description}</p>}</div>}
 function BarList({items=[],ar=false}){const max=Math.max(1,...items.map(x=>Number(x.count)||0));return <div className="admin-bar-list">{items.length?items.slice(0,8).map((x,i)=><div className="admin-bar-row" key={x.label||i}><div><span>{x.label||'—'}</span><b>{fmt(x.count,ar)}</b></div><i><span style={{width:((Number(x.count)||0)/max*100)+'%'}}/></i></div>):<EmptyState icon="chart" title={ar?'لا توجد بيانات كافية':'Not enough data yet'}/>}</div>}
 function TrendChart({rows=[],ar=false}){const max=Math.max(1,...rows.flatMap(x=>[x.users||0,x.opportunities||0,x.applications||0]));const w=760,h=210,p=22;const x=i=>p+(rows.length<2?0:i*(w-p*2)/(rows.length-1));const y=v=>h-p-(Number(v||0)/max)*(h-p*2);const points=k=>rows.map((r,i)=>x(i)+','+y(r[k])).join(' ');return <div className="admin-chart-wrap"><div className="admin-chart-legend"><span><i className="users"/> {ar?'مستخدمون جدد':'New users'}</span><span><i className="opps"/> {ar?'فرص مضافة':'New opportunities'}</span><span><i className="apps"/> {ar?'تحديثات التقديم':'Application updates'}</span></div><svg className="admin-trend-chart" viewBox={'0 0 '+w+' '+h} role="img" aria-label={ar?'اتجاه النشاط خلال الفترة':'Activity trend over selected period'}><defs><linearGradient id="adminChartFill" x1="0" x2="0" y1="0" y2="1"><stop offset="0%" stopColor="#8B63FF" stopOpacity=".22"/><stop offset="100%" stopColor="#8B63FF" stopOpacity="0"/></linearGradient></defs>{[0,1,2,3].map(i=><line key={i} x1={p} x2={w-p} y1={p+i*(h-p*2)/3} y2={p+i*(h-p*2)/3} className="admin-chart-grid"/>)}<polyline points={points('users')} className="admin-line users"/><polyline points={points('opportunities')} className="admin-line opps"/><polyline points={points('applications')} className="admin-line apps"/>{rows.length>0&&<text x={w-p} y={h-3} textAnchor="end" className="admin-chart-label">{new Date(rows[rows.length-1].date).toLocaleDateString(ar?'ar-EG':'en-GB',{day:'numeric',month:'short'})}</text>}</svg><div className="admin-chart-foot"><span>{rows[0]?.date?new Date(rows[0].date).toLocaleDateString(ar?'ar-EG':'en-GB',{day:'numeric',month:'short'}):'—'}</span><span>{rows.length} {ar?'يومًا':'days'}</span></div></div>}
-function ActivityFeed({items=[],ar=false,compact=false}){return <div className={'admin-activity-feed '+(compact?'compact':'')}>{items.length?items.map(x=><article key={x.id}><span className="admin-activity-dot"/><div><strong>{x.action?.replaceAll('_',' ')||'Activity'}</strong><p>{x.entity_type||'system'}{x.details?.title?' · '+x.details.title:''}{x.actor_email?' · '+x.actor_email:''}</p><small>{dateText(x.created_at,ar)}</small></div></article>):<EmptyState icon="history" title={ar?'لا توجد عمليات مسجلة بعد':'No activity recorded yet'} description={ar?'ستظهر هنا العمليات الإدارية بعد تنفيذها.':'Administrative actions will appear here as they happen.'}/>}</div>}
+function activityActionLabel(action,ar=false){
+ const labels={
+  CAMPAIGN_SCHEDULED:ar?'تمت جدولة حملة إشعارات':'Notification campaign scheduled',
+  OPPORTUNITY_CREATED:ar?'تمت إضافة فرصة':'Opportunity created',
+  OPPORTUNITY_UPDATED:ar?'تم تحديث فرصة':'Opportunity updated',
+  OPPORTUNITY_APPROVED:ar?'تم اعتماد فرصة':'Opportunity approved',
+  OPPORTUNITY_REJECTED:ar?'تم رفض فرصة':'Opportunity rejected',
+  ROLE_UPDATED:ar?'تم تحديث صلاحية مستخدم':'User role updated',
+  REPORT_ASSIGNED:ar?'تم تعيين بلاغ':'Report assigned'
+ };
+ return labels[action]||String(action||'Activity').replaceAll('_',' ').toLowerCase();
+}
+function ActivityFeed({items=[],ar=false,compact=false}){
+ return <div className={'admin-activity-feed '+(compact?'compact':'')}>
+  {items.length?items.map(x=><article key={x.id}><span className="admin-activity-dot"/><div><strong>{activityActionLabel(x.action,ar)}</strong><p>{x.entity_type==='notification_campaign'?(ar?'حملة إشعارات':'Notification campaign'):(x.entity_type||'system')}{x.details?.title?' · '+x.details.title:''}{x.actor_email?' · '+x.actor_email:''}</p><small>{dateText(x.created_at,ar)}</small></div></article>):<EmptyState icon="history" title={ar?'لا توجد عمليات مسجلة بعد':'No activity recorded yet'} description={ar?'ستظهر هنا العمليات الإدارية بعد تنفيذها.':'Administrative actions will appear here as they happen.'}/>}
+ </div>
+}
+
+function OpportunityDonut({items=[],ar=false,t}){
+ const colors={active:'#8B5CF6',pending_review:'#3B82F6',changes_requested:'#F59E0B',archived:'#64748B',draft:'#A78BFA',expired:'#EC4899',rejected:'#D65B72'};
+ const labels={active:t('Active','نشطة'),pending_review:t('Pending review','قيد المراجعة'),changes_requested:t('Changes requested','مطلوب تعديل'),archived:t('Archived','مؤرشفة'),draft:t('Draft','مسودة'),expired:t('Expired','منتهية'),rejected:t('Rejected','مرفوضة')};
+ const rows=(items||[]).map(x=>({key:x.label,count:Number(x.count)||0,label:labels[x.label]||x.label,color:colors[x.label]||'#8B63FF'})).filter(x=>x.count>0).sort((a,b)=>b.count-a.count);
+ const total=rows.reduce((sum,x)=>sum+x.count,0);
+ let cursor=0;
+ const stops=rows.map(x=>{const from=cursor;cursor+=x.count/Math.max(total,1)*100;return x.color+' '+from+'% '+cursor+'%'}).join(',');
+ const gradient=total?'conic-gradient('+stops+')':'conic-gradient(var(--line) 0 100%)';
+ return <div className="admin-donut-layout">
+  <div className="admin-donut" style={{background:gradient}} role="img" aria-label={t('Opportunities by status','توزيع الفرص حسب الحالة')}>
+   <div className="admin-donut-center"><strong>{fmt(total,ar)}</strong><small>{t('Total opportunities','إجمالي الفرص')}</small></div>
+  </div>
+  <div className="admin-donut-legend">
+   {rows.length?rows.map(x=><div key={x.key}><span className="admin-donut-key" style={{background:x.color}}/><span className="admin-donut-label">{x.label}</span><strong>{fmt(x.count,ar)}</strong><small>{(x.count/total*100).toFixed(1)}%</small></div>):<div className="admin-dashboard-empty"><AdminIcon name="briefcase" size={20}/><strong>{t('No opportunities yet','لا توجد فرص حتى الآن')}</strong><small>{t('The chart will fill automatically when opportunities are added.','سيظهر التوزيع تلقائيًا عند إضافة فرص إلى المنصة.')}</small></div>}
+  </div>
+ </div>
+}
+
+function RecentOpportunitiesPanel({items=[],t,ar,go}){
+ const statusLabels={active:t('Active','نشطة'),pending_review:t('Pending review','قيد المراجعة'),changes_requested:t('Changes requested','مطلوب تعديل'),archived:t('Archived','مؤرشفة'),draft:t('Draft','مسودة'),expired:t('Expired','منتهية'),rejected:t('Rejected','مرفوضة')};
+ const statusTone={active:'success',pending_review:'warning',changes_requested:'warning',expired:'danger',rejected:'danger'};
+ const categoryLabels={scholarship:t('Scholarship','منحة'),internship:t('Internship','تدريب'),job:t('Job','وظيفة'),course:t('Course','دورة'),program:t('Program','برنامج'),competition:t('Competition','مسابقة')};
+ return <section className="admin-card admin-dashboard-recent-opps">
+  <div className="admin-card-heading"><div><h2>{t('Latest opportunities and reviews','أحدث الفرص والمراجعات')}</h2><p>{t('Most recently added opportunity records','أحدث سجلات الفرص المضافة إلى قاعدة البيانات')}</p></div><button className="admin-link" onClick={()=>go('admin-opportunities')}>{t('View all','عرض الكل')} ↗</button></div>
+  {items.length?<div className="admin-dashboard-table-wrap"><table className="admin-dashboard-table"><thead><tr><th>{t('Opportunity','الفرصة')}</th><th>{t('Category','التصنيف')}</th><th>{t('Status','الحالة')}</th><th>{t('Added','تاريخ الإضافة')}</th></tr></thead><tbody>{items.map(x=><tr key={x.id}><td><strong>{x.title||'—'}</strong><small>{x.organization||t('Organization not specified','لم تُحدد الجهة')}</small></td><td>{categoryLabels[x.category]||x.category||'—'}</td><td><span className={'admin-status '+(statusTone[x.status]||'')}>{statusLabels[x.status]||x.status||'—'}</span></td><td>{x.created_at?new Intl.DateTimeFormat(ar?'ar-EG':'en-GB',{day:'numeric',month:'short'}).format(new Date(x.created_at)):'—'}</td></tr>)}</tbody></table></div>:<div className="admin-dashboard-empty"><AdminIcon name="briefcase" size={23}/><strong>{t('No opportunities have been added yet','لم تتم إضافة فرص حتى الآن')}</strong><small>{t('Create the first opportunity to start building the public catalogue.','أضف أول فرصة لبدء بناء دليل الفرص المتاح للمستخدمين.')}</small><button className="admin-button primary small" onClick={()=>go('admin-opportunities')}>{t('Open opportunity management','فتح إدارة الفرص')}</button></div>}
+ </section>
+}
+
+function AdminOperationsStatus({metrics={},notifications={},connected=false,loading=false,t,ar,go}){
+ const rows=[
+  {label:t('Database and dashboard','قاعدة البيانات ولوحة المؤشرات'),value:loading?t('Checking','جارٍ الفحص'):connected?t('Connected','متصلة'):t('Unavailable','غير متاحة'),tone:loading?'warning':connected?'success':'danger',icon:'database'},
+  {label:t('Valid notification devices','أجهزة الإشعارات الصالحة'),value:fmt(notifications.valid_devices,ar),tone:Number(notifications.valid_devices)>0?'success':'warning',icon:'bell'},
+  {label:t('Delivery queue · pending / failed','قائمة الإرسال · معلّق / فاشل'),value:fmt(notifications.pending,ar)+' / '+fmt(notifications.failed,ar),tone:Number(notifications.failed)>0?'danger':Number(notifications.pending)>0?'warning':'success',icon:'activity'},
+  {label:t('Enabled opportunity sources','مصادر الفرص المفعّلة'),value:fmt(metrics.sources_total,ar),tone:Number(metrics.sources_total)>0?'success':'warning',icon:'globe'}
+ ];
+ return <section className="admin-card admin-dashboard-system">
+  <div className="admin-card-heading"><div><h2>{t('System status','حالة النظام')}</h2><p>{t('Live indicators from connected services and records','مؤشرات مباشرة من الخدمات والسجلات المتصلة')}</p></div><AdminIcon name="activity" size={19}/></div>
+  <div className="admin-system-list">{rows.map(x=><div key={x.label}><span className="admin-system-icon"><AdminIcon name={x.icon} size={15}/></span><span className="admin-system-copy"><strong>{x.label}</strong><small className={'admin-status '+x.tone}>{x.value}</small></span><i className={'admin-system-dot '+x.tone}/></div>)}</div>
+  <div className="admin-system-footer"><span>{t('Accepted by provider','قبلها مزود الخدمة')}: <strong>{fmt(notifications.accepted,ar)}</strong></span><button className="admin-link" onClick={()=>go('admin-health')}>{t('Run full checks','فحوصات كاملة')} ↗</button></div>
+ </section>
+}
 
 export function AdminDashboard({db,user,t,ar,go}){
- const [days,setDays]=useState(30),[data,setData]=useState(null),[activity,setActivity]=useState([]),[quality,setQuality]=useState(null),[loading,setLoading]=useState(true),[error,setError]=useState('');
- async function load(){setLoading(true);setError('');try{const [d,a,q]=await Promise.all([db.rpc('forsa_admin_dashboard',{p_days:days}),db.rpc('forsa_admin_activity',{p_limit:8}),db.rpc('forsa_admin_quality_report')]);if(d.error)throw d.error;if(a.error)throw a.error;setData(d.data||null);setActivity(a.data||[]);setQuality(q.error?null:q.data||null)}catch(e){setError(errorText(e))}finally{setLoading(false)}}
+ const [days,setDays]=useState(30),[data,setData]=useState(null),[extras,setExtras]=useState(null),[activity,setActivity]=useState([]),[quality,setQuality]=useState(null),[loading,setLoading]=useState(true),[error,setError]=useState('');
+ async function load(){
+  setLoading(true);setError('');
+  try{
+   const [d,x,a,q]=await Promise.all([
+    db.rpc('forsa_admin_dashboard',{p_days:days}),
+    db.rpc('forsa_admin_dashboard_extras',{p_days:days}),
+    db.rpc('forsa_admin_activity',{p_limit:6}),
+    db.rpc('forsa_admin_quality_report')
+   ]);
+   if(d.error)throw d.error;
+   if(x.error)throw x.error;
+   if(a.error)throw a.error;
+   setData(d.data||null);setExtras(x.data||null);setActivity(a.data||[]);setQuality(q.error?null:q.data||null);
+  }catch(e){setError(errorText(e))}
+  finally{setLoading(false)}
+ }
  useEffect(()=>{load()},[user?.id,days]);
- const m=data?.metrics||{},n=data?.notifications||{};const qualityCount=quality?['missing_official_url','missing_source','missing_deadline','missing_organization','unverified_active','possible_duplicates'].reduce((sum,key)=>sum+(Number(quality[key])||0),0):null;
+ const m=data?.metrics||{},n=data?.notifications||{};
+ const qualityCount=quality?['missing_official_url','missing_source','missing_deadline','missing_organization','unverified_active','possible_duplicates'].reduce((sum,key)=>sum+(Number(quality[key])||0),0):null;
+ const outcomes=Number(n.accepted||0)+Number(n.failed||0)+Number(n.uncertain||0);
+ const acceptanceRate=outcomes?Math.round(Number(n.accepted||0)/outcomes*1000)/10:null;
  const actions=[
   {key:'review',icon:'review',label:t('Opportunities awaiting review','فرص تنتظر المراجعة'),count:m.opportunities_pending||0,to:'admin-review',tone:'warning'},
   {key:'changes',icon:'review',label:t('Opportunities awaiting corrections','فرص بانتظار التعديلات'),count:m.opportunities_changes_requested||0,to:'admin-opportunities',tone:'warning'},
@@ -97,34 +173,39 @@ export function AdminDashboard({db,user,t,ar,go}){
   {key:'quality',icon:'alert',label:t('Data quality flags','ملاحظات جودة البيانات'),count:qualityCount,to:'admin-quality',tone:'info'},
   {key:'push',icon:'bell',label:t('Failed notification deliveries','إشعارات فشل توصيلها'),count:m.notification_failed||0,to:'admin-notifications',tone:'danger'}
  ];
- return <div className="admin-page">
-  <PageHeading title={t('Platform overview','نظرة عامة على فرصة')} description={t('A live operating view of platform activity, data quality and work requiring attention.','مركز متابعة مباشر لنشاط المنصة وجودة البيانات والمهام التي تحتاج إلى تدخل.')} actions={<><select value={days} onChange={e=>setDays(Number(e.target.value))}><option value="7">{t('Last 7 days','آخر 7 أيام')}</option><option value="30">{t('Last 30 days','آخر 30 يومًا')}</option><option value="90">{t('Last 90 days','آخر 90 يومًا')}</option></select><button className="admin-button secondary" onClick={load} disabled={loading}><AdminIcon name="refresh"/> {t('Refresh','تحديث')}</button></>}/>
+ const openActions=actions.filter(x=>x.count===null?false:Number(x.count)>0);
+ return <div className="admin-page admin-dashboard-page">
+  <PageHeading eyebrow="FORSA SUPER ADMIN" title={t('Platform overview','نظرة عامة على فرصة')} description={t('The live control center for platform growth, opportunity operations and service health.','مركز التحكم المباشر لنمو المنصة وإدارة الفرص ومتابعة حالة الخدمات.')} actions={<div className="admin-dashboard-heading-actions">
+   <div className="admin-dashboard-period"><label>{t('Reporting period','الفترة الزمنية')}<select value={days} onChange={e=>setDays(Number(e.target.value))}><option value="7">{t('Last 7 days','آخر 7 أيام')}</option><option value="30">{t('Last 30 days','آخر 30 يومًا')}</option><option value="90">{t('Last 90 days','آخر 90 يومًا')}</option></select></label><button className="admin-button secondary" onClick={load} disabled={loading}><AdminIcon name="refresh"/> {t('Refresh','تحديث')}</button></div>
+   <div className="admin-dashboard-quick-actions"><button className="admin-button secondary" onClick={()=>go('admin-roles')}><AdminIcon name="users"/> {t('Manage roles','إدارة الأدوار')}</button><button className="admin-button secondary" onClick={()=>go('admin-notifications')}><AdminIcon name="bell"/> {t('Send notification','إرسال إشعار')}</button><button className="admin-button secondary" onClick={()=>go('admin-review')}><AdminIcon name="review"/> {t('Review queue','مراجعة المعلق')}</button><button className="admin-button primary" onClick={()=>go('admin-opportunities')}><AdminIcon name="briefcase"/> {t('Add opportunity','إضافة فرصة')}</button></div>
+  </div>}/>
   {error&&<Notice kind="danger">{error}</Notice>}
-  <div className="admin-section-title"><div><h2>{t('Platform at a glance','مؤشرات المنصة')}</h2><p>{t('Real counts from the connected database','أرقام فعلية من قاعدة البيانات المتصلة')}</p></div><span className="admin-live"><i/> {t('Live data','بيانات مباشرة')}</span></div>
-  <div className="admin-stats-grid">
-   <StatCard icon="briefcase" label={t('Active verified opportunities','الفرص النشطة الموثقة')} value={loading?'…':fmt(m.opportunities_active,ar)} detail={t('Published and within deadline','منشورة وضمن الموعد')} onClick={()=>go('admin-opportunities')}/>
-   <StatCard icon="review" label={t('Pending review','قيد المراجعة')} value={loading?'…':fmt(m.opportunities_pending,ar)} detail={t('Awaiting administrator decision','تنتظر قرار الإدارة')} tone="amber" onClick={()=>go('admin-review')}/>
-   <StatCard icon="users" label={t('Registered users','المستخدمون المسجلون')} value={loading?'…':fmt(m.users_total,ar)} detail={t('New in selected period: ','جدد خلال الفترة: ')+fmt(m.users_new,ar)} onClick={()=>go('admin-users')}/>
-   <StatCard icon="users" label={t('Profile completion','اكتمال الملفات')} value={loading?'…':fmt(m.profile_completion_rate,ar)+'%'} detail={t('Complete profiles: ','الملفات المكتملة: ')+fmt(m.profiles_complete,ar)+' / '+fmt(m.profiles_total,ar)} onClick={()=>go('admin-analytics')}/>
+  <div className="admin-section-title"><div><h2>{t('Platform at a glance','المؤشرات الرئيسية للمنصة')}</h2><p>{t('Live counts and rates calculated from production records','أعداد ونسب مباشرة محسوبة من سجلات قاعدة البيانات')}</p></div><span className={'admin-live '+(loading?'checking':'')}><i/> {loading?t('Updating','جارٍ التحديث'):t('Live data','بيانات مباشرة')}</span></div>
+  <div className="admin-stats-grid admin-dashboard-stats">
+   <StatCard icon="briefcase" label={t('Active opportunities','الفرص النشطة')} value={loading?'…':fmt(m.opportunities_active,ar)} detail={t('Total records: ','إجمالي السجلات: ')+fmt(m.opportunities_total,ar)} onClick={()=>go('admin-opportunities')}/>
+   <StatCard icon="users" label={t('Active users','المستخدمون النشطون')} value={loading?'…':fmt(extras?.users_active,ar)} detail={t('Of ','من إجمالي ')+fmt(m.users_total,ar)+' '+t('registered users','مستخدم مسجل')} onClick={()=>go('admin-users')}/>
+   <StatCard icon="review" label={t('Pending review','قيد المراجعة')} value={loading?'…':fmt(m.opportunities_pending,ar)} detail={t('Changes requested: ','تعديلات مطلوبة: ')+fmt(m.opportunities_changes_requested,ar)} tone="amber" onClick={()=>go('admin-review')}/>
+   <StatCard icon="database" label={t('Enabled sources','المصادر المفعّلة')} value={loading?'…':fmt(m.sources_total,ar)} detail={t('Need review: ','تحتاج مراجعة: ')+fmt(m.sources_need_review,ar)} onClick={()=>go('admin-sources')}/>
    <StatCard icon="flag" label={t('Open reports','البلاغات المفتوحة')} value={loading?'…':fmt(m.reports_open,ar)} detail={t('Open and in progress','مفتوحة وقيد المعالجة')} tone="rose" onClick={()=>go('admin-reports')}/>
-   <StatCard icon="database" label={t('Enabled sources','المصادر المفعلة')} value={loading?'…':fmt(m.sources_total,ar)} detail={t('Need manual review: ','تحتاج مراجعة: ')+fmt(m.sources_need_review,ar)} onClick={()=>go('admin-sources')}/>
-   <StatCard icon="activity" label={t('Applications tracked','التقديمات المتابعة')} value={loading?'…':fmt(m.applications_total,ar)} detail={t('Saved opportunities: ','الفرص المحفوظة: ')+fmt(m.saved_total,ar)} onClick={()=>go('admin-analytics')}/>
-   <StatCard icon="bell" label={t('Notification failures','فشل الإشعارات')} value={loading?'…':fmt(m.notification_failed,ar)} detail={t('Pending: ','قيد المعالجة: ')+fmt(m.notification_pending,ar)} tone="rose" onClick={()=>go('admin-notifications')}/>
-   <StatCard icon="panels" label={t('All opportunities','إجمالي الفرص')} value={loading?'…':fmt(m.opportunities_total,ar)} detail={t('Drafts: ','المسودات: ')+fmt(m.opportunities_draft,ar)} onClick={()=>go('admin-opportunities')}/>
-   <StatCard icon="archive" label={t('Archived opportunities','الفرص المؤرشفة')} value={loading?'…':fmt(m.opportunities_archived,ar)} detail={t('Hidden from public discovery','مخفية عن عرض المستخدمين')} onClick={()=>go('admin-opportunities')}/>
+   <StatCard icon="bell" label={t('Provider acceptance rate','نسبة قبول مزود الإشعارات')} value={loading?'…':acceptanceRate===null?'—':fmt(acceptanceRate,ar)+'%'} detail={t('Accepted: ','مقبولة: ')+fmt(n.accepted,ar)+' · '+t('Failed: ','فاشلة: ')+fmt(n.failed,ar)} tone="green" onClick={()=>go('admin-notifications')}/>
+   <StatCard icon="users" label={t('Profile completion','اكتمال الملفات الشخصية')} value={loading?'…':fmt(m.profile_completion_rate,ar)+'%'} detail={t('Complete: ','مكتملة: ')+fmt(m.profiles_complete,ar)+' / '+fmt(m.profiles_total,ar)} onClick={()=>go('admin-analytics')}/>
+   <StatCard icon="activity" label={t('Applications tracked','التقديمات المسجلة')} value={loading?'…':fmt(m.applications_total,ar)} detail={t('Saved opportunities: ','الفرص المحفوظة: ')+fmt(m.saved_total,ar)} onClick={()=>go('admin-analytics')}/>
   </div>
-  <div className="admin-dashboard-grid">
-   <section className="admin-card admin-trend-card"><div className="admin-card-heading"><div><h2>{t('Platform activity','نشاط المنصة')}</h2><p>{t('Daily registrations, opportunity publishing and application updates','التسجيلات اليومية والفرص الجديدة وتحديثات التقديم')}</p></div><span className="admin-card-period">{days} {t('days','يوم')}</span></div>{loading?<div className="admin-skeleton"/>:<TrendChart rows={data?.daily||[]} ar={ar}/>}</section>
-   <section className="admin-card"><div className="admin-card-heading"><div><h2>{t('Action center','مركز المهام')}</h2><p>{t('Items that may need your attention','عناصر قد تحتاج إلى تدخلك')}</p></div><AdminIcon name="alert" size={20}/></div><div className="admin-action-list">{actions.map(a=><button key={a.key} onClick={()=>go(a.to)}><span className={'admin-action-icon '+a.tone}><AdminIcon name={a.icon}/></span><span className="admin-action-copy"><strong>{a.label}</strong><small>{a.count===null?t('Open quality report','افتح تقرير الجودة'):fmt(a.count,ar)+' '+t('flags','ملاحظة')}</small></span><AdminIcon name="chevron"/></button>)}</div></section>
-   <section className="admin-card"><div className="admin-card-heading"><div><h2>{t('Opportunities by category','الفرص حسب التصنيف')}</h2><p>{t('Distribution across all records','توزيع جميع السجلات')}</p></div><button className="admin-link" onClick={()=>go('admin-analytics')}>{t('Details','التفاصيل')} ↗</button></div><BarList items={data?.categories||[]} ar={ar}/></section>
-   <section className="admin-card"><div className="admin-card-heading"><div><h2>{t('Top countries','أبرز الدول')}</h2><p>{t('Where opportunities are listed','الدول التي تتوفر بها الفرص')}</p></div><button className="admin-link" onClick={()=>go('admin-analytics')}>{t('Details','التفاصيل')} ↗</button></div><BarList items={data?.countries||[]} ar={ar}/></section>
-   <section className="admin-card admin-wide"><div className="admin-card-heading"><div><h2>{t('Recent administrative activity','آخر النشاطات الإدارية')}</h2><p>{t('Recorded changes and actions','التغييرات والعمليات المسجلة')}</p></div><button className="admin-link" onClick={()=>go('admin-audit')}>{t('Full audit log','سجل التدقيق الكامل')} ↗</button></div><ActivityFeed items={activity} ar={ar} compact/></section>
-   <section className="admin-card"><div className="admin-card-heading"><div><h2>{t('Notification delivery','توصيل الإشعارات')}</h2><p>{t('Provider acceptance is not proof of device display','قبول مزود الخدمة لا يثبت ظهور الإشعار على الجهاز')}</p></div><AdminIcon name="bell"/></div><div className="admin-delivery-grid"><div><strong>{fmt(n.accepted,ar)}</strong><small>{t('Accepted','مقبولة')}</small></div><div><strong>{fmt(n.failed,ar)}</strong><small>{t('Failed','فشلت')}</small></div><div><strong>{fmt(n.pending,ar)}</strong><small>{t('Pending','معلقة')}</small></div><div><strong>{fmt(n.clicks,ar)}</strong><small>{t('Recorded clicks','نقرات مسجلة')}</small></div></div><button className="admin-button secondary full" onClick={()=>go('admin-notifications')}>{t('Open notification center','فتح مركز الإشعارات')}</button></section>
+  <div className="admin-dashboard-main-grid">
+   <section className="admin-card admin-dashboard-actions-card"><div className="admin-card-heading"><div><h2>{t('Action center','مركز المهام')}</h2><p>{t('Items that need an administrator response','عناصر تحتاج إلى تدخل الإدارة')}</p></div><span className="admin-count">{fmt(openActions.length,ar)} {t('open','مفتوحة')}</span></div>
+    {loading?<div className="admin-skeleton"/>:openActions.length?<div className="admin-action-list">{openActions.map(a=><button key={a.key} onClick={()=>go(a.to)}><span className={'admin-action-icon '+a.tone}><AdminIcon name={a.icon}/></span><span className="admin-action-copy"><strong>{a.label}</strong><small>{fmt(a.count,ar)} {t('items','عناصر')}</small></span><AdminIcon name="chevron"/></button>)}</div>:<div className="admin-dashboard-empty calm"><AdminIcon name="check" size={22}/><strong>{t('No urgent tasks right now','لا توجد مهام عاجلة حاليًا')}</strong><small>{t('New reviews, reports and delivery issues will appear here.','ستظهر هنا طلبات المراجعة والبلاغات ومشكلات الإرسال الجديدة.')}</small></div>}
+   </section>
+   <section className="admin-card admin-trend-card"><div className="admin-card-heading"><div><h2>{t('Platform activity','نشاط المنصة')}</h2><p>{t('Daily registrations, new opportunities and application updates','التسجيلات اليومية والفرص الجديدة وتحديثات التقديم')}</p></div><span className="admin-card-period">{fmt(days,ar)} {t('days','يومًا')}</span></div>{loading?<div className="admin-skeleton"/>:<TrendChart rows={data?.daily||[]} ar={ar}/>}</section>
+   <section className="admin-card admin-dashboard-distribution"><div className="admin-card-heading"><div><h2>{t('Opportunity distribution','توزيع الفرص')}</h2><p>{t('Current records by workflow status','السجلات الحالية حسب حالة سير العمل')}</p></div><AdminIcon name="chart" size={19}/></div>{loading?<div className="admin-skeleton"/>:<OpportunityDonut items={data?.opportunities_by_status||[]} ar={ar} t={t}/>}</section>
   </div>
-  <p className="admin-footnote">{t('Updated: ','آخر تحديث: ')}{dateText(data?.generated_at,ar)} · {t('No synthetic metrics are used.','لا تُستخدم مؤشرات تجريبية.')}</p>
+  <div className="admin-dashboard-bottom-grid">
+   <AdminOperationsStatus metrics={m} notifications={n} connected={!!data&&!error} loading={loading} t={t} ar={ar} go={go}/>
+   <section className="admin-card admin-dashboard-activity"><div className="admin-card-heading"><div><h2>{t('Recent administrative activity','آخر العمليات الإدارية')}</h2><p>{t('Latest actions recorded in the audit log','أحدث العمليات المسجلة في سجل التدقيق')}</p></div><button className="admin-link" onClick={()=>go('admin-audit')}>{t('View all','عرض الكل')} ↗</button></div>{loading?<div className="admin-skeleton"/>:<ActivityFeed items={activity} ar={ar}/>}</section>
+   <RecentOpportunitiesPanel items={extras?.recent_opportunities||[]} t={t} ar={ar} go={go}/>
+  </div>
+  <p className="admin-footnote">{t('Last updated: ','آخر تحديث: ')}{dateText(data?.generated_at,ar)} · {t('All displayed metrics are database-backed.','جميع المؤشرات المعروضة مرتبطة ببيانات قاعدة البيانات.')}</p>
  </div>
 }
-
 export function AdminAnalytics({db,user,t,ar,go}){
  const [days,setDays]=useState(30),[data,setData]=useState(null),[loading,setLoading]=useState(true),[error,setError]=useState('');
  async function load(){setLoading(true);setError('');const r=await db.rpc('forsa_admin_dashboard',{p_days:days});if(r.error)setError(errorText(r.error));else setData(r.data);setLoading(false)}
