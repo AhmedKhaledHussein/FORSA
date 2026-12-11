@@ -15,11 +15,11 @@ export const metadata = {
   appleWebApp: { capable: true, title: 'FORSA', statusBarStyle: 'default' },
   icons: {
     icon: [
-      { url: '/pwa/favicon-light.svg', media: '(prefers-color-scheme: light)' },
-      { url: '/pwa/favicon-dark.svg', media: '(prefers-color-scheme: dark)' },
-      { url: '/pwa/favicon.ico' },
+      { url: '/favicon.svg', type: 'image/svg+xml' },
+      { url: '/favicon.ico', sizes: '48x48', type: 'image/x-icon' },
     ],
-    apple: '/pwa/apple-touch-icon.png',
+    shortcut: '/favicon.ico',
+    apple: [{ url: '/apple-touch-icon.png', sizes: '180x180', type: 'image/png' }],
   },
 };
 export const viewport = {

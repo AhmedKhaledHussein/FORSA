@@ -20,6 +20,10 @@ await writeFile('public/pwa/monochrome-icon.svg',mono);
 await writeFile('public/pwa/notification-badge.png',await sharp(Buffer.from(mono),{density:192}).resize(96,96,{fit:'contain',background:'#00000000'}).png().toBuffer());
 await writeFile('public/pwa/icon.svg',svg);
 const ico=await render(48,'dark');const header=Buffer.alloc(22);header.writeUInt16LE(1,2);header.writeUInt16LE(1,4);header[6]=48;header[7]=48;header.writeUInt16LE(1,10);header.writeUInt16LE(32,12);header.writeUInt32LE(ico.length,14);header.writeUInt32LE(22,18);await writeFile('public/pwa/favicon.ico',Buffer.concat([header,ico]));
+// Publish standard root-level icons for browsers and social crawlers that request /favicon.ico directly.
+await writeFile('public/favicon.ico',Buffer.concat([header,ico]));
+await writeFile('public/favicon.svg',svg);
+await writeFile('public/apple-touch-icon.png',await render(180,'dark'));
 const sw=await readFile('scripts/service-worker.template.js','utf8');
 const hash=createHash('sha256').update(sw);
 async function hashDirectory(dir){for(const item of (await readdir(dir,{withFileTypes:true})).sort((a,b)=>a.name.localeCompare(b.name))){const path=dir+'/'+item.name;if(item.isDirectory())await hashDirectory(path);else if(item.isFile())hash.update(path).update(await readFile(path))}}
