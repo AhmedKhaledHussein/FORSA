@@ -4,39 +4,45 @@ import React, { useState } from 'react';
 import { usePathname } from 'next/navigation';
 import './share-button.css';
 
+const privatePath = /^\/(workspace|admin|login|register|forgot-password|reset-password|verify-email|onboarding)(\/|$)/;
+
 export default function ShareButton() {
   const pathname = usePathname() || '/';
   const [feedback, setFeedback] = useState('');
   const [busy, setBusy] = useState(false);
 
   async function shareCurrentPage() {
-    if (typeof window === 'undefined' || busy) return;
+    if (typeof window === 'undefined' || busy || privatePath.test(pathname)) return;
     setBusy(true);
     try {
-      const url = new URL(window.location.pathname, window.location.origin);
-      const current = new URLSearchParams(window.location.search);
-      for (const key of ['q', 'country']) {
-        const value = current.get(key);
-        if (value) url.searchParams.set(key, value);
+      const current = new URL(window.location.href);
+      const shareUrl = new URL(pathname, window.location.origin);
+      for (const key of ['q', 'country', 'category']) {
+        const value = current.searchParams.get(key);
+        if (value) shareUrl.searchParams.set(key, value);
       }
-      let language = 'en';
-      try {
-        const saved = window.localStorage.getItem('forsa-language');
-        if (saved === 'ar' || saved === 'en') language = saved;
-      } catch {}
-      url.searchParams.set('lang', language);
-      const shareUrl = url.toString();
+      let language = current.searchParams.get('lang');
+      if (language !== 'ar' && language !== 'en') {
+        language = 'en';
+        try {
+          const saved = window.localStorage.getItem('forsa-language');
+          if (saved === 'ar' || saved === 'en') language = saved;
+        } catch {}
+      }
+      shareUrl.searchParams.set('lang', language);
+      const url = shareUrl.toString();
       const title = language === 'ar' ? 'فرصة | اكتشف فرصتك القادمة' : 'FORSA | Discover Your Next Opportunity';
+      const text = language === 'ar' ? 'اكتشف الفرص التعليمية والمهنية الموثقة على منصة فرصة.' : 'Discover verified educational and career opportunities on FORSA.';
 
-      if (navigator.share) {
-        await navigator.share({ title, url: shareUrl });
+      if (typeof navigator.share === 'function') {
+        await navigator.share({ title, text, url });
         setFeedback(language === 'ar' ? 'تم فتح المشاركة' : 'Ready to share');
       } else if (navigator.clipboard?.writeText) {
-        await navigator.clipboard.writeText(shareUrl);
+        await navigator.clipboard.writeText(url);
         setFeedback(language === 'ar' ? 'تم نسخ الرابط' : 'Link copied');
       } else {
         const input = document.createElement('textarea');
-        input.value = shareUrl;
+        input.value = url;
         input.setAttribute('readonly', '');
         input.style.position = 'fixed';
         input.style.opacity = '0';
@@ -44,7 +50,7 @@ export default function ShareButton() {
         input.select();
         const copied = document.execCommand('copy');
         input.remove();
-        setFeedback(copied ? (language === 'ar' ? 'تم نسخ الرابط' : 'Link copied') : shareUrl);
+        setFeedback(copied ? (language === 'ar' ? 'تم نسخ الرابط' : 'Link copied') : url);
       }
     } catch (error) {
       if (error?.name !== 'AbortError') setFeedback('Unable to share this page');
@@ -54,7 +60,7 @@ export default function ShareButton() {
     }
   }
 
-  if (/^\/(workspace|admin|login|register|forgot-password|reset-password|verify-email|onboarding)(\/|$)/.test(pathname)) return null;
+  if (privatePath.test(pathname)) return null;
 
   return (
     <div className="forsa-share-wrap">

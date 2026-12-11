@@ -4,11 +4,14 @@ import './pwa.css';
 import './notifications.css';
 import './auth.css';
 import ShareButton from './share-button';
+import { getSiteUrl } from '../lib/share-metadata.mjs';
 
-const siteUrl = process.env.NEXT_PUBLIC_SITE_URL || 'https://forrsa.vercel.app';
 export const metadata = {
-  metadataBase: new URL(siteUrl),
-  title: 'FORSA | Discover Your Next Opportunity',
+  metadataBase: new URL(getSiteUrl()),
+  title: {
+    default: 'FORSA | Discover Your Next Opportunity',
+    template: '%s | FORSA',
+  },
   description: 'Discover verified scholarships, internships, jobs, courses, and educational opportunities tailored to your future.',
   manifest: '/manifest.webmanifest',
   applicationName: 'FORSA',
@@ -20,20 +23,6 @@ export const metadata = {
       { url: '/pwa/favicon.ico' },
     ],
     apple: '/pwa/apple-touch-icon.png',
-  },
-  openGraph: {
-    type: 'website',
-    siteName: 'FORSA | فرصة',
-    title: 'FORSA | Discover Your Next Opportunity',
-    description: 'Discover verified scholarships, internships, jobs, courses, and educational opportunities tailored to your future.',
-    url: '/',
-    images: [{ url: '/api/og?type=home&lang=en&v=3', width: 1200, height: 630, alt: 'FORSA | Discover Your Next Opportunity' }],
-  },
-  twitter: {
-    card: 'summary_large_image',
-    title: 'FORSA | Discover Your Next Opportunity',
-    description: 'Discover verified scholarships, internships, jobs, courses, and educational opportunities tailored to your future.',
-    images: ['/api/og?type=home&lang=en&v=3'],
   },
 };
 export const viewport = {
