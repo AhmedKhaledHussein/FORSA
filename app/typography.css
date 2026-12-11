@@ -1,5 +1,5 @@
 /* Platform type scale; keep the existing brand wordmark independent. */
-:root{--ui-font-en:Outfit,Arial,sans-serif;--ui-font-ar:Tajawal,"Noto Sans Arabic",Tahoma,sans-serif;--brand-font-ar:Alexandria,sans-serif;--brand-font-en:Outfit,sans-serif}
+:root{--ui-font-en:"IBM Plex Sans Arabic","IBM Plex Sans Arabic Fallback",sans-serif;--ui-font-ar:"IBM Plex Sans Arabic","IBM Plex Sans Arabic Fallback",sans-serif;--brand-font-ar:Alexandria,sans-serif;--brand-font-en:Outfit,sans-serif}
 html body{font-family:var(--ui-font-en);font-size:15px;font-weight:400}
 html[lang=ar] body{font-family:var(--ui-font-ar);font-size:15px;font-weight:400;line-height:1.65}
 html[lang=ar] .brand,html[lang=ar] .brand b,html[lang=ar] .brand strong{font-family:var(--brand-font-ar);font-weight:700}
@@ -67,3 +67,10 @@ html[data-theme] .admin-shell .workspace-sidebar .admin-nav-item{font-size:12px;
  .admin-shell .admin-dashboard-page .admin-stat-copy small{font-size:11px}
  .admin-shell .admin-dashboard-page .admin-stat-copy em{font-size:10px}
 }
+
+/* Keep inherited UI typography consistent without changing the wordmark. */
+html{font-family:var(--ui-font-en)}
+html[lang=ar]{font-family:var(--ui-font-ar)}
+html body :is(button,input,select,textarea){font-family:inherit}
+html[lang=ar] body .brand{font-family:var(--brand-font-ar)}
+html:not([lang=ar]) body .brand,html body .admin-sidebar-brand{font-family:var(--brand-font-en)}
