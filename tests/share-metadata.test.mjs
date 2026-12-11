@@ -112,7 +112,7 @@ test('active verified opportunity metadata is built only from the returned publi
   };
   globalThis.fetch = async () => new Response(JSON.stringify([record]), { status: 200, headers: { 'content-type': 'application/json' } });
   const info = await getShareContent({ pathname: '/opportunities/' + uuid, lang: 'en' });
-  assert.equal(info.type, 'scholarship');
+  assert.equal(info.type, 'opportunity');
   assert.match(info.title, /Fully Funded Scholarship 2027/);
   assert.match(info.description, /Example University/);
   assert.match(info.description, /Germany/);

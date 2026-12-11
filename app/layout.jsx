@@ -8,10 +8,7 @@ import { getSiteUrl } from '../lib/share-metadata.mjs';
 
 export const metadata = {
   metadataBase: new URL(getSiteUrl()),
-  title: {
-    default: 'FORSA | Discover Your Next Opportunity',
-    template: '%s | FORSA',
-  },
+  title: 'FORSA | Discover Your Next Opportunity',
   description: 'Discover verified scholarships, internships, jobs, courses, and educational opportunities tailored to your future.',
   manifest: '/manifest.webmanifest',
   applicationName: 'FORSA',

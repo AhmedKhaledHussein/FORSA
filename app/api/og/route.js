@@ -2,7 +2,7 @@ import { ImageResponse } from 'next/og';
 import React from 'react';
 import { getShareContent, getSiteUrl } from '../../../lib/share-metadata.mjs';
 
-export const runtime = 'edge';
+export const runtime = 'nodejs';
 export const revalidate = 60;
 const WIDTH = 1200;
 const HEIGHT = 630;
