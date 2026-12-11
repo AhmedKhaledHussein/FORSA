@@ -1,0 +1,6 @@
+import test from 'node:test';import assert from 'node:assert/strict';import {resolveRoute} from '../lib/routes.mjs';
+test('workspace and admin route',()=>{assert.equal(resolveRoute('/workspace/calendar').page,'calendar');assert.equal(resolveRoute('/admin/users').page,'admin-users')});
+test('category route',()=>assert.equal(resolveRoute('/scholarships').category,'scholarship'));
+test('auth route',()=>assert.equal(resolveRoute('/register').mode,'signup'));
+test('country route',()=>assert.equal(resolveRoute('/countries/United%20Kingdom').country,'United Kingdom'));
+test('unknown route',()=>assert.equal(resolveRoute('/nope').page,'not-found'));
