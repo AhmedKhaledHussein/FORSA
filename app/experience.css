@@ -219,13 +219,17 @@ html[lang=ar] .brand img{flex-shrink:0}
 html[lang=ar] .eyebrow,html[lang=ar] .about-kicker,html[lang=ar] .sidebar-label,html[lang=ar] .visual-caption{text-transform:none}
 html[lang=ar] h1,html[lang=ar] h2,html[lang=ar] h3,html[lang=ar] p,html[lang=ar] nav button{word-break:normal}
 
-/* Light navigation: text-only hover, without a surrounding fill or border. */
-html[data-theme=light] .topbar button:hover,html[data-theme=light] .topbar button:focus-visible{color:var(--accent);background:transparent;border-color:transparent}
-html[data-theme=light] header nav button:hover,html[data-theme=light] header nav button:focus-visible,html[data-theme=light] header .language-trigger:hover,html[data-theme=light] header .language-trigger:focus-visible{color:var(--accent);background:transparent;border-color:transparent}
-html[data-theme=light] header .nav-trigger:hover,html[data-theme=light] header .nav-trigger:focus-visible,html[data-theme=light] header .nav-trigger[aria-expanded=true]{color:var(--accent)!important;background:transparent!important;border-color:transparent}
-html[data-theme=light] header .nav-trigger:hover .nav-chevron,html[data-theme=light] header .nav-trigger:focus-visible .nav-chevron,html[data-theme=light] header .nav-trigger[aria-expanded=true] .nav-chevron{color:var(--accent)}
-html[data-theme=light] .workspace-sidebar button:not(.sidebar-active):hover,html[data-theme=light] .workspace-sidebar button:not(.sidebar-active):focus-visible{color:var(--accent);background:transparent}
-html[data-theme=light] header .nav-popover .popover-item:not(.chosen):not(.signout):hover,html[data-theme=light] header .nav-popover .popover-item:not(.chosen):not(.signout):focus-visible{color:var(--accent);background:transparent}
-html[data-theme=light] header .nav-popover .signout:hover{background:transparent;color:#B72D4B}
-html[data-theme=light] .topbar button,html[data-theme=light] header nav button,html[data-theme=light] header .language-trigger,html[data-theme=light] header .nav-trigger{transition:color .16s ease}
-html[data-theme=dark] .topbar button:hover,html[data-theme=purple] .topbar button:hover{color:white;background:none}
+/* All appearance modes: text-only navigation hover, without surrounding fill or border. */
+html[data-theme] .topbar button:hover,html[data-theme] .topbar button:focus-visible{color:var(--accent);background:transparent;border-color:transparent}
+html[data-theme] header nav button:hover,html[data-theme] header nav button:focus-visible,html[data-theme] header .language-trigger:hover,html[data-theme] header .language-trigger:focus-visible{color:var(--accent);background:transparent;border-color:transparent}
+html[data-theme] header .nav-trigger:hover,html[data-theme] header .nav-trigger:focus-visible,html[data-theme] header .nav-trigger[aria-expanded=true]{color:var(--accent)!important;background:transparent!important;border-color:transparent}
+html[data-theme] header .nav-trigger:hover .nav-chevron,html[data-theme] header .nav-trigger:focus-visible .nav-chevron,html[data-theme] header .nav-trigger[aria-expanded=true] .nav-chevron{color:var(--accent)}
+html[data-theme] .workspace-sidebar button:not(.sidebar-active):hover,html[data-theme] .workspace-sidebar button:not(.sidebar-active):focus-visible{color:var(--accent);background:transparent}
+html[data-theme] header .nav-popover .popover-item:not(.chosen):not(.signout):hover,html[data-theme] header .nav-popover .popover-item:not(.chosen):not(.signout):focus-visible{color:var(--accent);background:transparent}
+html[data-theme] header .nav-popover .signout:hover,html[data-theme] header .nav-popover .signout:focus-visible{background:transparent;color:var(--signout-hover,#FF8BA3)}
+html[data-theme=light]{--signout-hover:#B72D4B}
+html[data-theme] .topbar button,html[data-theme] header nav button,html[data-theme] header .language-trigger,html[data-theme] header .nav-trigger{transition:color .16s ease}
+
+
+/* Preserve keyboard focus rings while disabling optional motion. */
+@media(prefers-reduced-motion:reduce){html[data-theme] .topbar button,html[data-theme] header nav button,html[data-theme] header .language-trigger,html[data-theme] header .nav-trigger{transition:none}}
