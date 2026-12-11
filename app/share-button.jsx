@@ -1,9 +1,11 @@
 'use client';
 
 import React, { useState } from 'react';
+import { usePathname } from 'next/navigation';
 import './share-button.css';
 
 export default function ShareButton() {
+  const pathname = usePathname() || '/';
   const [feedback, setFeedback] = useState('');
   const [busy, setBusy] = useState(false);
 
@@ -52,7 +54,7 @@ export default function ShareButton() {
     }
   }
 
-  if (typeof window !== 'undefined' && /^\/(workspace|admin|login|register|forgot-password|reset-password|verify-email|onboarding)(\/|$)/.test(window.location.pathname)) return null;
+  if (/^\/(workspace|admin|login|register|forgot-password|reset-password|verify-email|onboarding)(\/|$)/.test(pathname)) return null;
 
   return (
     <div className="forsa-share-wrap">

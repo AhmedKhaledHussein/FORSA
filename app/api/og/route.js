@@ -3,10 +3,6 @@ import React from 'react';
 import { getShareContent, getSiteUrl } from '../../../lib/share-metadata.mjs';
 
 export const runtime = 'edge';
-export const alt = 'FORSA social sharing preview';
-export const size = { width: 1200, height: 630 };
-export const contentType = 'image/png';
-
 const h = React.createElement;
 const safeText = (value, max = 150) => String(value || '').replace(/\s+/g, ' ').trim().slice(0, max);
 const categoryTypes = new Set(['scholarship', 'internship', 'job', 'course', 'program', 'competition', 'opportunities']);
