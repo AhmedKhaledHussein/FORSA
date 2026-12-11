@@ -25,15 +25,15 @@ function toBase64(bytes) {
 async function loadOgFonts(site) {
   if (!fontCache) {
     fontCache = Promise.all([
-      fetch(new URL('/fonts/Alexandria.ttf', site), { cache: 'force-cache' }).then(async response => {
-        if (!response.ok) throw new Error('Alexandria font could not be loaded.');
-        return response.arrayBuffer();
-      }),
-      fetch(new URL('/fonts/Outfit.ttf', site), { cache: 'force-cache' }).then(async response => {
-        if (!response.ok) throw new Error('Outfit font could not be loaded.');
-        return response.arrayBuffer();
-      }),
-    ]).catch(error => { fontCache = null; throw error; });
+      '/fonts/Alexandria-Regular.ttf',
+      '/fonts/Alexandria-Bold.ttf',
+      '/fonts/Outfit-Regular.ttf',
+      '/fonts/Outfit-Bold.ttf',
+    ].map(async path => {
+      const response = await fetch(new URL(path, site), { cache: 'force-cache' });
+      if (!response.ok) throw new Error('Required FORSA OG font could not be loaded: ' + path);
+      return response.arrayBuffer();
+    })).catch(error => { fontCache = null; throw error; });
   }
   return fontCache;
 }
@@ -186,9 +186,9 @@ export async function GET(request) {
     height: HEIGHT,
     fonts: [
       { name: 'Alexandria', data: fonts[0], weight: 400, style: 'normal' },
-      { name: 'Alexandria', data: fonts[0], weight: 700, style: 'normal' },
-      { name: 'Outfit', data: fonts[1], weight: 400, style: 'normal' },
-      { name: 'Outfit', data: fonts[1], weight: 700, style: 'normal' },
+      { name: 'Alexandria', data: fonts[1], weight: 700, style: 'normal' },
+      { name: 'Outfit', data: fonts[2], weight: 400, style: 'normal' },
+      { name: 'Outfit', data: fonts[3], weight: 700, style: 'normal' },
     ],
     headers: {
       'Content-Type': 'image/png',
