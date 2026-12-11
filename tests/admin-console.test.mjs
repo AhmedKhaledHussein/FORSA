@@ -95,3 +95,7 @@ test('admin overview exposes correction backlog and archive counts', () => {
   assert.ok(sql.includes("'opportunities_archived'"));
   assert.ok(admin.includes("label={t('Archived opportunities'"));
 });
+
+test('opportunity selection is cleared when the active filters or page change', () => {
+  assert.ok(admin.includes('setSelected([])},[status,category,search,offset]'));
+});
