@@ -159,3 +159,16 @@ test('dashboard notification rate is calculated from recorded provider outcomes'
   assert.ok(admin.includes("t('Provider acceptance rate','نسبة قبول مزود الإشعارات')"));
   assert.ok(admin.includes('No opportunities have been added yet'));
 });
+
+test('reference admin layout isolates public CTA styles and uses logical grid areas',()=>{
+ const css=read('../app/admin-reference.css');
+ const experience=read('../app/experience.css');
+ assert.ok(experience.includes('button:not(.admin-stat-card):not(.admin-button):not(.admin-link):not(.admin-action-list button)'));
+ assert.ok(css.includes('grid-template-areas:"distribution trend tasks"'));
+ assert.ok(css.includes('grid-template-areas:"recent activity system"'));
+ assert.ok(css.includes('.admin-nav-label{width:auto'));
+ assert.ok(css.includes('section.admin-card{margin:0'));
+ assert.ok(read('../app/layout.jsx').includes("import './admin-reference.css'"));
+ assert.ok(admin.includes('const visibleActions=actions.filter'));
+ assert.ok(admin.includes('Number(r[k])||0'));
+});

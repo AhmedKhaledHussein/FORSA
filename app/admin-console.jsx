@@ -1,6 +1,6 @@
 'use client';
 
-import React,{useEffect,useMemo,useState} from 'react';
+import React,{useEffect,useId,useMemo,useState} from 'react';
 import {evaluate as evaluateMatch,WEIGHTS} from '../lib/matching.mjs';
 
 const PERMISSIONS=[
@@ -32,7 +32,7 @@ const RULE_FIELDS=[
  {value:'graduation_year',label:['Graduation year','سنة التخرج'],operators:['gte','eq'],type:'number'}
 ];
 const PERMISSION_MAP=Object.fromEntries(PERMISSIONS);
-const fmt=(value,ar=false)=>value==null?'—':new Intl.NumberFormat(ar?'ar-EG':'en-US').format(Number(value)||0);
+const fmt=(value,ar=false)=>value==null?'—':new Intl.NumberFormat(ar?'ar-EG-u-nu-latn':'en-US').format(Number(value)||0);
 const dateText=(value,ar=false)=>value?new Intl.DateTimeFormat(ar?'ar-EG':'en-GB',{dateStyle:'medium',timeStyle:'short'}).format(new Date(value)):'—';
 const errorText=(e)=>e?.message||String(e||'Something went wrong');
 
@@ -81,7 +81,34 @@ function StatCard({icon,label,value,detail,tone='violet',onClick}){return <butto
 function Notice({kind='info',children}){return <div className={'admin-notice '+kind}>{children}</div>}
 function EmptyState({icon='grid',title,description}){return <div className="admin-empty"><AdminIcon name={icon} size={28}/><strong>{title}</strong>{description&&<p>{description}</p>}</div>}
 function BarList({items=[],ar=false}){const max=Math.max(1,...items.map(x=>Number(x.count)||0));return <div className="admin-bar-list">{items.length?items.slice(0,8).map((x,i)=><div className="admin-bar-row" key={x.label||i}><div><span>{x.label||'—'}</span><b>{fmt(x.count,ar)}</b></div><i><span style={{width:((Number(x.count)||0)/max*100)+'%'}}/></i></div>):<EmptyState icon="chart" title={ar?'لا توجد بيانات كافية':'Not enough data yet'}/>}</div>}
-function TrendChart({rows=[],ar=false}){const max=Math.max(1,...rows.flatMap(x=>[x.users||0,x.opportunities||0,x.applications||0]));const w=760,h=210,p=22;const x=i=>p+(rows.length<2?0:i*(w-p*2)/(rows.length-1));const y=v=>h-p-(Number(v||0)/max)*(h-p*2);const points=k=>rows.map((r,i)=>x(i)+','+y(r[k])).join(' ');return <div className="admin-chart-wrap"><div className="admin-chart-legend"><span><i className="users"/> {ar?'مستخدمون جدد':'New users'}</span><span><i className="opps"/> {ar?'فرص مضافة':'New opportunities'}</span><span><i className="apps"/> {ar?'تحديثات التقديم':'Application updates'}</span></div><svg className="admin-trend-chart" viewBox={'0 0 '+w+' '+h} role="img" aria-label={ar?'اتجاه النشاط خلال الفترة':'Activity trend over selected period'}><defs><linearGradient id="adminChartFill" x1="0" x2="0" y1="0" y2="1"><stop offset="0%" stopColor="#8B63FF" stopOpacity=".22"/><stop offset="100%" stopColor="#8B63FF" stopOpacity="0"/></linearGradient></defs>{[0,1,2,3].map(i=><line key={i} x1={p} x2={w-p} y1={p+i*(h-p*2)/3} y2={p+i*(h-p*2)/3} className="admin-chart-grid"/>)}<polyline points={points('users')} className="admin-line users"/><polyline points={points('opportunities')} className="admin-line opps"/><polyline points={points('applications')} className="admin-line apps"/>{rows.length>0&&<text x={w-p} y={h-3} textAnchor="end" className="admin-chart-label">{new Date(rows[rows.length-1].date).toLocaleDateString(ar?'ar-EG':'en-GB',{day:'numeric',month:'short'})}</text>}</svg><div className="admin-chart-foot"><span>{rows[0]?.date?new Date(rows[0].date).toLocaleDateString(ar?'ar-EG':'en-GB',{day:'numeric',month:'short'}):'—'}</span><span>{rows.length} {ar?'يومًا':'days'}</span></div></div>}
+function TrendChart({rows=[],ar=false}){
+ const id=useId(),[hover,setHover]=useState(null);
+ const keys=['users','opportunities','applications'],colors=['#a78bfa','#45c9a1','#e6b364'];
+ const max=Math.max(1,...rows.flatMap(r=>keys.map(k=>Number(r[k])||0)));
+ const step=Math.max(1,Math.ceil(max/4)), ceiling=step*4;
+ const w=560,h=170,left=35,right=12,top=12,bottom=31,base=h-bottom;
+ const x=i=>left+(rows.length<2?0:i*(w-left-right)/(rows.length-1));
+ const y=v=>base-(Number(v||0)/ceiling)*(base-top);
+ const points=k=>rows.map((r,i)=>x(i)+','+y(r[k])).join(' ');
+ const date=v=>v?new Intl.DateTimeFormat(ar?'ar-EG-u-nu-latn':'en-GB',{day:'numeric',month:'short',timeZone:'UTC'}).format(new Date(v)):'—';
+ const labels=keys.map((k,i)=>ar?['مستخدمون جدد','فرص مضافة','تحديثات التقديم'][i]:['New users','New opportunities','Application updates'][i]);
+ const active=hover!=null?rows[hover]:null;
+ const ticks=rows.length?[...new Set(Array.from({length:Math.min(6,rows.length)},(_,i)=>Math.round(i*(rows.length-1)/Math.max(1,Math.min(6,rows.length)-1))))]:[];
+ return <div className="admin-chart-wrap"><div className="admin-chart-legend">{keys.map((k,i)=><span key={k}><i style={{background:colors[i]}}/>{labels[i]}</span>)}</div>
+ <div className="admin-chart-plot" dir="ltr">
+ <svg className="admin-trend-chart" viewBox={'0 0 '+w+' '+h} role="img" aria-label={ar?'نشاط المنصة حسب اليوم':'Daily platform activity'} onPointerLeave={()=>setHover(null)}>
+ <defs><linearGradient id={id} x1="0%" x2="0%" y1="0%" y2="100%"><stop offset="0%" stopColor="#8B5CF6" stopOpacity=".40"/><stop offset="100%" stopColor="#8B5CF6" stopOpacity=".02"/></linearGradient></defs>
+ {Array.from({length:5},(_,i)=><g key={i}><line x1={left} x2={w-right} y1={y(i*step)} y2={y(i*step)} className="admin-chart-grid"/><text x={left-7} y={y(i*step)+3} textAnchor="end" className="admin-chart-label">{i*step}</text></g>)}
+ {rows.length>0&&<polygon points={x(0)+','+base+' '+points('users')+' '+x(rows.length-1)+','+base} fill={'url(#'+id+')'}/>}
+ {keys.map((k,i)=><polyline key={k} points={points(k)} fill="none" stroke={colors[i]} strokeWidth="1.8" strokeLinecap="round" strokeLinejoin="round" vectorEffect="non-scaling-stroke"/>)}
+ {ticks.map(i=><text key={i} x={x(i)} y={h-9} textAnchor={i===0?'start':i===rows.length-1?'end':'middle'} className="admin-chart-label">{date(rows[i].date)}</text>)}
+ {active&&<g><line x1={x(hover)} x2={x(hover)} y1={top} y2={base} stroke="#a78bfa" strokeDasharray="3 3"/>{keys.map((k,i)=><circle key={k} cx={x(hover)} cy={y(active[k])} r="3.5" fill={colors[i]} stroke="var(--surface)" strokeWidth="1.5"/>)}</g>}
+ {rows.map((r,i)=><rect key={r.date||i} x={Math.max(left,x(i)-(w-left-right)/Math.max(rows.length-1,1)/2)} y={top} width={Math.min((w-left-right)/Math.max(rows.length-1,1),w-right-Math.max(left,x(i)-(w-left-right)/Math.max(rows.length-1,1)/2))} height={base-top} fill="transparent" onPointerEnter={()=>setHover(i)}><title>{date(r.date)} · {keys.map((k,j)=>labels[j]+': '+(r[k]||0)).join(' · ')}</title></rect>)}
+ </svg>
+ {active&&<div className="admin-chart-tooltip" role="status"><b>{date(active.date)}</b>{keys.map((k,i)=><span key={k}><i style={{background:colors[i]}}/>{labels[i]}: <strong>{fmt(active[k]||0,ar)}</strong></span>)}</div>}
+ </div></div>
+}
+
 function activityActionLabel(action,ar=false){
  const labels={
   CAMPAIGN_SCHEDULED:ar?'تمت جدولة حملة إشعارات':'Notification campaign scheduled',
@@ -113,7 +140,7 @@ function OpportunityDonut({items=[],ar=false,t}){
    <div className="admin-donut-center"><strong>{fmt(total,ar)}</strong><small>{t('Total opportunities','إجمالي الفرص')}</small></div>
   </div>
   <div className="admin-donut-legend">
-   {rows.length?rows.map(x=><div key={x.key}><span className="admin-donut-key" style={{background:x.color}}/><span className="admin-donut-label">{x.label}</span><strong>{fmt(x.count,ar)}</strong><small>{(x.count/total*100).toFixed(1)}%</small></div>):<div className="admin-dashboard-empty"><AdminIcon name="briefcase" size={20}/><strong>{t('No opportunities yet','لا توجد فرص حتى الآن')}</strong><small>{t('The chart will fill automatically when opportunities are added.','سيظهر التوزيع تلقائيًا عند إضافة فرص إلى المنصة.')}</small></div>}
+   {(rows.length?rows:['active','pending_review','draft','expired'].map(key=>({key,label:labels[key],color:colors[key],count:0}))).map(x=><div key={x.key}><span className="admin-donut-key" style={{background:x.color}}/><span className="admin-donut-label">{x.label}</span><strong>{fmt(x.count,ar)}</strong><small>{total?(x.count/total*100).toFixed(1)+'%':'—'}</small></div>)}{!total&&<p className="admin-donut-note">{t('No opportunities yet','لا توجد فرص حتى الآن')}</p>}
   </div>
  </div>
 }
@@ -142,10 +169,10 @@ function AdminOperationsStatus({metrics={},notifications={},connected=false,load
  </section>
 }
 
-export function AdminDashboard({db,user,t,ar,go}){
+export function AdminDashboard({db,user,t,ar,go,role,canAccess=()=>true,onConnection}){
  const [days,setDays]=useState(30),[data,setData]=useState(null),[extras,setExtras]=useState(null),[activity,setActivity]=useState([]),[quality,setQuality]=useState(null),[loading,setLoading]=useState(true),[error,setError]=useState('');
  async function load(){
-  setLoading(true);setError('');
+  setLoading(true);setError('');onConnection?.('checking');
   try{
    const [d,x,a,q]=await Promise.all([
     db.rpc('forsa_admin_dashboard',{p_days:days}),
@@ -156,8 +183,8 @@ export function AdminDashboard({db,user,t,ar,go}){
    if(d.error)throw d.error;
    if(x.error)throw x.error;
    if(a.error)throw a.error;
-   setData(d.data||null);setExtras(x.data||null);setActivity(a.data||[]);setQuality(q.error?null:q.data||null);
-  }catch(e){setError(errorText(e))}
+   setData(d.data||null);setExtras(x.data||null);setActivity(a.data||[]);setQuality(q.error?null:q.data||null);onConnection?.(q.error?'partial':'connected');
+  }catch(e){setError(errorText(e));onConnection?.('error')}
   finally{setLoading(false)}
  }
  useEffect(()=>{load()},[user?.id,days]);
@@ -173,27 +200,28 @@ export function AdminDashboard({db,user,t,ar,go}){
   {key:'quality',icon:'alert',label:t('Data quality flags','ملاحظات جودة البيانات'),count:qualityCount,to:'admin-quality',tone:'info'},
   {key:'push',icon:'bell',label:t('Failed notification deliveries','إشعارات فشل توصيلها'),count:m.notification_failed||0,to:'admin-notifications',tone:'danger'}
  ];
- const openActions=actions.filter(x=>x.count===null?false:Number(x.count)>0);
+ const visibleActions=actions.filter(x=>canAccess(x.to));
+ const openActions=visibleActions.filter(x=>x.count===null?false:Number(x.count)>0);
  return <div className="admin-page admin-dashboard-page">
-  <PageHeading eyebrow="FORSA SUPER ADMIN" title={t('Platform overview','نظرة عامة على فرصة')} description={t('The live control center for platform growth, opportunity operations and service health.','مركز التحكم المباشر لنمو المنصة وإدارة الفرص ومتابعة حالة الخدمات.')} actions={<div className="admin-dashboard-heading-actions">
+  <PageHeading eyebrow={role==='super_admin'?'FORSA SUPER ADMIN':'FORSA ADMIN'} title={t('Platform overview','نظرة عامة على فرصة')} description={t('The live control center for platform growth, opportunity operations and service health.','مركز التحكم المباشر لنمو المنصة وإدارة الفرص ومتابعة حالة الخدمات.')} actions={<div className="admin-dashboard-heading-actions">
    <div className="admin-dashboard-period"><label>{t('Reporting period','الفترة الزمنية')}<select value={days} onChange={e=>setDays(Number(e.target.value))}><option value="7">{t('Last 7 days','آخر 7 أيام')}</option><option value="30">{t('Last 30 days','آخر 30 يومًا')}</option><option value="90">{t('Last 90 days','آخر 90 يومًا')}</option></select></label><button className="admin-button secondary" onClick={load} disabled={loading}><AdminIcon name="refresh"/> {t('Refresh','تحديث')}</button></div>
    <div className="admin-dashboard-quick-actions"><button className="admin-button secondary" onClick={()=>go('admin-roles')}><AdminIcon name="users"/> {t('Manage roles','إدارة الأدوار')}</button><button className="admin-button secondary" onClick={()=>go('admin-notifications')}><AdminIcon name="bell"/> {t('Send notification','إرسال إشعار')}</button><button className="admin-button secondary" onClick={()=>go('admin-review')}><AdminIcon name="review"/> {t('Review queue','مراجعة المعلق')}</button><button className="admin-button primary" onClick={()=>go('admin-opportunities')}><AdminIcon name="briefcase"/> {t('Add opportunity','إضافة فرصة')}</button></div>
   </div>}/>
   {error&&<Notice kind="danger">{error}</Notice>}
-  <div className="admin-section-title"><div><h2>{t('Platform at a glance','المؤشرات الرئيسية للمنصة')}</h2><p>{t('Live counts and rates calculated from production records','أعداد ونسب مباشرة محسوبة من سجلات قاعدة البيانات')}</p></div><span className={'admin-live '+(loading?'checking':'')}><i/> {loading?t('Updating','جارٍ التحديث'):t('Live data','بيانات مباشرة')}</span></div>
+  <div className="admin-section-title"><div><h2>{t('Platform at a glance','المؤشرات الرئيسية للمنصة')}</h2><p>{t('Live counts and rates calculated from production records','أعداد ونسب مباشرة محسوبة من سجلات قاعدة البيانات')}</p></div><span className={'admin-live '+(loading||error?'checking':'')}><i/> {loading?t('Updating','جارٍ التحديث'):error?t('Unavailable','تعذر التحديث'):t('Live data','بيانات مباشرة')}</span></div>
   <div className="admin-stats-grid admin-dashboard-stats">
-   <StatCard icon="briefcase" label={t('Active opportunities','الفرص النشطة')} value={loading?'…':fmt(m.opportunities_active,ar)} detail={t('Total records: ','إجمالي السجلات: ')+fmt(m.opportunities_total,ar)} onClick={()=>go('admin-opportunities')}/>
-   <StatCard icon="users" label={t('Active users','المستخدمون النشطون')} value={loading?'…':fmt(extras?.users_active,ar)} detail={t('Of ','من إجمالي ')+fmt(m.users_total,ar)+' '+t('registered users','مستخدم مسجل')} onClick={()=>go('admin-users')}/>
    <StatCard icon="review" label={t('Pending review','قيد المراجعة')} value={loading?'…':fmt(m.opportunities_pending,ar)} detail={t('Changes requested: ','تعديلات مطلوبة: ')+fmt(m.opportunities_changes_requested,ar)} tone="amber" onClick={()=>go('admin-review')}/>
+   <StatCard icon="users" label={t('Active users','المستخدمون النشطون')} value={loading?'…':fmt(extras?.users_active,ar)} detail={t('Of ','من إجمالي ')+fmt(m.users_total,ar)+' '+t('registered users','مستخدم مسجل')} onClick={()=>go('admin-users')}/>
    <StatCard icon="database" label={t('Enabled sources','المصادر المفعّلة')} value={loading?'…':fmt(m.sources_total,ar)} detail={t('Need review: ','تحتاج مراجعة: ')+fmt(m.sources_need_review,ar)} onClick={()=>go('admin-sources')}/>
+   <StatCard icon="users" label={t('Profile completion','اكتمال الملفات الشخصية')} value={loading?'…':fmt(m.profile_completion_rate,ar)+'%'} detail={t('Complete: ','مكتملة: ')+fmt(m.profiles_complete,ar)+' / '+fmt(m.profiles_total,ar)} onClick={()=>go('admin-analytics')}/>
+   <StatCard icon="briefcase" label={t('Active opportunities','الفرص النشطة')} value={loading?'…':fmt(m.opportunities_active,ar)} detail={t('Total records: ','إجمالي السجلات: ')+fmt(m.opportunities_total,ar)} onClick={()=>go('admin-opportunities')}/>
    <StatCard icon="flag" label={t('Open reports','البلاغات المفتوحة')} value={loading?'…':fmt(m.reports_open,ar)} detail={t('Open and in progress','مفتوحة وقيد المعالجة')} tone="rose" onClick={()=>go('admin-reports')}/>
    <StatCard icon="bell" label={t('Provider acceptance rate','نسبة قبول مزود الإشعارات')} value={loading?'…':acceptanceRate===null?'—':fmt(acceptanceRate,ar)+'%'} detail={t('Accepted: ','مقبولة: ')+fmt(n.accepted,ar)+' · '+t('Failed: ','فاشلة: ')+fmt(n.failed,ar)} tone="green" onClick={()=>go('admin-notifications')}/>
-   <StatCard icon="users" label={t('Profile completion','اكتمال الملفات الشخصية')} value={loading?'…':fmt(m.profile_completion_rate,ar)+'%'} detail={t('Complete: ','مكتملة: ')+fmt(m.profiles_complete,ar)+' / '+fmt(m.profiles_total,ar)} onClick={()=>go('admin-analytics')}/>
-   <StatCard icon="activity" label={t('Applications tracked','التقديمات المسجلة')} value={loading?'…':fmt(m.applications_total,ar)} detail={t('Saved opportunities: ','الفرص المحفوظة: ')+fmt(m.saved_total,ar)} onClick={()=>go('admin-analytics')}/>
+   <StatCard icon="shield" label={t('Data connection','اتصال البيانات')} value={loading?'…':error?t('Unavailable','غير متاح'):data?t('Connected','متصل'):'—'} detail={t('Dashboard database checks','فحوصات بيانات لوحة الإدارة')} tone={error?'rose':'green'} onClick={()=>go('admin-health')}/>
   </div>
   <div className="admin-dashboard-main-grid">
    <section className="admin-card admin-dashboard-actions-card"><div className="admin-card-heading"><div><h2>{t('Action center','مركز المهام')}</h2><p>{t('Items that need an administrator response','عناصر تحتاج إلى تدخل الإدارة')}</p></div><span className="admin-count">{fmt(openActions.length,ar)} {t('open','مفتوحة')}</span></div>
-    {loading?<div className="admin-skeleton"/>:openActions.length?<div className="admin-action-list">{openActions.map(a=><button key={a.key} onClick={()=>go(a.to)}><span className={'admin-action-icon '+a.tone}><AdminIcon name={a.icon}/></span><span className="admin-action-copy"><strong>{a.label}</strong><small>{fmt(a.count,ar)} {t('items','عناصر')}</small></span><AdminIcon name="chevron"/></button>)}</div>:<div className="admin-dashboard-empty calm"><AdminIcon name="check" size={22}/><strong>{t('No urgent tasks right now','لا توجد مهام عاجلة حاليًا')}</strong><small>{t('New reviews, reports and delivery issues will appear here.','ستظهر هنا طلبات المراجعة والبلاغات ومشكلات الإرسال الجديدة.')}</small></div>}
+    {loading?<div className="admin-skeleton"/>:<div className="admin-action-list">{visibleActions.map(item=><button type="button" key={item.key} onClick={()=>go(item.to)} disabled={!!error}><span className="admin-action-icon"><AdminIcon name={item.icon} size={15}/></span><span className="admin-action-number">{error?'—':fmt(item.count,ar)}</span><span className="admin-action-copy"><strong>{item.label}</strong></span><span className={'admin-task-priority '+(!item.count?'clear':item.tone)}>{error?'—':item.count===null?t('Unknown','غير معروف'):!item.count?t('Clear','لا يوجد'):item.tone==='danger'?t('High','عالي'):item.tone==='warning'?t('Medium','متوسط'):t('Review','مراجعة')}</span><AdminIcon name="chevron" size={12}/></button>)}</div>}
    </section>
    <section className="admin-card admin-trend-card"><div className="admin-card-heading"><div><h2>{t('Platform activity','نشاط المنصة')}</h2><p>{t('Daily registrations, new opportunities and application updates','التسجيلات اليومية والفرص الجديدة وتحديثات التقديم')}</p></div><span className="admin-card-period">{fmt(days,ar)} {t('days','يومًا')}</span></div>{loading?<div className="admin-skeleton"/>:<TrendChart rows={data?.daily||[]} ar={ar}/>}</section>
    <section className="admin-card admin-dashboard-distribution"><div className="admin-card-heading"><div><h2>{t('Opportunity distribution','توزيع الفرص')}</h2><p>{t('Current records by workflow status','السجلات الحالية حسب حالة سير العمل')}</p></div><AdminIcon name="chart" size={19}/></div>{loading?<div className="admin-skeleton"/>:<OpportunityDonut items={data?.opportunities_by_status||[]} ar={ar} t={t}/>}</section>
