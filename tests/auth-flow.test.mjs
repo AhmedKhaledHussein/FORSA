@@ -25,6 +25,8 @@ test('Google OAuth is wired to the production callback and onboarding', () => {
   assert.ok(page.includes("provider:'google'"));
   assert.ok(page.includes("'/login?oauth=google'"));
   assert.ok(page.includes("get('oauth')==='google'"));
+  assert.ok(page.includes("db.from('profiles').select('user_id')"));
+  assert.ok(page.includes("go(data?'dashboard':'onboarding')"));
   assert.ok(ui.includes('onClick={onGoogle}'));
 });
 

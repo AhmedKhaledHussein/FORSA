@@ -33,7 +33,7 @@ Use the requested platform sender:
 - Sender name: \`FORSA | فرصة\`
 - Sender email / SMTP username: \`forrsae@gmail.com\`
 
-For Gmail SMTP, configure a Google App Password (not the normal Google account password). The Gmail account should have 2-Step Verification enabled and App Passwords available.
+For Google SMTP, configure a Google App Password (not the normal Google account password). The mailbox should have 2-Step Verification enabled and App Passwords available. Supabase's Google SMTP troubleshooting guide is based on Google Workspace and notes that the sender address and SMTP username must match the Workspace admin mailbox; if `forrsae@gmail.com` is a consumer Gmail account, first confirm that Google exposes App Passwords and permits SMTP for it before relying on it for production.
 
 In [Supabase → Authentication → SMTP Settings](https://supabase.com/dashboard/project/izxzpkfofblhghcmmnau/auth/smtp), enable custom SMTP and enter:
 
