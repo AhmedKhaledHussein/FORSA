@@ -103,6 +103,16 @@ export function AdminIcon({name='grid',size=18}){
   spark:<><path d="m12 3 1.8 5.2L19 10l-5.2 1.8L12 17l-1.8-5.2L5 10l5.2-1.8L12 3Z"/><path d="m19 16 .8 2.2L22 19l-2.2.8L19 22l-.8-2.2L16 19l2.2-.8L19 16Z"/></>
  };
  shapes.help=<><circle cx="12" cy="12" r="9"/><path d="M9.6 9a2.5 2.5 0 1 1 4.3 1.8c-1.1 1-1.9 1.4-1.9 3"/><path d="M12 17.5h.01"/></>;
+ shapes.system=<><rect x="3" y="4" width="18" height="13" rx="2"/><path d="M8 21h8m-4-4v4"/></>;
+ shapes.light=<><circle cx="12" cy="12" r="4"/><path d="M12 2v2m0 16v2M2 12h2m16 0h2M5 5l1.5 1.5m11 11L19 19M5 19l1.5-1.5m11-11L19 5"/></>;
+ shapes.dark=<path d="M20.5 14A9 9 0 0 1 10 3.5 9 9 0 1 0 20.5 14Z"/>;
+ shapes.sparkles=shapes.spark;
+ shapes.chevron=<path d="m6 9 6 6 6-6"/>;
+ shapes.graduate=shapes.graduation;
+ shapes.logout=<><path d="M10 4H5v16h5m3-13 5 5-5 5m-5-5h13"/></>;
+ shapes.arrow=<path d="M4 12h15m-6-6 6 6-6 6"/>;
+ shapes.mail=<><rect x="3" y="5" width="18" height="14" rx="2"/><path d="m3 6 9 7 9-7"/></>;
+ shapes.download=<><path d="M12 3v12m-5-5 5 5 5-5M4 16v5h16v-5"/></>;
  shapes.circle=<circle cx="12" cy="12" r="9"/>;
  if(!Object.prototype.hasOwnProperty.call(shapes,name))return null;return <svg width={size} height={size} viewBox="0 0 24 24" aria-hidden="true" {...common}>{shapes[name]}</svg>;
 }
