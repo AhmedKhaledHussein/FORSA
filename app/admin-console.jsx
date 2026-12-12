@@ -39,6 +39,9 @@ const errorText=(e)=>e?.message||String(e||'Something went wrong');
 export function AdminIcon({name='grid',size=18}){
  const common={fill:'none',stroke:'currentColor',strokeWidth:1.7,strokeLinecap:'round',strokeLinejoin:'round'};
  const shapes={
+  home:<><path d="M3 10.5 12 3l9 7.5"/><path d="M5.5 9v11h13V9"/><path d="M10 20v-6h4v6"/></>,
+  bars:<><path d="M4 20h16"/><path d="M7 16v-5"/><path d="M12 16V7"/><path d="M17 16v-8"/></>,
+  bookmark:<path d="M6 4h12v17l-6-4-6 4z"/>,
   grid:<><rect x="3" y="3" width="7" height="7" rx="1.5"/><rect x="14" y="3" width="7" height="7" rx="1.5"/><rect x="3" y="14" width="7" height="7" rx="1.5"/><rect x="14" y="14" width="7" height="7" rx="1.5"/></>,
   briefcase:<><rect x="3" y="7" width="18" height="14" rx="2"/><path d="M8 7V4h8v3M3 12h18M10 12v2h4v-2"/></>,
   review:<><path d="m5 12 4 4L19 6"/><path d="M21 12a9 9 0 1 1-5.6-8.35"/></>,
@@ -110,7 +113,8 @@ export function TrendChart({rows=[],ar=false,series=['users','opportunities','ap
  const id=useId(),[hover,setHover]=useState(null);
  const keys=series, palette={users:'#a75af8',opportunities:'#d7a653',applications:'#677cff'},colors=keys.map(key=>palette[key]);
  const max=Math.max(1,...rows.flatMap(r=>keys.map(k=>Number(r[k])||0)));
- const step=Math.max(1,Math.ceil(max/4)), ceiling=step*4;
+ const niceStep=v=>{const p=Math.pow(10,Math.floor(Math.log10(v)));return [1,2,2.5,5,10].map(m=>m*p).find(n=>n>=v)};
+ const step=smooth?Math.max(1,niceStep(max/(6))):Math.max(1,Math.ceil(max/4)), lines=smooth?Math.max(1,Math.ceil(max/step)):4, ceiling=step*lines;
  const w=560,h=height,left=35,right=12,top=12,bottom=31,base=h-bottom;
  const flip=smooth&&ar;
  const x=i=>{const v=left+(rows.length<2?0:i*(w-left-right)/(rows.length-1));return flip?w-right-(v-left):v};
@@ -126,7 +130,7 @@ export function TrendChart({rows=[],ar=false,series=['users','opportunities','ap
  <div className="admin-chart-plot" dir="ltr">
  <svg className="admin-trend-chart" viewBox={'0 0 '+w+' '+h} role="img" aria-label={ar?'نشاط المنصة حسب اليوم':'Daily platform activity'} onPointerLeave={()=>setHover(null)}>
  <defs><linearGradient id={id} x1="0%" x2="0%" y1="0%" y2="100%"><stop offset="0%" stopColor="#8B5CF6" stopOpacity=".40"/><stop offset="100%" stopColor="#8B5CF6" stopOpacity=".02"/></linearGradient></defs>
- {Array.from({length:5},(_,i)=><g key={i}><line x1={left} x2={w-right} y1={y(i*step)} y2={y(i*step)} className="admin-chart-grid"/><text x={left-7} y={y(i*step)+3} textAnchor="end" className="admin-chart-label">{i*step}</text></g>)}
+ {Array.from({length:lines+1},(_,i)=><g key={i}><line x1={left} x2={w-right} y1={y(i*step)} y2={y(i*step)} className="admin-chart-grid"/><text x={left-7} y={y(i*step)+3} textAnchor="end" className="admin-chart-label">{smooth?fmt(i*step,false):i*step}</text></g>)}
  {smooth&&<defs>{keys.map((k,i)=><linearGradient key={k} id={id+k} x1="0%" x2="0%" y1="0%" y2="100%"><stop offset="0%" stopColor={colors[i]} stopOpacity={k==='users'?'.55':'.28'}/><stop offset="100%" stopColor={colors[i]} stopOpacity=".02"/></linearGradient>)}</defs>}
  {!smooth&&rows.length>0&&keys.includes('users')&&<polygon points={x(0)+','+base+' '+points('users')+' '+x(rows.length-1)+','+base} fill={'url(#'+id+')'}/>}
  {smooth&&rows.length>1&&keys.map(k=><path key={'a'+k} d={curve(k)+' L'+x(rows.length-1)+','+base+' L'+x(0)+','+base+' Z'} fill={'url(#'+id+k+')'}/>)}

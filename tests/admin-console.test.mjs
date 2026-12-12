@@ -49,7 +49,8 @@ test('admin navigation exposes permission-filtered tasks inside descriptive sect
   assert.ok(home.includes('aria-expanded={open}'));
   assert.ok(home.includes('isAdminGroupOpen(key)'));
   assert.ok(home.includes('itemDescription'));
-  assert.ok(home.includes('items.filter(canAdminPage)'));
+  assert.ok(home.includes('admin-hub-tabs'));
+  assert.ok(home.includes('pages.filter(canAdminPage)'));
   for (const page of ['admin-skills','admin-languages','admin-education','admin-majors']) {
     assert.ok(home.includes(page));
   }
