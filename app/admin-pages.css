@@ -445,7 +445,7 @@ html[data-theme] .admin-shell[data-sidebar-collapsed=true] .workspace-sidebar .a
 @media(max-width:900px){.admin-shell[data-sidebar-collapsed=true] .admin-nav-link-copy{display:grid}.admin-shell[data-sidebar-collapsed=true] .admin-nav-link{justify-content:flex-start;padding:4px 12px}}
 
 /* Header — quick actions + glow */
-html[data-theme=dark] .admin-shell .forsa-admin-navbar-v3,html[data-theme=purple] .admin-shell .forsa-admin-navbar-v3{background:radial-gradient(60% 140% at 70% 0%,#3b1d7a55,transparent 70%),var(--admin-sidebar)}
+html[data-theme=dark] .admin-shell .forsa-admin-navbar-v3{background:radial-gradient(60% 140% at 70% 0%,#3b1d7a55,transparent 70%),var(--admin-sidebar)}
 .admin-quick-actions{position:relative;flex:none}
 .admin-quick-actions summary{list-style:none;display:inline-flex;align-items:center;gap:7px;height:38px;padding:0 14px;border:1px solid color-mix(in srgb,var(--admin-violet) 55%,transparent);border-radius:10px;background:color-mix(in srgb,var(--admin-violet) 14%,transparent);color:var(--admin-text);font-size:12.5px;font-weight:700;cursor:pointer;white-space:nowrap}
 .admin-quick-actions summary::-webkit-details-marker{display:none}
@@ -482,7 +482,7 @@ html[data-theme] .admin-quick-menu button:hover,html[data-theme] .admin-quick-me
 .admin-shell .admin-hub-tabs a.active{background:linear-gradient(135deg,#6d3be0,#8b5cf6);color:#fff;box-shadow:0 6px 16px #7c3aed40}
 .admin-shell .admin-analytics-page .analytics-insight-list>div{grid-template-columns:36px minmax(0,1fr)}
 .admin-shell .admin-analytics-page .analytics-insight-list strong bdi{font-weight:800}
-html[data-theme=dark] .admin-shell main:has(.admin-analytics-page),html[data-theme=purple] .admin-shell main:has(.admin-analytics-page){background:radial-gradient(55% 38% at 62% 0%,#3a1c7a40,transparent 70%)}
+html[data-theme=dark] .admin-shell main:has(.admin-analytics-page){background:radial-gradient(55% 38% at 62% 0%,#3a1c7a40,transparent 70%)}
 .admin-shell .admin-analytics-page .analytics-period-label{gap:10px}
 .admin-shell .admin-analytics-page .analytics-period-label>svg:last-child{color:var(--admin-muted)}
 

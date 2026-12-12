@@ -82,7 +82,7 @@ html body :is(h1,h2,h3,h4,h5,h6,p,label,input,select,textarea,button,a):not(.bra
 /* Final isolated reference navbar, loaded after shared styles. */
 html[data-theme] .admin-shell{--admin-nav-height:58px}
 html[data-theme] .admin-shell > header.forsa-admin-navbar-v3{display:flex!important;align-items:center!important;justify-content:flex-start!important;flex-wrap:nowrap!important;height:58px!important;min-height:58px!important;padding:0 18px!important;gap:clamp(10px,1.2vw,22px)!important;overflow:visible!important;border-bottom:1px solid var(--admin-border);background:var(--header)}
-html:is([data-theme=dark],[data-theme=purple]) .admin-shell > header.forsa-admin-navbar-v3{background:#111020!important}
+html[data-theme=dark] .admin-shell > header.forsa-admin-navbar-v3{background:#111020!important}
 .forsa-admin-navbar-v3 > .brand{flex:0 0 auto!important;display:flex!important;align-items:center!important;gap:10px!important;padding-inline-end:22px!important;border-inline-end:1px solid var(--admin-border)!important}
 .forsa-admin-navbar-v3 > .brand img{width:34px!important;height:34px!important}
 .forsa-admin-navbar-v3 > .brand b{font-size:25px!important}
