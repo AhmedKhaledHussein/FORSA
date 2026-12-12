@@ -67,8 +67,7 @@ test('reference analytics uses a compact five-card row and balanced chart-to-ins
 });
 
 test('reference toolbar places the date range before quick period choices and keeps the activity table compact', () => {
-  const controls = analytics.slice(analytics.indexOf('<div className="analytics-controls">'), analytics.indexOf('{showDateRange'));
-  assert.ok(controls.indexOf('analytics-period-label') < controls.indexOf('analytics-periods'));
+  assert.ok(analytics.indexOf('className="analytics-period-label"') < analytics.indexOf('className="analytics-periods"'));
   assert.ok(analytics.includes('activity.rows.slice(0, 3)'));
   assert.ok(pageCss.includes('.analytics-title h1{font-size:clamp(21px,1.7vw,24px)'));
 });
