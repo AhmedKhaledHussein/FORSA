@@ -1,6 +1,7 @@
 'use client';
 
 import {useEffect,useState} from 'react';
+import {AdminIcon} from './admin-console';
 
 const rows=(value)=>Array.isArray(value)?value:[];
 const show=value=>value===null||value===undefined||value===''?'—':Array.isArray(value)?value.filter(Boolean).join(' · '):String(value);
@@ -10,7 +11,7 @@ function DetailSection({title,children}) {
   return <section className="admin-user-detail-section"><h3>{title}</h3>{children}</section>;
 }
 function Record({title,meta,body,links=[]}) {
-  return <article className="admin-user-record"><strong>{title||'—'}</strong>{meta&&<p>{meta}</p>}{body&&<p>{body}</p>}{links.length>0&&<div className="admin-user-record-links">{links.map(item=><a key={item.href} href={item.href} target="_blank" rel="noreferrer">{item.label} ↗</a>)}</div>}</article>;
+  return <article className="admin-user-record"><strong>{title||'—'}</strong>{meta&&<p>{meta}</p>}{body&&<p>{body}</p>}{links.length>0&&<div className="admin-user-record-links">{links.map(item=><a key={item.href} href={item.href} target="_blank" rel="noreferrer">{item.label} <AdminIcon name="external" size={13}/></a>)}</div>}</article>;
 }
 
 export default function AdminUserProfileDetail({db,selected,onClose,t}) {
@@ -48,7 +49,7 @@ export default function AdminUserProfileDetail({db,selected,onClose,t}) {
   const languages=rows(details?.languages);
   return <div className="overlay" onClick={onClose}>
     <article className="dialog panel admin-user-dialog admin-user-profile-dialog" role="dialog" aria-modal="true" aria-label={t('Full professional profile','الملف المهني الكامل')} onClick={event=>event.stopPropagation()}>
-      <div className="spread"><div><span className="admin-eyebrow">FORSA PROFESSIONAL PROFILE</span><h2>{p.full_name||selected.full_name||account.email}</h2><p className="muted">{account.email}</p></div><button className="ghost" onClick={onClose} aria-label={t('Close','إغلاق')}>✕</button></div>
+      <div className="spread"><div><span className="admin-eyebrow">FORSA PROFESSIONAL PROFILE</span><h2>{p.full_name||selected.full_name||account.email}</h2><p className="muted">{account.email}</p></div><button className="ghost" onClick={onClose} aria-label={t('Close','إغلاق')}><AdminIcon name="close" size={18}/></button></div>
       {loading?<div className="admin-skeleton"/>:error?<div className="admin-notice" role="alert">{error}</div>:details&&<>
         {assets.avatar&&<img className="admin-user-profile-avatar" src={assets.avatar} alt={t('Profile picture','الصورة الشخصية')}/>}
         <div className="admin-user-profile-summary"><strong>{p.headline||t('No professional headline','لا يوجد مسمى مهني')}</strong><span>{details.profile_completion||0}% {t('profile completion','اكتمال الملف')}</span></div>
@@ -88,10 +89,10 @@ export default function AdminUserProfileDetail({db,selected,onClose,t}) {
           {rows(details.experience).length?rows(details.experience).map(item=><Record key={item.id} title={item.role_title} meta={[item.organization_name,item.experience_type,item.employment_type,item.location,(item.skills_used||[]).join(', ')].filter(Boolean).join(' · ')} body={[item.start_date,item.is_current?t('Present','حتى الآن'):item.end_date,item.description].filter(Boolean).join(' · ')}/>):<p className="muted">—</p>}
         </DetailSection>
         <DetailSection title={t('Skills','المهارات')+' ('+skills.length+')'}>
-          <div className="admin-user-detail-tags">{skills.length?skills.map(item=><span key={item.id}>{item.skill_name} · {item.proficiency}{item.is_featured?' · ★':''}</span>):<span>{show(p.skills)}</span>}</div>
+          <div className="admin-user-detail-tags">{skills.length?skills.map(item=><span key={item.id}>{item.skill_name} · {item.proficiency}{item.is_featured&&<AdminIcon name="spark" size={13}/>}</span>):<span>{show(p.skills)}</span>}</div>
         </DetailSection>
         <DetailSection title={t('Projects','المشاريع')+' ('+rows(details.projects).length+')'}>
-          {rows(details.projects).length?rows(details.projects).map(item=><Record key={item.id} title={item.title+(item.is_featured?' · ★':'')} meta={[item.role,(item.technologies||[]).join(' · ')].filter(Boolean).join(' — ')} body={item.description} links={[[item.repository_url,'GitHub'],[item.live_url,'Live demo']].filter(([href])=>href).map(([href,label])=>({href,label}))}/>):<p className="muted">—</p>}
+          {rows(details.projects).length?rows(details.projects).map(item=><Record key={item.id} title={item.title} meta={[item.is_featured?t('Featured','مميز'):'',item.role,(item.technologies||[]).join(' · ')].filter(Boolean).join(' — ')} body={item.description} links={[[item.repository_url,'GitHub'],[item.live_url,'Live demo']].filter(([href])=>href).map(([href,label])=>({href,label}))}/>):<p className="muted">—</p>}
         </DetailSection>
         <DetailSection title={t('Certificates & courses','الشهادات والكورسات')+' ('+rows(details.certifications).length+')'}>
           {rows(details.certifications).length?rows(details.certifications).map(item=><Record key={item.id} title={item.name} meta={item.issuing_organization} body={[item.issue_date,item.no_expiry?t('No expiry','بدون انتهاء'):item.expiry_date,item.credential_id,item.description].filter(Boolean).join(' · ')} links={item.credential_url?[{href:item.credential_url,label:t('Credential','إثبات الشهادة')}]:[]}/>):<p className="muted">—</p>}
@@ -100,17 +101,17 @@ export default function AdminUserProfileDetail({db,selected,onClose,t}) {
           <div className="admin-user-detail-tags">{languages.length?languages.map(item=><span key={item.id}>{item.language_name} · {item.proficiency}</span>):<span>{show(p.languages)}</span>}</div>
         </DetailSection>
         <DetailSection title={t('Professional links','الحسابات والروابط')+' ('+rows(details.links).length+')'}>
-          <div className="admin-user-record-links">{rows(details.links).map(item=><a key={item.id} href={item.url} target="_blank" rel="noreferrer">{item.label||item.platform} ↗</a>)}</div>
+          <div className="admin-user-record-links">{rows(details.links).map(item=><a key={item.id} href={item.url} target="_blank" rel="noreferrer">{item.label||item.platform} <AdminIcon name="external" size={13}/></a>)}</div>
         </DetailSection>
         <DetailSection title={t('Privacy & public sharing','الخصوصية والمشاركة')}>
           <div className="admin-user-detail-grid">
             <div><small>{t('Public profile slug','رابط الملف العام')}</small><strong>{p.public_profile_slug||'—'}</strong></div>
             <div><small>{t('Visible public sections','الأقسام المنشورة')}</small><strong>{show(p.public_profile_sections)}</strong></div>
           </div>
-          {p.profile_visibility==='public'&&p.public_profile_slug&&<a className="admin-user-public-link" href={'/profile/'+p.public_profile_slug} target="_blank" rel="noreferrer">{t('Open public profile','فتح الملف العام')} ↗</a>}
+          {p.profile_visibility==='public'&&p.public_profile_slug&&<a className="admin-user-public-link" href={'/profile/'+p.public_profile_slug} target="_blank" rel="noreferrer">{t('Open public profile','فتح الملف العام')} <AdminIcon name="external" size={13}/></a>}
         </DetailSection>
         <DetailSection title={t('Private uploads','الملفات الخاصة')}>
-          <div className="admin-user-record-links">{assets.resume&&<a href={assets.resume} target="_blank" rel="noreferrer">{t('Open CV / Resume','فتح السيرة الذاتية')} ↗</a>}{assets.avatar&&<span>{t('Profile picture available','الصورة الشخصية متاحة')}</span>}{!assets.resume&&!assets.avatar&&<span className="muted">—</span>}</div>
+          <div className="admin-user-record-links">{assets.resume&&<a href={assets.resume} target="_blank" rel="noreferrer">{t('Open CV / Resume','فتح السيرة الذاتية')} <AdminIcon name="external" size={13}/></a>}{assets.avatar&&<span>{t('Profile picture available','الصورة الشخصية متاحة')}</span>}{!assets.resume&&!assets.avatar&&<span className="muted">—</span>}</div>
         </DetailSection>
         <p className="muted">{t('Private profile data is visible here only to authorized administrators. Public profile pages never expose email addresses, CV files or account activity.','تظهر البيانات الخاصة هنا للمسؤولين المصرح لهم فقط. لا تعرض صفحات الملف العام البريد الإلكتروني أو السيرة الذاتية أو نشاط الحساب.')}</p>
       </>}
