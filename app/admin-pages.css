@@ -608,3 +608,5 @@ html[dir=ltr] .workspace-shell.admin-shell:has(.admin-analytics-page) main{paddi
  .workspace-shell.admin-shell:has(.admin-analytics-page) main{padding-top:14px;padding-inline:11px}
  .admin-shell .admin-analytics-page .analytics-breadcrumb{font-size:8px}
 }
+
+html[dir=rtl] .admin-shell .admin-analytics-page .analytics-breadcrumb svg{transform:rotate(180deg)}
