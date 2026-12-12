@@ -108,3 +108,18 @@ html[data-theme] .admin-shell .forsa-admin-navbar-v3 .appearance-dropdown .nav-t
 @media(max-width:1190px){html[data-theme] .admin-shell > .forsa-admin-navbar-v3{gap:10px!important;padding-inline:14px!important}html[data-theme] .admin-shell > .forsa-admin-navbar-v3 > .admin-header-connection,.forsa-admin-navbar-v3 > .admin-header-context{display:none!important}}
 @media(max-width:900px){html[data-theme] .admin-shell > .forsa-admin-navbar-v3 > .admin-header-search{display:none!important}.forsa-admin-navbar-v3 > .brand{border:0!important;padding:0!important}}
 @media(max-width:620px){html[data-theme] .admin-shell > .forsa-admin-navbar-v3 > button.side-toggle{width:34px!important;padding:0!important;height:36px!important;min-height:36px!important}.forsa-admin-navbar-v3 .side-toggle span,.forsa-admin-navbar-v3 .side-toggle svg:last-child,.forsa-admin-navbar-v3 .nav-account-identity,.forsa-admin-navbar-v3 .language-trigger svg{display:none!important}html[data-theme] .admin-shell > .forsa-admin-navbar-v3 > .headerActions{gap:4px!important}.forsa-admin-navbar-v3 .account-dropdown{padding-inline-start:4px!important}.forsa-admin-navbar-v3 > .brand b{font-size:18px!important}.forsa-admin-navbar-v3 > .brand img{width:24px!important;height:24px!important}html[data-theme] .admin-shell .forsa-admin-navbar-v3 .appearance-dropdown .nav-trigger,html[data-theme] .admin-shell .forsa-admin-navbar-v3 .notification-bell{width:32px!important;height:32px!important;min-height:32px!important}.forsa-admin-navbar-v3 .nav-avatar{width:30px!important;height:30px!important}}
+
+/* Dashboard KPI toolbar: reporting and quick actions alongside the section title. */
+.admin-shell .admin-dashboard-page .admin-page-heading{min-height:0;margin-bottom:18px}
+.admin-shell .admin-dashboard-page .admin-section-title:has(.admin-dashboard-kpi-tools){display:flex;align-items:center;justify-content:space-between;gap:12px;flex-wrap:wrap}
+.admin-shell .admin-dashboard-kpi-tools{display:flex;align-items:center;justify-content:flex-end;gap:10px;flex:1 1 auto;flex-wrap:wrap}
+.admin-shell .admin-dashboard-kpi-tools .admin-dashboard-heading-actions{display:flex;flex-direction:row;align-items:center;justify-content:flex-end;gap:10px;width:auto;max-width:100%;flex-wrap:wrap}
+.admin-shell .admin-dashboard-kpi-tools .admin-dashboard-period{display:flex;align-items:center;width:auto;gap:7px;flex:none}
+.admin-shell .admin-dashboard-kpi-tools .admin-period-field{display:flex;align-items:center;gap:7px;min-width:0}
+.admin-shell .admin-dashboard-kpi-tools .admin-period-field>label{white-space:nowrap;margin:0}
+.admin-shell .admin-dashboard-kpi-tools .admin-period-select{min-width:132px}
+.admin-shell .admin-dashboard-kpi-tools .admin-dashboard-quick-actions{display:flex;align-items:center;flex-wrap:wrap;width:auto;gap:6px}
+.admin-shell .admin-dashboard-kpi-tools .admin-dashboard-quick-actions .admin-button{white-space:nowrap}
+.admin-shell .admin-dashboard-kpi-tools .admin-live{white-space:nowrap;flex:none}
+@media(max-width:900px){.admin-shell .admin-dashboard-kpi-tools{justify-content:flex-start}.admin-shell .admin-dashboard-kpi-tools .admin-dashboard-heading-actions{justify-content:flex-start}}
+@media(max-width:620px){.admin-shell .admin-dashboard-kpi-tools{width:100%}.admin-shell .admin-dashboard-kpi-tools .admin-dashboard-heading-actions{width:100%}.admin-shell .admin-dashboard-kpi-tools .admin-dashboard-quick-actions{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));width:100%}.admin-shell .admin-dashboard-kpi-tools .admin-dashboard-period{flex-wrap:wrap}}
