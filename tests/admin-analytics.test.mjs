@@ -6,6 +6,7 @@ const analytics = read('../app/analytics-dashboard.jsx');
 const admin = read('../app/admin-console.jsx');
 const css = read('../app/admin-reference.css');
 const migration = read('../supabase/migrations/20261212013722_admin_analytics_reference_alignment.sql');
+const pageCss = read('../app/admin-pages.css');
 
 test('analytics page exposes reference periods, custom date range and refresh', () => {
   for (const value of ['Last 30 days','Last 3 months','Last 6 months','This year','analytics-date-range-panel','analytics-refresh-button']) assert.ok(analytics.includes(value), 'Missing: '+value);
@@ -54,4 +55,20 @@ test('admin analytics RPCs remain permission-gated and unavailable to anonymous 
   const securityMigration = read('../supabase/migrations/20261212014354_admin_analytics_rpc_hardening.sql');
   assert.ok(securityMigration.includes('set schema forsa_private'));
   assert.ok(securityMigration.includes('security invoker'));
+});
+
+
+test('reference analytics uses a compact five-card row and balanced chart-to-insights ratio', () => {
+  assert.ok(pageCss.includes('grid-template-columns:repeat(5,minmax(0,1fr))'));
+  assert.ok(pageCss.includes('min-height:94px'));
+  assert.ok(pageCss.includes('grid-template-columns:minmax(270px,.75fr) minmax(0,2.35fr)'));
+  assert.ok(pageCss.includes('grid-template-columns:30px minmax(0,1fr) auto'));
+  assert.ok(pageCss.includes('grid-template-columns:repeat(3,minmax(0,1fr))'));
+});
+
+test('reference toolbar places the date range before quick period choices and keeps the activity table compact', () => {
+  const controls = analytics.slice(analytics.indexOf('<div className="analytics-controls">'), analytics.indexOf('{showDateRange'));
+  assert.ok(controls.indexOf('analytics-period-label') < controls.indexOf('analytics-periods'));
+  assert.ok(analytics.includes('activity.rows.slice(0, 3)'));
+  assert.ok(pageCss.includes('.analytics-title h1{font-size:clamp(21px,1.7vw,24px)'));
 });
