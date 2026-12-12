@@ -198,7 +198,7 @@ export default function OpportunityEditor({
     : row.actor_id ? t('User ID', 'معرّف المستخدم') + ' ' + row.actor_id.slice(0, 8) : t('Unknown actor', 'فاعل غير معروف'));
 
   return <div className="admin-page opportunity-editor">
-    <div className="editor-breadcrumb"><button type="button" disabled={busy} onClick={onClose}>
+    <div className="editor-breadcrumb"><span>{t('Home', 'الرئيسية')}</span><AdminIcon name="chevron" size={12}/><button type="button" disabled={busy} onClick={onClose}>
       {t('Opportunity management', 'إدارة الفرص')}
     </button><AdminIcon name="chevron" size={12}/><strong>{title}</strong></div>
     <div className="admin-page-heading">
@@ -254,14 +254,14 @@ export default function OpportunityEditor({
         </ul>
         {!!incomplete.length && <div className="editor-missing">
           <h3><AdminIcon name="alert" size={16}/>{t('Incomplete readiness items', 'نقاط الجاهزية الناقصة')} ({incomplete.length})</h3>
-          {incomplete.slice(0, 4).map(([name, label]) => <button type="button" className="admin-link" key={name} onClick={() => focusField(name)}>{label}</button>)}
+          {incomplete.slice(0, 4).map(([name, label]) => <button type="button" className="admin-link editor-missing-item" key={name} onClick={() => focusField(name)}>{label}</button>)}
           {incomplete.length > 4 && <small>{t('And more items in the sections', 'وبقية النقاط داخل الأقسام')}</small>}
         </div>}
         <div className="editor-missing">
           <h3><AdminIcon name="shield" size={16}/>{t('Source checklist', 'قائمة مراجعة المصدر')}</h3>
-          <button type="button" className="admin-link" onClick={() => focusField('official_url')}><AdminIcon name={validSource ? 'check' : 'alert'} size={15}/>{t('Valid HTTPS URL format', 'صيغة رابط HTTPS صحيحة')}</button>
-          <button type="button" className="admin-link" onClick={() => focusField('source_entry_id')}><AdminIcon name={draft.source_entry_id ? 'check' : 'alert'} size={15}/>{t('Linked source record', 'ربط المصدر بالسجل')}</button>
-          <button type="button" className="admin-link" onClick={() => focusField('verified')}><AdminIcon name={confirmed ? 'check' : 'alert'} size={15}/>{t('Manually reviewed', 'مراجعة يدوية مؤكدة')}</button>
+          <button type="button" className={'admin-link editor-source-check '+(validSource ? 'done' : '')} onClick={() => focusField('official_url')}><AdminIcon name={validSource ? 'check' : 'alert'} size={15}/>{t('Valid HTTPS URL format', 'صيغة رابط HTTPS صحيحة')}</button>
+          <button type="button" className={'admin-link editor-source-check '+(draft.source_entry_id ? 'done' : '')} onClick={() => focusField('source_entry_id')}><AdminIcon name={draft.source_entry_id ? 'check' : 'alert'} size={15}/>{t('Linked source record', 'ربط المصدر بالسجل')}</button>
+          <button type="button" className={'admin-link editor-source-check '+(confirmed ? 'done' : '')} onClick={() => focusField('verified')}><AdminIcon name={confirmed ? 'check' : 'alert'} size={15}/>{t('Manually reviewed', 'مراجعة يدوية مؤكدة')}</button>
         </div>
         <div className="editor-missing editor-quick-actions"><h3><AdminIcon name="spark" size={16}/>{t('Quick actions', 'إجراءات سريعة')}</h3>
           {validSource && <a className="admin-link" href={draft.official_url} target="_blank" rel="noopener noreferrer"><AdminIcon name="external" size={15}/>{t('Open official source', 'فتح المصدر الرسمي')}</a>}

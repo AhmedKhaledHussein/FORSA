@@ -23,9 +23,10 @@ test('homepage CMS separates draft save from publish and supports version restor
 });
 
 test('reports can be assigned to database-backed administrators', () => {
-  assert.ok(admin.includes("db.rpc('forsa_admin_assignees'"));
-  assert.ok(admin.includes("db.rpc('forsa_admin_update_report'"));
-  assert.ok(admin.includes("value('assigned_to',row.assigned_to||null)"));
+  const reports = read('../app/reports-center.jsx');
+  assert.ok(reports.includes("db.rpc('forsa_admin_assignees'"));
+  assert.ok(reports.includes("db.rpc('forsa_admin_update_report'"));
+  assert.ok(reports.includes("p_assigned_to: value('assigned_to') || null"));
 });
 
 test('source registry distinguishes metadata from configured ingestion', () => {
