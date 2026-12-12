@@ -214,7 +214,7 @@ function RecentOpportunitiesPanel({items=[],t,ar,go}){
  const statusTone={active:'success',pending_review:'warning',changes_requested:'warning',expired:'danger',rejected:'danger'};
  const categoryLabels={scholarship:t('Scholarship','منحة'),internship:t('Internship','تدريب'),job:t('Job','وظيفة'),course:t('Course','دورة'),program:t('Program','برنامج'),competition:t('Competition','مسابقة')};
  return <section className="admin-card admin-dashboard-recent-opps">
-  <div className="admin-card-heading"><div><h2>{t('Latest opportunities and reviews','أحدث الفرص والمراجعات')}</h2><p>{t('Most recently added opportunity records','أحدث سجلات الفرص المضافة إلى قاعدة البيانات')}</p></div><button className="admin-link" onClick={()=>go('admin-opportunities')}>{t('View all','عرض الكل')} ↗</button></div>
+  <div className="admin-card-heading"><div><h2>{t('Latest opportunities and reviews','أحدث الفرص والمراجعات')}</h2><p>{t('Most recently added opportunity records','أحدث سجلات الفرص المضافة إلى قاعدة البيانات')}</p></div><button className="admin-link" onClick={()=>go('admin-opportunities')}>{t('View all','عرض الكل')} <AdminIcon name="external" size={13}/></button></div>
   {items.length?<div className="admin-dashboard-table-wrap"><table className="admin-dashboard-table"><thead><tr><th>{t('Opportunity','الفرصة')}</th><th>{t('Category','التصنيف')}</th><th>{t('Status','الحالة')}</th><th>{t('Added','تاريخ الإضافة')}</th></tr></thead><tbody>{items.map(x=><tr key={x.id}><td><strong>{x.title||'—'}</strong><small>{x.organization||t('Organization not specified','لم تُحدد الجهة')}</small></td><td>{categoryLabels[x.category]||x.category||'—'}</td><td><span className={'admin-status '+(statusTone[x.status]||'')}>{statusLabels[x.status]||x.status||'—'}</span></td><td>{x.created_at?new Intl.DateTimeFormat(ar?'ar-EG':'en-GB',{day:'numeric',month:'short'}).format(new Date(x.created_at)):'—'}</td></tr>)}</tbody></table></div>:<div className="admin-dashboard-empty"><AdminIcon name="briefcase" size={23}/><strong>{t('No opportunities have been added yet','لم تتم إضافة فرص حتى الآن')}</strong><small>{t('Create the first opportunity to start building the public catalogue.','أضف أول فرصة لبدء بناء دليل الفرص المتاح للمستخدمين.')}</small><button className="admin-button primary small" onClick={()=>go('admin-opportunities')}>{t('Open opportunity management','فتح إدارة الفرص')}</button></div>}
  </section>
 }
@@ -229,7 +229,7 @@ function AdminOperationsStatus({metrics={},notifications={},connected=false,load
  return <section className="admin-card admin-dashboard-system">
   <div className="admin-card-heading"><div><h2>{t('System status','حالة النظام')}</h2><p>{t('Live indicators from connected services and records','مؤشرات مباشرة من الخدمات والسجلات المتصلة')}</p></div><AdminIcon name="activity" size={19}/></div>
   <div className="admin-system-list">{rows.map(x=><div key={x.label}><span className="admin-system-icon"><AdminIcon name={x.icon} size={15}/></span><span className="admin-system-copy"><strong>{x.label}</strong><small className={'admin-status '+x.tone}>{x.value}</small></span><i className={'admin-system-dot '+x.tone}/></div>)}</div>
-  <div className="admin-system-footer"><span>{t('Accepted by provider','قبلها مزود الخدمة')}: <strong>{fmt(notifications.accepted,ar)}</strong></span><button className="admin-link" onClick={()=>go('admin-health')}>{t('Run full checks','فحوصات كاملة')} ↗</button></div>
+  <div className="admin-system-footer"><span>{t('Accepted by provider','قبلها مزود الخدمة')}: <strong>{fmt(notifications.accepted,ar)}</strong></span><button className="admin-link" onClick={()=>go('admin-health')}>{t('Run full checks','فحوصات كاملة')} <AdminIcon name="external" size={13}/></button></div>
  </section>
 }
 
@@ -289,7 +289,7 @@ export function AdminDashboard({db,user,t,ar,go,role,onAddOpportunity,canAccess=
   </div>
   <div className="admin-dashboard-bottom-grid">
    <AdminOperationsStatus metrics={m} notifications={n} connected={!!data&&!error} loading={loading} t={t} ar={ar} go={go}/>
-   <section className="admin-card admin-dashboard-activity"><div className="admin-card-heading"><div><h2>{t('Recent administrative activity','آخر العمليات الإدارية')}</h2><p>{t('Latest actions recorded in the audit log','أحدث العمليات المسجلة في سجل التدقيق')}</p></div><button className="admin-link" onClick={()=>go('admin-audit')}>{t('View all','عرض الكل')} ↗</button></div>{loading?<div className="admin-skeleton"/>:<ActivityFeed items={activity} ar={ar}/>}</section>
+   <section className="admin-card admin-dashboard-activity"><div className="admin-card-heading"><div><h2>{t('Recent administrative activity','آخر العمليات الإدارية')}</h2><p>{t('Latest actions recorded in the audit log','أحدث العمليات المسجلة في سجل التدقيق')}</p></div><button className="admin-link" onClick={()=>go('admin-audit')}>{t('View all','عرض الكل')} <AdminIcon name="external" size={13}/></button></div>{loading?<div className="admin-skeleton"/>:<ActivityFeed items={activity} ar={ar}/>}</section>
    <RecentOpportunitiesPanel items={extras?.recent_opportunities||[]} t={t} ar={ar} go={go}/>
   </div>
   <p className="admin-footnote">{t('Last updated: ','آخر تحديث: ')}{dateText(data?.generated_at,ar)} · {t('All displayed metrics are database-backed.','جميع المؤشرات المعروضة مرتبطة ببيانات قاعدة البيانات.')}</p>
