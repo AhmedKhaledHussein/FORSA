@@ -50,7 +50,7 @@ test('admin analytics RPCs remain permission-gated and unavailable to anonymous 
   assert.ok(migration.includes('drop function if exists public.forsa_admin_dashboard(integer)'));
   assert.ok(migration.includes('revoke all on function public.forsa_admin_dashboard(integer, date, date) from public, anon'));
   assert.ok(migration.includes('revoke all on function public.forsa_admin_activity(integer) from public, anon'));
-  const securityMigration = read('../supabase/migrations/20261212020000_admin_analytics_rpc_hardening.sql');
+  const securityMigration = read('../supabase/migrations/20261212014354_admin_analytics_rpc_hardening.sql');
   assert.ok(securityMigration.includes('set schema forsa_private'));
   assert.ok(securityMigration.includes('security invoker'));
 });
