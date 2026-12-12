@@ -1,0 +1,33 @@
+.forsa-social-overlay{position:fixed;inset:0;z-index:10000;display:grid;place-items:center;padding:18px;background:rgba(5,3,18,.78);backdrop-filter:blur(12px);-webkit-backdrop-filter:blur(12px);animation:forsa-social-fade .22s ease both}
+.forsa-social-dialog{--social-accent:#9b65ff;position:relative;width:min(100%,510px);max-height:min(92dvh,780px);overflow:auto;padding:34px 32px 25px;border:1px solid rgba(176,139,255,.28);border-radius:28px;background:radial-gradient(ellipse at 92% 0%,rgba(89,44,191,.34),transparent 42%),linear-gradient(155deg,#17102f 0%,#0d0a20 58%,#17103a 100%);box-shadow:0 30px 100px rgba(0,0,0,.58),inset 0 1px rgba(255,255,255,.08);color:#f5f2ff;text-align:center;isolation:isolate;animation:forsa-social-rise .28s cubic-bezier(.2,.8,.2,1) both}
+.forsa-social-dialog:before{content:"";position:absolute;inset:12px;border:1px solid rgba(255,255,255,.035);border-radius:20px;pointer-events:none;z-index:-1}
+.forsa-social-close{position:absolute;top:17px;inset-inline-end:17px;width:38px;height:38px;padding:9px;display:grid;place-items:center;border:1px solid rgba(255,255,255,.13);border-radius:50%;background:rgba(255,255,255,.07);color:#d9cafa;cursor:pointer}
+.forsa-social-close:hover{background:rgba(255,255,255,.15)}
+.forsa-social-close svg{width:18px;height:18px}
+.forsa-social-brand{display:flex;align-items:center;justify-content:center;gap:9px;margin-bottom:19px;font:700 17px Outfit,Arial,sans-serif;letter-spacing:.4px}
+.forsa-social-brand img{width:35px;height:35px;object-fit:contain;filter:drop-shadow(0 5px 13px #713cff77)}
+.forsa-social-brand span{display:flex;align-items:baseline;gap:7px}
+.forsa-social-brand b{font:600 15px "IBM Plex Sans Arabic",Tahoma,sans-serif;color:#c5aaff}
+.forsa-social-orbit{width:66px;height:66px;margin:0 auto 15px;display:grid;place-items:center;border:1px solid rgba(170,127,255,.32);border-radius:21px;background:linear-gradient(145deg,rgba(113,60,255,.2),rgba(29,18,61,.4));box-shadow:0 0 0 9px rgba(113,60,255,.045),0 0 36px rgba(113,60,255,.16);color:#d5baff;font-size:29px}
+.forsa-social-eyebrow{margin:0 0 9px;color:#b99aff;font:700 10px Outfit,Arial,sans-serif;letter-spacing:2px}
+.forsa-social-dialog h2{margin:0 auto 10px;max-width:390px;color:#fff;font-size:clamp(23px,5vw,29px);font-weight:800;line-height:1.45}
+.forsa-social-description{max-width:410px;margin:0 auto 22px;color:#bdb3d3;font-size:14px;line-height:1.9}
+.forsa-social-links{display:grid;grid-template-columns:1fr;gap:9px;text-align:start}
+.forsa-social-link{min-height:65px;display:flex;align-items:center;gap:13px;padding:10px 14px;border:1px solid rgba(255,255,255,.1);border-radius:15px;background:rgba(255,255,255,.045);color:#f5f2ff;text-decoration:none;transition:transform .18s ease,border-color .18s ease,background .18s ease}
+.forsa-social-link:hover{transform:translateY(-2px);background:rgba(255,255,255,.085);border-color:rgba(177,140,255,.4)}
+.forsa-social-icon{width:41px;height:41px;flex:0 0 41px;display:grid;place-items:center;border-radius:12px;background:rgba(255,255,255,.08);color:#fff}
+.forsa-social-icon svg{width:22px;height:22px;display:block}
+.forsa-social-link--tiktok .forsa-social-icon{background:#09090d}
+.forsa-social-link--instagram .forsa-social-icon{background:linear-gradient(135deg,#feda75,#fa7e1e 28%,#d62976 62%,#962fbf 82%,#4f5bd5)}
+.forsa-social-link--facebook .forsa-social-icon{background:#1877f2}
+.forsa-social-link-copy{min-width:0;display:grid;gap:2px;flex:1}
+.forsa-social-link-copy strong{font:600 14px Outfit,Arial,sans-serif}
+.forsa-social-link-copy small{font-size:11px;color:#a99dbc;direction:ltr;text-align:start}
+.forsa-social-arrow{font-size:19px;color:#b99aff}
+.forsa-social-later{width:100%;margin-top:17px;padding:12px 16px;border:1px solid rgba(179,144,255,.35);border-radius:13px;background:linear-gradient(100deg,#3210e8,#713cff);color:#fff;font-weight:700;cursor:pointer}
+.forsa-social-later:hover{filter:brightness(1.12)}
+.forsa-social-footnote{margin:11px 0 0;color:#827895;font-size:10px}
+@keyframes forsa-social-fade{from{opacity:0}to{opacity:1}}
+@keyframes forsa-social-rise{from{opacity:0;transform:translateY(14px) scale(.985)}to{opacity:1;transform:translateY(0) scale(1)}}
+@media(max-width:480px){.forsa-social-dialog{padding:30px 19px 21px;border-radius:23px}.forsa-social-close{top:12px;inset-inline-end:12px}.forsa-social-brand{margin-bottom:15px}.forsa-social-description{font-size:13px;margin-bottom:18px}.forsa-social-link{min-height:60px}}
+@media(prefers-reduced-motion:reduce){.forsa-social-overlay,.forsa-social-dialog{animation:none}}
