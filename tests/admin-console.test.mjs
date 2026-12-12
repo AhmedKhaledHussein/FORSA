@@ -6,6 +6,7 @@ const read = path => readFileSync(new URL(path, import.meta.url), 'utf8');
 const admin = read('../app/admin-console.jsx');
 const workspace = read('../app/workspace-tools.jsx');
 const home = read('../app/home-client.jsx');
+const profileBuilder = read('../app/profile-builder.jsx');
 
 test('opportunity operations use secure paginated RPCs and explicit review decisions', () => {
   assert.ok(admin.includes('export function AdminOpportunityTable'));
@@ -75,8 +76,13 @@ test('user directory exposes complete profile and last sign-in fields', () => {
   for (const field of ['major text','skills text','languages text','experience_years integer','graduation_year integer','last_sign_in_at timestamptz']) {
     assert.ok(sql.includes(field));
   }
-  assert.ok(workspace.includes('selected.last_sign_in_at'));
-  assert.ok(workspace.includes('selected.skills'));
+  const profileDetail = read('../app/admin-user-profile-detail.jsx');
+  const profileMigration = read('../supabase/migrations/20261212065451_profile_admin_matching_privacy.sql');
+  assert.ok(profileDetail.includes('account.last_sign_in_at'));
+  assert.ok(profileDetail.includes('details?.skills'));
+  assert.ok(profileDetail.includes('details.education') && profileDetail.includes('details.certifications'));
+  assert.ok(profileDetail.includes('details.links'));
+  assert.ok(profileMigration.includes('forsa_admin_user_profile_details'));
 });
 
 test('editors can resubmit opportunities after requested corrections', () => {
@@ -118,11 +124,12 @@ test('source owner writes an empty string instead of null when unassigned', () =
 });
 
 test('master data catalog drives profile and opportunity field suggestions', () => {
-  assert.ok(home.includes("['education_level','education_level']"));
-  assert.ok(home.includes("['skills','skill']"));
-  assert.ok(home.includes("['languages','language']"));
+  assert.ok(profileBuilder.includes("catalogOptions('education_level')"));
+  assert.ok(profileBuilder.includes("catalogOptions('skill')"));
+  assert.ok(profileBuilder.includes("catalogOptions('language')"));
+  assert.ok(profileBuilder.includes("catalogOptions('major')"));
+  assert.ok(home.includes('import ProfileBuilder from'));
   assert.ok(home.includes('categoryCatalog.filter(x=>x.enabled)'));
-  assert.ok(home.includes("'profile-'+field+'-options'"));
 });
 
 test('enabled category master data drives public discovery and custom category routes', () => {

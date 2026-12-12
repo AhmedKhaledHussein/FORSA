@@ -1,5 +1,6 @@
 'use client';
 import {useEffect,useState} from 'react';
+import AdminUserProfileDetail from './admin-user-profile-detail';
 export const sectionKeys=['intro','latest','steps','career','categories','countries','destinations','matching','learn','courses','category_rows','numbers','community','faq','cta'];
 export const sectionLabels={intro:'Hero & organizations',latest:'Latest opportunities',steps:'How it works',career:'Career profile',categories:'Categories',countries:'Countries',destinations:'Destinations',matching:'Personalized matching',learn:'Learn',courses:'Courses',category_rows:'Category rows',numbers:'Statistics',community:'Community',faq:'FAQ',cta:'Call to action'};
 export function HomeOrder({children,config}){const rows=Array.isArray(config)?config:[];const items=(Array.isArray(children)?children:[children]).flat().filter(Boolean);const lookup=new Map(rows.map(r=>[r.section_key,r]));return <div className="home-content">{items.map((child,i)=>({child,i,key:child.props?.['data-section']||'category_rows'})).filter(x=>lookup.get(x.key)?.visible!==false).sort((a,b)=>(lookup.get(a.key)?.position??sectionKeys.indexOf(a.key))-(lookup.get(b.key)?.position??sectionKeys.indexOf(b.key))||a.i-b.i).map(x=><div key={x.key+'-'+x.i} className="home-ordered">{x.child}</div>)}</div>}
@@ -63,27 +64,6 @@ export function UserDirectory({db,role,user,t,rolesOnly}){
    <td><button className="admin-button secondary small" onClick={()=>Select(x)}>{t('View','عرض')}</button></td>
   </tr>)}</tbody></table></div>:<div className="admin-empty"><strong>{t('No accounts found','لم يتم العثور على حسابات')}</strong><p>{t('Try another search or clear the current filter.','جرّب بحثًا آخر أو امسح عامل التصفية الحالي.')}</p></div>}
   <div className="admin-pagination"><span>{t('Page','صفحة')} {page+1}</span><div><button className="admin-button secondary small" disabled={page===0||busy} onClick={()=>P(v=>v-1)}>{t('Previous','السابق')}</button><button className="admin-button secondary small" disabled={!hasMore||busy} onClick={()=>P(v=>v+1)}>{t('Next','التالي')}</button></div></div>
-  {selected&&<div className="overlay" onClick={()=>Select(null)}><article className="dialog panel admin-user-dialog" role="dialog" aria-modal="true" aria-label={t('Account details','تفاصيل الحساب')} onClick={e=>e.stopPropagation()}>
-   <div className="spread"><div><span className="admin-eyebrow">USER PROFILE</span><h2>{selected.full_name||selected.email}</h2></div><button className="ghost" onClick={()=>Select(null)} aria-label={t('Close','إغلاق')}>✕</button></div>
-   <p className="muted">{selected.email}</p>
-   <div className="admin-user-detail-grid">
-    <div><small>{t('Account role','صلاحية الحساب')}</small><strong>{selected.role}</strong></div>
-    <div><small>{t('Email verification','تأكيد البريد')}</small><strong>{selected.confirmed?t('Verified','مؤكد'):t('Not verified','غير مؤكد')}</strong></div>
-    <div><small>{t('Joined','تاريخ التسجيل')}</small><strong>{selected.created_at?new Date(selected.created_at).toLocaleString(): '—'}</strong></div>
-    <div><small>{t('Last sign-in','آخر تسجيل دخول')}</small><strong>{selected.last_sign_in_at?new Date(selected.last_sign_in_at).toLocaleString():t('Never signed in','لم يسجل الدخول بعد')}</strong></div>
-    <div><small>{t('Country','الدولة')}</small><strong>{selected.country||'—'}</strong></div>
-    <div><small>{t('Education level','المرحلة التعليمية')}</small><strong>{selected.education_level||'—'}</strong></div>
-    <div><small>{t('Major','التخصص')}</small><strong>{selected.major||'—'}</strong></div>
-    <div><small>{t('Preferred category','الفئة المفضلة')}</small><strong>{selected.preferred_category||'—'}</strong></div>
-    <div><small>{t('Experience','سنوات الخبرة')}</small><strong>{selected.experience_years??'—'}</strong></div>
-    <div><small>{t('Graduation year','سنة التخرج')}</small><strong>{selected.graduation_year??'—'}</strong></div>
-    <div><small>{t('Profile updated','آخر تحديث للملف')}</small><strong>{selected.profile_updated_at?new Date(selected.profile_updated_at).toLocaleString():'—'}</strong></div>
-    <div><small>{t('Applications','التقديمات')}</small><strong>{selected.applications_count||0}</strong></div>
-    <div><small>{t('Saved opportunities','الفرص المحفوظة')}</small><strong>{selected.saved_count||0}</strong></div>
-    <div><small>{t('Skills','المهارات')}</small><strong>{selected.skills||'—'}</strong></div>
-    <div><small>{t('Languages','اللغات')}</small><strong>{selected.languages||'—'}</strong></div>
-   </div>
-   <p className="muted">{t('Last sign-in is the latest authentication timestamp available; this workspace does not expose a full session history or account suspension controls.','آخر دخول هو أحدث وقت مصادقة متاح؛ مساحة العمل لا تعرض سجل جلسات كاملًا أو أدوات إيقاف الحساب.')}</p>
-  </article></div>}
+  {selected&&<AdminUserProfileDetail db={db} selected={selected} onClose={()=>Select(null)} t={t}/> }
  </div>
 }

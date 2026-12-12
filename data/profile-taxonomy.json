@@ -1,0 +1,50 @@
+{
+  "userTypes": [
+    {"value":"student","en":"Student","ar":"طالب"},
+    {"value":"graduate","en":"Graduate","ar":"خريج"},
+    {"value":"employee","en":"Employee","ar":"موظف"},
+    {"value":"postgraduate","en":"Postgraduate student","ar":"طالب دراسات عليا"},
+    {"value":"researcher","en":"Researcher","ar":"باحث"},
+    {"value":"freelancer","en":"Freelancer","ar":"مستقل"},
+    {"value":"entrepreneur","en":"Entrepreneur","ar":"رائد أعمال"},
+    {"value":"employer","en":"Business owner / Employer","ar":"صاحب عمل / جهة توظيف"},
+    {"value":"other","en":"Other","ar":"أخرى"}
+  ],
+  "degreeLevels": [
+    {"value":"secondary","en":"Secondary education","ar":"تعليم ثانوي"},
+    {"value":"diploma","en":"Diploma","ar":"دبلوم"},
+    {"value":"associate","en":"Associate degree","ar":"درجة متوسطة"},
+    {"value":"bachelor","en":"Bachelor's degree","ar":"بكالوريوس"},
+    {"value":"postgraduate_diploma","en":"Postgraduate diploma","ar":"دبلوم دراسات عليا"},
+    {"value":"masters","en":"Master's degree","ar":"ماجستير"},
+    {"value":"phd","en":"Doctorate / PhD","ar":"دكتوراه"},
+    {"value":"professional","en":"Professional qualification","ar":"مؤهل مهني"},
+    {"value":"other","en":"Other","ar":"أخرى"}
+  ],
+  "majors": ["Computer Science","Information Technology","Artificial Intelligence","Data Science","Software Engineering","Cybersecurity","Information Systems","Computer Engineering","Electrical Engineering","Mechanical Engineering","Civil Engineering","Architecture","Mechatronics","Business Administration","Accounting","Finance","Economics","Marketing","Human Resources","Management Information Systems","Medicine","Dentistry","Pharmacy","Nursing","Veterinary Medicine","Biotechnology","Biology","Chemistry","Physics","Mathematics","Statistics","Psychology","Sociology","Law","Political Science","International Relations","Education","English Language","Translation","Media and Communication","Journalism","Graphic Design","Fine Arts","Architecture and Design","Agriculture","Food Science","Tourism and Hospitality","Supply Chain Management","Logistics","Environmental Science","Renewable Energy","Other"],
+  "interestAreas": ["Artificial Intelligence","Software Development","Data and Analytics","Cybersecurity","Engineering","Business and Entrepreneurship","Finance and Economics","Healthcare and Medicine","Science and Research","Education","Design and Creative Arts","Media and Communication","Marketing","Human Resources","Public Policy","Sustainability and Environment","Energy","Logistics and Supply Chain","Tourism and Hospitality","Social Impact","Other"],
+  "targetRoles": ["AI Engineer","Machine Learning Engineer","Data Scientist","Data Analyst","Software Engineer","Frontend Developer","Backend Developer","Full Stack Developer","Mobile Developer","Cybersecurity Analyst","Cloud Engineer","DevOps Engineer","Product Manager","Project Manager","Business Analyst","Business Development Specialist","Marketing Specialist","Digital Marketing Specialist","Graphic Designer","UI/UX Designer","Research Assistant","Researcher","Financial Analyst","Accountant","Operations Specialist","Human Resources Specialist","Sales Specialist","Teacher","Intern","Other"],
+  "languages": ["Arabic","English","French","German","Spanish","Italian","Portuguese","Russian","Turkish","Chinese","Japanese","Korean","Hindi","Urdu","Dutch","Other"],
+  "opportunityTypes": [
+    {"value":"scholarship","en":"Scholarships","ar":"منح دراسية"},
+    {"value":"internship","en":"Internships","ar":"تدريبات"},
+    {"value":"job","en":"Jobs","ar":"وظائف"},
+    {"value":"course","en":"Courses","ar":"كورسات"},
+    {"value":"program","en":"Programs","ar":"برامج"},
+    {"value":"competition","en":"Competitions","ar":"مسابقات"}
+  ],
+  "workModes": ["On-site","Hybrid","Remote","Flexible"],
+  "proficiency": [
+    {"value":"beginner","en":"Beginner","ar":"مبتدئ"},
+    {"value":"intermediate","en":"Intermediate","ar":"متوسط"},
+    {"value":"advanced","en":"Advanced","ar":"متقدم"},
+    {"value":"expert","en":"Expert","ar":"خبير"}
+  ],
+  "languageProficiency": [
+    {"value":"basic","en":"Basic","ar":"أساسي"},
+    {"value":"conversational","en":"Conversational","ar":"محادثة"},
+    {"value":"professional","en":"Professional","ar":"مهني"},
+    {"value":"fluent","en":"Fluent","ar":"طليق"},
+    {"value":"native","en":"Native","ar":"لغة أم"}
+  ]
+}
