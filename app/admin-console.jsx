@@ -104,7 +104,7 @@ export function AdminIcon({name='grid',size=18}){
  };
  shapes.help=<><circle cx="12" cy="12" r="9"/><path d="M9.6 9a2.5 2.5 0 1 1 4.3 1.8c-1.1 1-1.9 1.4-1.9 3"/><path d="M12 17.5h.01"/></>;
  shapes.circle=<circle cx="12" cy="12" r="9"/>;
- return <svg width={size} height={size} viewBox="0 0 24 24" aria-hidden="true" {...common}>{shapes[name]||shapes.circle}</svg>;
+ if(!Object.prototype.hasOwnProperty.call(shapes,name))return null;return <svg width={size} height={size} viewBox="0 0 24 24" aria-hidden="true" {...common}>{shapes[name]}</svg>;
 }
 
 function PageHeading({eyebrow,icon,title,description,actions}){return <div className="admin-page-heading">{icon&&<span className="admin-heading-icon"><AdminIcon name={icon} size={24}/></span>}<div><span className="admin-eyebrow">{eyebrow||'FORSA ADMIN'}</span><h1>{title}</h1>{description&&<p>{description}</p>}</div>{actions&&<div className="admin-heading-actions">{actions}</div>}</div>}
