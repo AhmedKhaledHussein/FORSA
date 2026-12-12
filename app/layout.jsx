@@ -8,7 +8,6 @@ import './admin-reference.css';
 import './admin-pages.css';
 import './typography.css';
 import './social-follow.css';
-import ShareButton from './share-button';
 import SocialFollowModal from './social-follow-modal';
 import { getSiteUrl } from '../lib/share-metadata.mjs';
 
@@ -45,5 +44,5 @@ export const viewport = {
 };
 const initTheme = "try{var a=localStorage.getItem('forsa-appearance');if(a==='purple')a='dark';if(!['system','light','dark'].includes(a))a='system';document.documentElement.dataset.theme=a==='system'?(matchMedia('(prefers-color-scheme:dark)').matches?'dark':'light'):a;var q=new URLSearchParams(location.search).get('lang');var l=q==='ar'||q==='en'?q:localStorage.getItem('forsa-language');if(l==='ar'||l==='en'){document.documentElement.lang=l;document.documentElement.dir=l==='ar'?'rtl':'ltr'}}catch(e){}";
 export default function Layout({ children }) {
-  return <html lang="en" className={platformFont.variable} suppressHydrationWarning><head><script dangerouslySetInnerHTML={{ __html: initTheme }} /></head><body>{children}<ShareButton /><SocialFollowModal /></body></html>;
+  return <html lang="en" className={platformFont.variable} suppressHydrationWarning><head><script dangerouslySetInnerHTML={{ __html: initTheme }} /></head><body>{children}<SocialFollowModal /></body></html>;
 }
