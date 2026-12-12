@@ -150,7 +150,7 @@ export default function AuthPanel({
 
           <button className="auth-submit" type="submit" disabled={busy || (mode === 'verify' && otp.length !== 6)}>
             {busy ? text('Please wait…', 'يرجى الانتظار…') : submitLabel}
-            <span aria-hidden="true">↗</span>
+            <svg className="auth-submit-icon" viewBox="0 0 24 24" aria-hidden="true"><path d="M7 17 17 7M7 7h10v10"/></svg>
           </button>
         </form>
 
