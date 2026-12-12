@@ -181,10 +181,10 @@ export default function AnalyticsDashboard({db, user, t, ar, go, canAccess}) {
         <div><h1>{t('Platform analytics', 'تحليلات المنصة')}</h1><p>{t('A live overview of platform performance, users and opportunities.', 'نظرة شاملة على أداء المنصة والمستخدمين والفرص من البيانات الفعلية.')}</p></div>
       </div>
       <div className="analytics-controls">
+        <button type="button" className="analytics-period-label" aria-expanded={showDateRange} onClick={() => setShowDateRange(value => !value)}><AdminIcon name="calendar" size={15}/>{rangeLabel}</button>
         <div className="analytics-periods" role="group" aria-label={t('Reporting period', 'الفترة الزمنية')}>
           {periodOptions.map(([value, label]) => <button type="button" key={value} className={!customRange && days === value ? 'active' : ''} aria-pressed={!customRange && days === value} onClick={() => {setCustomRange(null);setDays(value);setShowDateRange(false);}}>{label}</button>)}
         </div>
-        <button type="button" className="analytics-period-label" aria-expanded={showDateRange} onClick={() => setShowDateRange(value => !value)}><AdminIcon name="calendar" size={15}/>{rangeLabel}</button>
         <button type="button" className="analytics-filter-button" aria-expanded={showFilters} onClick={() => setShowFilters(value => !value)}><AdminIcon name="filter" size={15}/>{t('Advanced filters', 'فلاتر متقدمة')}</button>
         <button type="button" className="analytics-refresh-button" onClick={refresh} disabled={loading || refreshing} aria-label={t('Refresh analytics', 'تحديث التحليلات')}><AdminIcon name="refresh" size={15}/>{t('Refresh', 'تحديث')}</button>
       </div>
@@ -255,7 +255,7 @@ export default function AnalyticsDashboard({db, user, t, ar, go, canAccess}) {
       {activity?.error ? <div className="analytics-empty">{t('Activity is unavailable for this account.', 'سجل الأنشطة غير متاح لهذا الحساب.')}</div>
         : activity?.rows?.length ? <div className="admin-table-scroll"><table>
           <thead><tr><th>{t('Event', 'الحدث')}</th><th>{t('Details', 'التفاصيل')}</th><th>{t('User / entity', 'المستخدم / الجهة')}</th><th>{t('Date and time', 'التاريخ والوقت')}</th></tr></thead>
-          <tbody>{activity.rows.slice(0, 5).map(row => <tr key={row.id}>
+          <tbody>{activity.rows.slice(0, 3).map(row => <tr key={row.id}>
             <td><span className="analytics-event-label">{activityActionLabel(row.action, ar)}</span></td>
             <td>{row.details?.title || row.details?.status || row.entity_type || '—'}</td>
             <td>{row.actor_email || t('System', 'النظام')}</td><td>{date(row.created_at)}</td>
