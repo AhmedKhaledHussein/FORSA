@@ -1,6 +1,7 @@
 'use client';
 
 import React, { useEffect, useState } from 'react';
+import {AdminIcon} from './admin-console';
 
 function GoogleMark() {
   return <svg className="auth-google-mark" viewBox="0 0 48 48" aria-hidden="true">
@@ -80,9 +81,9 @@ export default function AuthPanel({
         <p>{text('Discover verified scholarships, internships, jobs and learning programs — all in one place.', 'اكتشف المنح والتدريبات والوظائف والبرامج التعليمية الموثقة، كلها في مكان واحد.')}</p>
       </div>
       <div className="auth-visual-points">
-        <div><span className="auth-point-icon">✓</span><span>{text('Verified opportunities', 'فرص موثوقة ومراجعة')}</span></div>
-        <div><span className="auth-point-icon">✦</span><span>{text('Personalized recommendations', 'ترشيحات تناسب ملفك')}</span></div>
-        <div><span className="auth-point-icon">↗</span><span>{text('Track your next steps', 'تابع خطواتك وتقديماتك')}</span></div>
+        <div><span className="auth-point-icon"><AdminIcon name="check" size={18}/></span><span>{text('Verified opportunities', 'فرص موثوقة ومراجعة')}</span></div>
+        <div><span className="auth-point-icon"><AdminIcon name="spark" size={18}/></span><span>{text('Personalized recommendations', 'ترشيحات تناسب ملفك')}</span></div>
+        <div><span className="auth-point-icon"><AdminIcon name="external" size={18}/></span><span>{text('Track your next steps', 'تابع خطواتك وتقديماتك')}</span></div>
       </div>
       <div className="auth-visual-footer">
         <span>{text('DISCOVER. CONNECT. GROW.', 'اكتشف. تواصل. تطور.')}</span>
@@ -124,7 +125,7 @@ export default function AuthPanel({
           </label>}
 
           {mode === 'verify' && <div className="auth-verify-card">
-            <span className="auth-verify-icon">✉</span>
+            <span className="auth-verify-icon"><AdminIcon name="mail" size={18}/></span>
             <div><b>{text('Code sent to', 'تم إرسال الرمز إلى')}</b><strong dir="ltr">{email}</strong></div>
           </div>}
 
