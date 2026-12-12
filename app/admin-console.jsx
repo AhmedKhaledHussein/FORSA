@@ -48,6 +48,7 @@ export function AdminIcon({name='grid',size=18}){
   globe:<><circle cx="12" cy="12" r="9"/><path d="M3 12h18M12 3a14 14 0 0 1 0 18M12 3a14 14 0 0 0 0 18"/></>,
   language:<><path d="M3 5h12M9 3v2m3 0c-.3 5-3.2 8.8-8 11m2-7c1.3 2.7 3.8 5.1 7 7"/><path d="m14 21 4-10 4 10m-6.5-3h5"/></>,
   key:<><circle cx="8" cy="15" r="4"/><path d="m11 12 9-9 2 2-2 2-2-2-2 2 2 2-5 5"/></>,
+  send:<><path d="m22 2-7 20-4-9-9-4 20-7Z"/><path d="M22 2 11 13"/></>,
   save:<><path d="M4 3h14l3 3v15H3V3zM7 3v6h10V3M7 21v-8h10v8"/></>,
   eye:<><path d="M2 12s3.6-6 10-6 10 6 10 6-3.6 6-10 6-10-6-10-6Z"/><circle cx="12" cy="12" r="3"/></>,
   rocket:<><path d="M14 4c3-2 6-2 8-2 0 2 0 5-2 8l-7 7-6-6 7-7ZM7 11l-4 1-1 5 5-1m6 1-1 4-5 1 1-4M7 17l-3 3m11-13h.01"/></>,
@@ -96,7 +97,22 @@ function TrendChart({rows=[],ar=false,series=['users','opportunities','applicati
  const w=560,h=170,left=35,right=12,top=12,bottom=31,base=h-bottom;
  const x=i=>left+(rows.length<2?0:i*(w-left-right)/(rows.length-1));
  const y=v=>base-(Number(v||0)/ceiling)*(base-top);
- const points=k=>rows.map((r,i)=>x(i)+','+y(r[k])).join(' ');
+ const coordinates=k=>rows.map((r,i)=>({x:x(i),y:y(r[k])}));
+ const linePath=k=>{
+  const pts=coordinates(k);
+  if(!pts.length)return '';
+  if(pts.length===1)return 'M '+pts[0].x+' '+pts[0].y;
+  return pts.reduce((path,point,i)=>{
+   if(i===0)return 'M '+point.x+' '+point.y;
+   const previous=pts[i-1],middle=(previous.x+point.x)/2;
+   return path+' C '+middle+' '+previous.y+', '+middle+' '+point.y+', '+point.x+' '+point.y;
+  },'');
+ };
+ const areaPath=k=>{
+  const pts=coordinates(k);
+  if(!pts.length)return '';
+  return linePath(k)+' L '+pts[pts.length-1].x+' '+base+' L '+pts[0].x+' '+base+' Z';
+ };
  const date=v=>v?new Intl.DateTimeFormat(ar?'ar-EG-u-nu-latn':'en-GB',{day:'numeric',month:'short',timeZone:'UTC'}).format(new Date(v)):'—';
  const names={users:ar?'مستخدمون جدد':'New users',opportunities:ar?'فرص مضافة':'New opportunities',applications:ar?'تحديثات التقديم':'Application updates'};
  const labels=keys.map(key=>names[key]);
@@ -105,10 +121,10 @@ function TrendChart({rows=[],ar=false,series=['users','opportunities','applicati
  return <div className="admin-chart-wrap"><div className="admin-chart-legend">{keys.map((k,i)=><span key={k}><i style={{background:colors[i]}}/>{labels[i]}</span>)}</div>
  <div className="admin-chart-plot" dir="ltr">
  <svg className="admin-trend-chart" viewBox={'0 0 '+w+' '+h} role="img" aria-label={ar?'نشاط المنصة حسب اليوم':'Daily platform activity'} onPointerLeave={()=>setHover(null)}>
- <defs><linearGradient id={id} x1="0%" x2="0%" y1="0%" y2="100%"><stop offset="0%" stopColor="#8B5CF6" stopOpacity=".40"/><stop offset="100%" stopColor="#8B5CF6" stopOpacity=".02"/></linearGradient></defs>
+ <defs>{keys.map((k,i)=><linearGradient key={k} id={id+'-'+k} x1="0%" x2="0%" y1="0%" y2="100%"><stop offset="0%" stopColor={colors[i]} stopOpacity={k==='users'?'.34':'.17'}/><stop offset="100%" stopColor={colors[i]} stopOpacity=".015"/></linearGradient>)}</defs>
  {Array.from({length:5},(_,i)=><g key={i}><line x1={left} x2={w-right} y1={y(i*step)} y2={y(i*step)} className="admin-chart-grid"/><text x={left-7} y={y(i*step)+3} textAnchor="end" className="admin-chart-label">{i*step}</text></g>)}
- {rows.length>0&&keys.includes('users')&&<polygon points={x(0)+','+base+' '+points('users')+' '+x(rows.length-1)+','+base} fill={'url(#'+id+')'}/>}
- {keys.map((k,i)=><polyline key={k} points={points(k)} fill="none" stroke={colors[i]} strokeWidth="1.8" strokeLinecap="round" strokeLinejoin="round" vectorEffect="non-scaling-stroke"/>)}
+ {keys.map((k,i)=><path key={k+'-area'} d={areaPath(k)} fill={'url(#'+id+'-'+k+')'} stroke="none"/>)}
+ {keys.map((k,i)=><path key={k} d={linePath(k)} fill="none" stroke={colors[i]} strokeWidth={k==='users'?'2.5':'2.1'} strokeLinecap="round" strokeLinejoin="round" vectorEffect="non-scaling-stroke"/>)}
  {ticks.map(i=><text key={i} x={x(i)} y={h-9} textAnchor={i===0?'start':i===rows.length-1?'end':'middle'} className="admin-chart-label">{date(rows[i].date)}</text>)}
  {active&&<g><line x1={x(hover)} x2={x(hover)} y1={top} y2={base} stroke="#a78bfa" strokeDasharray="3 3"/>{keys.map((k,i)=><circle key={k} cx={x(hover)} cy={y(active[k])} r="3.5" fill={colors[i]} stroke="var(--surface)" strokeWidth="1.5"/>)}</g>}
  {rows.map((r,i)=><rect key={r.date||i} x={Math.max(left,x(i)-(w-left-right)/Math.max(rows.length-1,1)/2)} y={top} width={Math.min((w-left-right)/Math.max(rows.length-1,1),w-right-Math.max(left,x(i)-(w-left-right)/Math.max(rows.length-1,1)/2))} height={base-top} fill="transparent" onPointerEnter={()=>setHover(i)}><title>{date(r.date)} · {keys.map((k,j)=>labels[j]+': '+(r[k]||0)).join(' · ')}</title></rect>)}
@@ -116,7 +132,6 @@ function TrendChart({rows=[],ar=false,series=['users','opportunities','applicati
  {active&&<div className="admin-chart-tooltip" role="status"><b>{date(active.date)}</b>{keys.map((k,i)=><span key={k}><i style={{background:colors[i]}}/>{labels[i]}: <strong>{fmt(active[k]||0,ar)}</strong></span>)}</div>}
  </div></div>
 }
-
 export function activityActionLabel(action,ar=false){
  const labels={
   CAMPAIGN_SCHEDULED:ar?'تمت جدولة حملة إشعارات':'Notification campaign scheduled',
@@ -125,9 +140,15 @@ export function activityActionLabel(action,ar=false){
   OPPORTUNITY_APPROVED:ar?'تم اعتماد فرصة':'Opportunity approved',
   OPPORTUNITY_REJECTED:ar?'تم رفض فرصة':'Opportunity rejected',
   ROLE_UPDATED:ar?'تم تحديث صلاحية مستخدم':'User role updated',
-  REPORT_ASSIGNED:ar?'تم تعيين بلاغ':'Report assigned'
+  REPORT_ASSIGNED:ar?'تم تعيين بلاغ':'Report assigned',
+  'INSERT:OPPORTUNITIES':ar?'تمت إضافة فرصة جديدة':'New opportunity created',
+  'UPDATE:OPPORTUNITIES':ar?'تم تحديث فرصة':'Opportunity updated',
+  USER_REGISTERED:ar?'تم تسجيل مستخدم جديد':'New user registered',
+  OPPORTUNITY_SAVED:ar?'تم حفظ فرصة':'Opportunity saved',
+  APPLICATION_UPDATED:ar?'تم تحديث حالة التقديم':'Application status updated'
  };
- return labels[action]||String(action||'Activity').replaceAll('_',' ').toLowerCase();
+ const key=String(action||'').toUpperCase();
+ return labels[key]||String(action||'Activity').replaceAll('_',' ').toLowerCase();
 }
 function ActivityFeed({items=[],ar=false,compact=false}){
  return <div className={'admin-activity-feed '+(compact?'compact':'')}>
