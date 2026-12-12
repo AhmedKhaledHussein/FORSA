@@ -116,7 +116,7 @@ export function TrendChart({rows=[],ar=false,series=['users','opportunities','ap
  const max=Math.max(1,...rows.flatMap(r=>keys.map(k=>Number(r[k])||0)));
  const niceStep=v=>{const p=Math.pow(10,Math.floor(Math.log10(v)));return [1,2,2.5,5,10].map(m=>m*p).find(n=>n>=v)};
  const step=smooth?Math.max(1,niceStep(max/(6))):Math.max(1,Math.ceil(max/4)), lines=smooth?Math.max(1,Math.ceil(max/step)):4, ceiling=step*lines;
- const w=560,h=height,left=35,right=12,top=12,bottom=31,base=h-bottom;
+ const w=smooth?900:560,h=height,left=35,right=12,top=12,bottom=31,base=h-bottom;
  const flip=smooth&&ar;
  const x=i=>{const v=left+(rows.length<2?0:i*(w-left-right)/(rows.length-1));return flip?w-right-(v-left):v};
  const y=v=>base-(Number(v||0)/ceiling)*(base-top);
@@ -143,7 +143,7 @@ export function TrendChart({rows=[],ar=false,series=['users','opportunities','ap
  const ticks=rows.length?[...new Set(Array.from({length:Math.min(6,rows.length)},(_,i)=>Math.round(i*(rows.length-1)/Math.max(1,Math.min(6,rows.length)-1))))]:[];
  return <div className="admin-chart-wrap"><div className="admin-chart-legend">{keys.map((k,i)=><span key={k}><i style={{background:colors[i]}}/>{labels[i]}</span>)}</div>
  <div className="admin-chart-plot" dir="ltr">
- <svg className="admin-trend-chart" viewBox={'0 0 '+w+' '+h} role="img" aria-label={ar?'نشاط المنصة حسب اليوم':'Daily platform activity'} onPointerLeave={()=>setHover(null)}>
+ <svg className="admin-trend-chart" viewBox={'0 0 '+w+' '+h} preserveAspectRatio={smooth?'none':undefined} role="img" aria-label={ar?'نشاط المنصة حسب اليوم':'Daily platform activity'} onPointerLeave={()=>setHover(null)}>
  <defs>{keys.map((k,i)=><linearGradient key={k} id={id+'-'+k} x1="0%" x2="0%" y1="0%" y2="100%"><stop offset="0%" stopColor={colors[i]} stopOpacity={k==='users'?(smooth?'.55':'.34'):(smooth?'.28':'.17')}/><stop offset="100%" stopColor={colors[i]} stopOpacity=".015"/></linearGradient>)}</defs>
  {Array.from({length:lines+1},(_,i)=><g key={i}><line x1={left} x2={w-right} y1={y(i*step)} y2={y(i*step)} className="admin-chart-grid"/><text x={left-7} y={y(i*step)+3} textAnchor="end" className="admin-chart-label">{smooth?fmt(i*step,false):i*step}</text></g>)}
  {keys.map((k,i)=><path key={k+'-area'} d={areaPath(k)} fill={'url(#'+id+'-'+k+')'} stroke="none"/>)}

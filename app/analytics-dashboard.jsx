@@ -1,6 +1,7 @@
 'use client';
 
 import {useEffect, useMemo, useState} from 'react';
+import Image from 'next/image';
 import {AdminIcon, activityActionLabel, TrendChart} from './admin-console';
 
 const number = (value, ar) => value == null ? '—' : new Intl.NumberFormat(ar ? 'ar-EG-u-nu-latn' : 'en-US').format(Number(value));
@@ -19,6 +20,7 @@ const countryFlags = {
   'عمان':'🇴🇲','oman':'🇴🇲','الولايات المتحدة':'🇺🇸','united states':'🇺🇸','المملكة المتحدة':'🇬🇧','united kingdom':'🇬🇧',
   'كندا':'🇨🇦','canada':'🇨🇦','ألمانيا':'🇩🇪','germany':'🇩🇪','فرنسا':'🇫🇷','france':'🇫🇷',
 };
+const flagAssets = {'🇪🇬':'eg','🇸🇦':'sa','🇦🇪':'ae','🇯🇴':'jo','🇲🇦':'ma'};
 
 function Metric({icon, label, value, detail, loading, growth, t}) {
   return <article className="analytics-metric">
@@ -96,6 +98,7 @@ export default function AnalyticsDashboard({db, user, t, ar, go, canAccess}) {
   const statuses = data?.opportunities_by_status || [];
   const applications = data?.application_statuses || [];
   const countries = data?.countries || [];
+  const usersWithoutCountry = Math.max(0, Number(metrics.users_total || 0) - countries.reduce((total, row) => total + Number(row.count || 0), 0));
   const comparison = data?.period_comparison || {};
   const currentComparison = comparison.current || {};
   const totalStatuses = statuses.reduce((sum, row) => sum + Number(row.count || 0), 0);
@@ -177,7 +180,7 @@ export default function AnalyticsDashboard({db, user, t, ar, go, canAccess}) {
   return <div className="admin-page admin-analytics-page">
     <div className="analytics-toolbar">
       <div className="analytics-title">
-        <span className="analytics-icon"><AdminIcon name="chart" size={22}/></span>
+        <span className="analytics-icon"><AdminIcon name="bars" size={22}/></span>
         <div className="analytics-title-copy">
           <div className="analytics-breadcrumb"><span>{t('Analytics', 'التحليلات')}</span><AdminIcon name="chevron" size={11}/><span>{t('Dashboard', 'لوحة المتابعة')}</span></div>
           <h1>{t('Platform analytics', 'تحليلات المنصة')}</h1>
@@ -190,7 +193,6 @@ export default function AnalyticsDashboard({db, user, t, ar, go, canAccess}) {
           {periodOptions.map(([value, label]) => <button type="button" key={value} className={!customRange && days === value ? 'active' : ''} aria-pressed={!customRange && days === value} onClick={() => {setCustomRange(null);setDays(value);setShowDateRange(false);}}>{label}</button>)}
         </div>
         <button type="button" className="analytics-filter-button" aria-expanded={showFilters} onClick={() => setShowFilters(value => !value)}><AdminIcon name="filter" size={15}/>{t('Advanced filters', 'فلاتر متقدمة')}</button>
-        <button type="button" className="analytics-refresh-button" onClick={refresh} disabled={loading || refreshing} aria-label={t('Refresh analytics', 'تحديث التحليلات')}><AdminIcon name="refresh" size={15}/>{t('Refresh', 'تحديث')}</button>
       </div>
     </div>
 
@@ -205,6 +207,7 @@ export default function AnalyticsDashboard({db, user, t, ar, go, canAccess}) {
     {showFilters && <div className="analytics-filter-panel">
       <strong>{t('Activity series', 'سلاسل النشاط')}</strong>
       {Object.entries(seriesLabels).map(([key, label]) => <label key={key}><input type="checkbox" checked={series.includes(key)} onChange={() => setSeries(current => current.includes(key) ? current.length > 1 ? current.filter(item => item !== key) : current : [...current, key])}/>{label}</label>)}
+      <button type="button" className="analytics-refresh-button" onClick={refresh} disabled={loading || refreshing} aria-label={t('Refresh analytics', 'تحديث التحليلات')}><AdminIcon name="refresh" size={15}/>{t('Refresh', 'تحديث')}</button>
     </div>}
 
     {error && <div className="admin-notice danger" role="alert">{error}</div>}
@@ -220,7 +223,7 @@ export default function AnalyticsDashboard({db, user, t, ar, go, canAccess}) {
       <section className="analytics-card analytics-trend">
         <SectionTitle icon="chart" title={t('Platform activity over time', 'نشاط المنصة عبر الزمن')} description={t('Daily registrations, application updates and opportunity records', 'تسجيلات المستخدمين وتحديثات التقديم والفرص يوميًا')}/>
         {loading ? <div className="analytics-empty">{t('Loading analytics…', 'جارٍ تحميل التحليلات…')}</div>
-          : hasTrend ? <TrendChart rows={daily} ar={ar} series={series} smooth height={210}/>
+          : hasTrend ? <TrendChart rows={daily} ar={ar} series={series} smooth height={176}/>
           : <div className="analytics-empty"><AdminIcon name="chart" size={28}/>{t('No recorded activity in this period.', 'لا يوجد نشاط مسجّل خلال هذه الفترة.')}</div>}
       </section>
     </div>
@@ -229,25 +232,26 @@ export default function AnalyticsDashboard({db, user, t, ar, go, canAccess}) {
       <section className="analytics-card analytics-countries">
         <SectionTitle icon="globe" title={t('Top countries by users', 'أعلى الدول حسب عدد المستخدمين')} description={t('Based on country saved in user profiles', 'حسب الدولة المسجلة في الملفات الشخصية')}/>
         {countries.length ? <div className="analytics-country-list">{countries.slice(0, 5).map(row => <div key={row.label}>
-          <span className="analytics-country-name"><i aria-hidden="true">{countryFlag(row.label)}</i>{row.label || '—'}</span>
+          <span className="analytics-country-name"><i className="analytics-country-flag" aria-hidden="true">{flagAssets[countryFlag(row.label)] ? <Image src={'/flags/' + flagAssets[countryFlag(row.label)] + '.svg'} alt="" width={26} height={18} unoptimized/> : countryFlag(row.label)}</i>{row.label || '—'}</span>
           <i className="analytics-country-track"><b style={{width: (Number(row.count || 0) / Math.max(1, ...countries.map(item => Number(item.count || 0))) * 100) + '%'}}/></i>
           <strong>{number(row.count, ar)}</strong>
         </div>)}</div> : <div className="analytics-empty">{t('No user countries recorded yet.', 'لا توجد دول مسجلة للمستخدمين حتى الآن.')}</div>}
+        {!loading && usersWithoutCountry > 0 && <p className="analytics-country-coverage">{t('Accounts without a recorded country', 'حسابات بلا دولة مسجلة')}: {number(usersWithoutCountry, ar)}</p>}
       </section>
 
       <section className="analytics-card analytics-statuses">
         <SectionTitle icon="database" title={t('Opportunity status distribution', 'توزيع حالة الفرص')} description={t('Current opportunity records by status', 'توزيع سجلات الفرص الحالية حسب الحالة')}/>
-        {totalStatuses ? <div className="analytics-donut-layout">
-          <div className="analytics-donut" style={{background: donut}}><div><strong>{number(totalStatuses, ar)}</strong><small>{t('total records', 'إجمالي السجلات')}</small></div></div>
-          <ul>{statuses.map((row, index) => <li key={row.label}><i style={{background: statusColors[index % statusColors.length]}}/><span>{t(...(statusNames[row.label] || [row.label, row.label]))}</span><strong>{number(row.count, ar)} <small>({Math.round(Number(row.count || 0) / totalStatuses * 100)}%)</small></strong></li>)}</ul>
-        </div> : <div className="analytics-empty">{t('No opportunities recorded yet.', 'لا توجد فرص مسجّلة بعد.')}</div>}
+        <div className={'analytics-donut-layout'+(totalStatuses ? '' : ' is-empty')}>
+          <div className="analytics-donut" style={{background: totalStatuses ? donut : 'conic-gradient(#49365e 0 100%)'}}><div><strong>{number(totalStatuses, ar)}</strong><small>{t('total records', 'إجمالي السجلات')}</small></div></div>
+          <ul>{(totalStatuses ? statuses : ['active','pending_review','expired','draft'].map(label => ({label,count:0}))).map((row, index) => <li key={row.label}><i style={{background: statusColors[index % statusColors.length]}}/><span>{t(...(statusNames[row.label] || [row.label, row.label]))}</span><strong>{number(row.count, ar)} <small>({totalStatuses ? Math.round(Number(row.count || 0) / totalStatuses * 100) : 0}%)</small></strong></li>)}</ul>
+        </div>
       </section>
 
       <section className="analytics-card analytics-funnel">
         <SectionTitle icon="filter" title={t('Application status distribution', 'توزيع حالات التقديم')} description={t('Current tracked application records', 'سجلات التقديم الحالية المسجلة على المنصة')}/>
-        {totalApplications ? <div className="analytics-funnel-list">{applications.slice(0, 5).map((row, index) => <div key={row.label} style={{'--bar-width': (Number(row.count || 0) / Math.max(1, ...applications.map(item => Number(item.count || 0))) * 100) + '%'}}>
-          <span>{t(...(statusNames[row.label] || [row.label, row.label]))}</span><b>{number(row.count, ar)}</b><i className={'tone-' + index}/>
-        </div>)}</div> : <div className="analytics-empty">{t('No applications tracked yet.', 'لا توجد تقديمات متابعة بعد.')}</div>}
+        <div className={'analytics-funnel-list'+(totalApplications ? '' : ' is-empty')}>{(totalApplications ? applications.slice(0, 4) : ['interested','preparing','applied','accepted'].map(label => ({label,count:0}))).map((row, index) => <div key={row.label} className="analytics-funnel-row">
+          <span>{t(...(statusNames[row.label] || [row.label, row.label]))}</span><b>{number(row.count, ar)}</b><i className={'tone-' + index} style={{'--funnel-width': (100-index*13)+'%'}}/>
+        </div>)}</div>
       </section>
     </div>
 
@@ -261,7 +265,7 @@ export default function AnalyticsDashboard({db, user, t, ar, go, canAccess}) {
           <thead><tr><th>{t('Event', 'الحدث')}</th><th>{t('Details', 'التفاصيل')}</th><th>{t('User / entity', 'المستخدم / الجهة')}</th><th>{t('Date and time', 'التاريخ والوقت')}</th></tr></thead>
           <tbody>{activity.rows.slice(0, 3).map(row => <tr key={row.id}>
             <td><span className="analytics-event-label">{activityActionLabel(row.action, ar)}</span></td>
-            <td>{row.details?.title || row.details?.status || row.entity_type || '—'}</td>
+            <td>{row.action === 'USER_REGISTERED' ? t('New account registered', 'تسجيل حساب جديد') : row.entity_type === 'notification_campaign' ? t('Notification campaign', 'حملة إشعارات') : row.details?.title || row.details?.status || row.entity_type || '—'}</td>
             <td>{row.actor_email || t('System', 'النظام')}</td><td>{date(row.created_at)}</td>
           </tr>)}</tbody>
         </table></div>

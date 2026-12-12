@@ -1,6 +1,8 @@
 export const dynamic = 'force-dynamic';
 
+import { notFound } from 'next/navigation';
 import Home from '../home-client';
+import { resolveRoute } from '../../lib/routes.mjs';
 import { generateShareMetadata } from '../../lib/share-metadata.mjs';
 
 export async function generateMetadata({ params, searchParams }) {
@@ -12,6 +14,8 @@ export async function generateMetadata({ params, searchParams }) {
 
 export default async function RoutedPage({ params, searchParams }) {
   const { segments } = await params;
+  const pathname = '/' + segments.map(encodeURIComponent).join('/');
+  if (resolveRoute(pathname).page === 'not-found') notFound();
   const query = await searchParams;
   const search = new URLSearchParams();
   for (const [key, value] of Object.entries(query || {})) {
