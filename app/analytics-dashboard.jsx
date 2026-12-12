@@ -14,13 +14,13 @@ const statusNames = {
 };
 const statusColors = ['#8c45f5', '#b889fa', '#cbaff5', '#6e4aa7', '#d4a34e', '#677cff', '#2b9b7c', '#a45a91'];
 const countryFlags = {
-  'مصر':'🇪🇬','egypt':'🇪🇬','السعودية':'🇸🇦','saudi arabia':'🇸🇦','المملكة العربية السعودية':'🇸🇦',
-  'الإمارات':'🇦🇪','united arab emirates':'🇦🇪','الأردن':'🇯🇴','jordan':'🇯🇴','المغرب':'🇲🇦','morocco':'🇲🇦',
-  'الكويت':'🇰🇼','kuwait':'🇰🇼','قطر':'🇶🇦','qatar':'🇶🇦','البحرين':'🇧🇭','bahrain':'🇧🇭',
-  'عمان':'🇴🇲','oman':'🇴🇲','الولايات المتحدة':'🇺🇸','united states':'🇺🇸','المملكة المتحدة':'🇬🇧','united kingdom':'🇬🇧',
-  'كندا':'🇨🇦','canada':'🇨🇦','ألمانيا':'🇩🇪','germany':'🇩🇪','فرنسا':'🇫🇷','france':'🇫🇷',
+  'مصر':'eg','egypt':'eg','السعودية':'sa','saudi arabia':'sa','المملكة العربية السعودية':'sa',
+  'الإمارات':'ae','united arab emirates':'ae','الأردن':'jo','jordan':'jo','المغرب':'ma','morocco':'ma',
+  'الكويت':'kw','kuwait':'kw','قطر':'qa','qatar':'qa','البحرين':'bh','bahrain':'bh',
+  'عمان':'om','oman':'om','الولايات المتحدة':'us','united states':'us','المملكة المتحدة':'gb','united kingdom':'gb',
+  'كندا':'ca','canada':'ca','ألمانيا':'de','germany':'de','فرنسا':'fr','france':'fr',
 };
-const flagAssets = {'🇪🇬':'eg','🇸🇦':'sa','🇦🇪':'ae','🇯🇴':'jo','🇲🇦':'ma'};
+const flagAssets = {eg:'eg',sa:'sa',ae:'ae',jo:'jo',ma:'ma'};
 
 function Metric({icon, label, value, detail, loading, growth, t}) {
   return <article className="analytics-metric">
@@ -156,7 +156,7 @@ export default function AnalyticsDashboard({db, user, t, ar, go, canAccess}) {
     applications: t('Application updates', 'تحديثات التقديم'),
     opportunities: t('New opportunities', 'الفرص المضافة'),
   };
-  const countryFlag = label => countryFlags[String(label || '').trim().toLowerCase()] || '🌐';
+  const countryFlag = label => countryFlags[String(label || '').trim().toLowerCase()] || '';
   const refresh = () => {setRefreshing(true);setRefreshKey(value => value + 1);};
   const applyDateRange = () => {
     if (!fromDate || !toDate || fromDate > toDate || toDate > todayIso) {
@@ -232,7 +232,7 @@ export default function AnalyticsDashboard({db, user, t, ar, go, canAccess}) {
       <section className="analytics-card analytics-countries">
         <SectionTitle icon="globe" title={t('Top countries by users', 'أعلى الدول حسب عدد المستخدمين')} description={t('Based on country saved in user profiles', 'حسب الدولة المسجلة في الملفات الشخصية')}/>
         {countries.length ? <div className="analytics-country-list">{countries.slice(0, 5).map(row => <div key={row.label}>
-          <span className="analytics-country-name"><i className="analytics-country-flag" aria-hidden="true">{flagAssets[countryFlag(row.label)] ? <Image src={'/flags/' + flagAssets[countryFlag(row.label)] + '.svg'} alt="" width={26} height={18} unoptimized/> : countryFlag(row.label)}</i>{row.label || '—'}</span>
+          <span className="analytics-country-name"><i className="analytics-country-flag" aria-hidden="true">{flagAssets[countryFlag(row.label)] ? <Image src={'/flags/' + flagAssets[countryFlag(row.label)] + '.svg'} alt="" width={26} height={18} unoptimized/> : <AdminIcon name="globe" size={18}/>}</i>{row.label || '—'}</span>
           <i className="analytics-country-track"><b style={{width: (Number(row.count || 0) / Math.max(1, ...countries.map(item => Number(item.count || 0))) * 100) + '%'}}/></i>
           <strong>{number(row.count, ar)}</strong>
         </div>)}</div> : <div className="analytics-empty">{t('No user countries recorded yet.', 'لا توجد دول مسجلة للمستخدمين حتى الآن.')}</div>}
