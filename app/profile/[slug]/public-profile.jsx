@@ -30,11 +30,12 @@ export default function PublicProfile({slug}) {
   const p=data.profile;
   const sections=data.sections||[];
   const visible=key=>sections.includes(key);
+  const displayName=p.full_name||'Professional Profile';
   return <main className="forsa-public-profile">
     <header className="fpp-brand"><a href="/" aria-label="FORSA home"><img src="/brand/symbol.svg" alt="FORSA"/></a><span>PROFESSIONAL PROFILE</span></header>
     <section className="fpp-hero">
-      <div className="fpp-avatar">{(p.full_name||'F').trim().charAt(0).toUpperCase()}</div>
-      <div><span className="fpp-eyebrow">FORSA PROFESSIONAL PROFILE</span><h1>{p.full_name}</h1>{p.headline&&<h2>{p.headline}</h2>}<p className="fpp-meta">{[p.user_type,p.institution_name,p.city,p.country].filter(Boolean).join(' · ')}</p>{p.summary&&<p className="fpp-summary">{p.summary}</p>}</div>
+      <div className="fpp-avatar">{displayName.trim().charAt(0).toUpperCase()}</div>
+      <div><span className="fpp-eyebrow">FORSA PROFESSIONAL PROFILE</span><h1>{displayName}</h1>{p.headline&&<h2>{p.headline}</h2>}<p className="fpp-meta">{[p.user_type,p.institution_name,p.city,p.country].filter(Boolean).join(' · ')}</p>{p.summary&&<p className="fpp-summary">{p.summary}</p>}</div>
     </section>
     {visible('skills')&&list(data.skills).length>0&&<section className="fpp-section"><h3>Skills</h3><div className="fpp-skill-list">{data.skills.map((item,i)=><span className={item.is_featured?'featured':''} key={i}>{item.skill_name}<small>{item.proficiency}</small></span>)}</div></section>}
     {visible('education')&&list(data.education).length>0&&<section className="fpp-section"><h3>Education</h3>{data.education.map((item,i)=><article className="fpp-record" key={i}><strong>{[item.degree_level,item.field_of_study].filter(Boolean).join(' · ')||'Education'}</strong><p>{item.institution_name||item.institution_name_en}</p><small>{[item.start_year,item.is_current?'Present':item.end_year].filter(Boolean).join(' – ')}{item.grade?' · '+item.grade:''}</small>{item.description&&<p>{item.description}</p>}{list(item.skills_used).length>0&&<div className="fpp-tags">{item.skills_used.map(tag=><span key={tag}>{tag}</span>)}</div>}</article>)}</section>}
