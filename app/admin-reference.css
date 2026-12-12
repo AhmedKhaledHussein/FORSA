@@ -214,3 +214,207 @@ html[data-theme] .admin-shell .workspace-header .appearance-dropdown .nav-trigge
 @media(max-width:1190px){.admin-shell .workspace-header .admin-header-context{display:none}.admin-shell .workspace-header .admin-header-search{max-width:420px}}
 @media(max-width:900px){html[data-theme] .admin-shell .workspace-header{gap:8px}.admin-shell .workspace-header .admin-header-search{display:none}html[data-theme] .admin-shell .workspace-header .brand{border:0;padding:0}html[data-theme] .admin-shell .workspace-header .side-toggle{padding:0 9px}}
 @media(max-width:620px){html[data-theme] .admin-shell .workspace-header .side-toggle{width:34px;height:34px;min-height:34px;padding:0}.admin-shell .workspace-header .side-toggle span,.admin-shell .workspace-header .side-toggle svg:last-child{display:none}.admin-shell .workspace-header .account-dropdown{padding-inline-start:5px}.admin-shell .workspace-header .nav-account-identity{display:none}.admin-shell .workspace-header .headerActions{gap:4px!important}.admin-shell .workspace-header .nav-avatar{width:30px;height:30px}.admin-shell .workspace-header .language-trigger{gap:3px;min-width:0}.admin-shell .workspace-header .language-trigger svg{display:none}html[data-theme] .admin-shell .workspace-header .appearance-dropdown .nav-trigger,html[data-theme] .admin-shell .workspace-header .notification-bell{width:32px;height:32px;min-height:32px}}
+
+/* Shared Super Admin section navigation and surfaces */
+.admin-shell .admin-section-nav{display:grid;gap:6px;margin-block:12px}
+.admin-shell .admin-section-nav .admin-nav-item{width:100%;min-height:42px}
+.admin-shell .admin-section-tabs{display:flex;flex-wrap:wrap;gap:6px;margin-block:0 18px;padding:6px;border:1px solid var(--admin-border);border-radius:12px;background:var(--admin-card)}
+.admin-shell .admin-section-tabs a{display:inline-flex;align-items:center;gap:7px;min-height:36px;padding:6px 10px;border-radius:8px;color:var(--admin-muted);text-decoration:none;font-size:13px;white-space:nowrap}
+.admin-shell .admin-section-tabs a:hover,.admin-shell .admin-section-tabs a[aria-current=page]{background:color-mix(in srgb,var(--admin-violet) 15%,var(--admin-card));color:var(--admin-text)}
+.admin-shell .admin-section-tabs a svg,.admin-shell .editor-group summary>svg:first-child{color:var(--admin-violet)}
+.admin-shell .admin-page-heading{border-block-end:1px solid var(--admin-border);padding-block-end:14px}
+.admin-shell .admin-page:not(.admin-dashboard-page) .admin-page-heading h1{font-size:clamp(24px,3vw,34px)}
+.admin-shell .admin-page:not(.admin-dashboard-page) .admin-card{border-radius:12px;background:linear-gradient(145deg,var(--admin-card),var(--admin-card-end))}
+.admin-shell .admin-page:not(.admin-dashboard-page) .admin-page-heading{margin-block-end:14px}
+
+.admin-shell .editor-breadcrumb{display:flex;align-items:center;gap:8px;color:var(--admin-muted);font-size:12px}
+.admin-shell .opportunity-editor h1{display:flex;gap:9px;align-items:center}
+.admin-shell .opportunity-editor h1 svg{color:var(--admin-violet)}
+.admin-shell .editor-status{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:0;padding:12px}
+.admin-shell .editor-status>div{display:flex;align-items:center;gap:9px;padding-inline:10px}
+.admin-shell .editor-status>div+div{border-inline-start:1px solid var(--admin-border)}
+.admin-shell .editor-status span{display:grid;gap:3px}
+.admin-shell .editor-status small,.admin-shell .editor-group small,.admin-shell .editor-assistant p{color:var(--admin-muted)}
+.admin-shell .editor-status strong{font-size:13px}
+.admin-shell .editor-status svg{color:var(--admin-violet);flex-shrink:0}
+.admin-shell .editor-layout{display:grid;grid-template-columns:minmax(0,1fr) minmax(210px,25%);gap:14px;align-items:start}
+.admin-shell .editor-form{display:grid;gap:8px;min-width:0}
+.admin-shell .editor-group{padding:0;overflow:hidden}
+.admin-shell .editor-group summary{display:flex;align-items:center;gap:10px;cursor:pointer;list-style:none;padding:12px 14px}
+.admin-shell .editor-group summary::-webkit-details-marker{display:none}
+.admin-shell .editor-group summary>span{display:grid;gap:3px;flex:1}
+.admin-shell .editor-group[open] summary>svg:last-child{transform:rotate(180deg)}
+.admin-shell .editor-group[open] summary{border-block-end:1px solid var(--admin-border)}
+.admin-shell .editor-fields{padding:14px;gap:13px}
+.admin-shell .editor-fields input:not([type=checkbox]),.admin-shell .editor-fields select,.admin-shell .editor-fields textarea{min-height:37px;width:100%;border:1px solid var(--admin-border);border-radius:8px;padding:8px 10px;background:var(--admin-card-end);color:var(--admin-text)}
+.admin-shell .editor-fields textarea{min-height:95px}
+.admin-shell .editor-required,.admin-shell .editor-missing:first-of-type{color:var(--admin-negative)}
+.admin-shell .editor-fields .editor-check{display:flex;align-items:center;gap:8px}
+.admin-shell .editor-assistant{padding:14px;position:sticky;top:calc(var(--admin-nav-height) + 12px)}
+.admin-shell .editor-assistant-title{display:flex;align-items:center;justify-content:space-between;gap:10px}
+.admin-shell .editor-assistant h2,.admin-shell .editor-audit h2,.admin-shell .editor-preview h2{font-size:16px;margin:0}
+.admin-shell .editor-assistant p{font-size:12px;margin:4px 0 0}
+.admin-shell .editor-progress{display:grid;place-items:center;flex:none;width:58px;height:58px;border-radius:50%;background:conic-gradient(var(--admin-violet) var(--completion),var(--admin-border) 0)}
+.admin-shell .editor-progress b{display:grid;place-items:center;width:46px;height:46px;border-radius:50%;background:var(--admin-card);font-size:13px}
+.admin-shell .editor-checklist{list-style:none;margin:12px 0 0;padding:0}
+.admin-shell .editor-checklist li,.admin-shell .editor-missing .admin-link{display:flex;align-items:center;gap:8px;padding:5px 0;font-size:12px}
+.admin-shell .editor-checklist svg{color:var(--admin-violet)}
+.admin-shell .editor-missing{padding-block:10px 0;margin-block-start:8px;border-block-start:1px solid var(--admin-border)}
+.admin-shell .editor-missing h3{font-size:13px;margin:0 0 4px}
+.admin-shell .editor-audit h2{margin-block-end:10px}
+.admin-shell .editor-preview{color:var(--admin-text);width:min(560px,calc(100% - 28px));max-height:85dvh;overflow:auto;margin:auto;padding:20px;overflow-wrap:anywhere}
+.admin-shell .editor-preview::backdrop{background:#080612aa}
+.admin-shell .editor-preview p{white-space:pre-wrap}
+
+@media(max-width:900px){
+  .admin-shell .editor-assistant{position:static}
+  .admin-shell .editor-status{grid-template-columns:repeat(2,minmax(0,1fr));gap:12px}
+  .admin-shell .editor-status>div:nth-child(3){border-inline-start:0}
+}
+@media(max-width:620px){
+  .admin-shell .editor-layout{grid-template-columns:minmax(0,1fr)}
+  .admin-shell .editor-fields{grid-template-columns:minmax(0,1fr)}
+  .admin-shell .admin-section-tabs a{font-size:12px}
+}
+.admin-shell .admin-drawer-search{display:none}
+@media(max-width:900px){
+  .admin-shell .admin-drawer-search{display:block;margin-block:8px 12px}
+  .admin-shell .admin-drawer-search .admin-header-search{min-height:38px}
+  .admin-shell .admin-drawer-search .admin-search-shortcut{display:none}
+}
+
+/* Task-led navigation for the administration workspace. */
+.workspace-shell.admin-shell{grid-template-columns:292px minmax(0,1fr)}
+.workspace-shell.admin-shell[data-sidebar-collapsed=true]{grid-template-columns:68px minmax(0,1fr)}
+.admin-shell .admin-sidebar-intro{display:grid;gap:3px;padding:13px 12px 10px;border-bottom:1px solid var(--admin-border)}
+.admin-shell .admin-sidebar-intro strong{font-size:12px;color:var(--admin-text)}
+.admin-shell .admin-sidebar-intro small{font-size:11px;line-height:1.5;color:var(--admin-muted)}
+.admin-shell .admin-section-nav{display:grid;gap:5px;margin:8px 0 12px;align-content:start}
+.admin-shell .admin-nav-group{min-width:0;border:1px solid transparent;border-radius:12px}
+.admin-shell .admin-nav-group.is-current{background:color-mix(in srgb,var(--admin-violet) 5%,var(--admin-sidebar));border-color:color-mix(in srgb,var(--admin-violet) 18%,var(--admin-border))}
+html[data-theme] .admin-shell .workspace-sidebar .admin-nav-group-toggle{width:100%;display:flex;align-items:center;gap:10px;min-height:57px;padding:8px 9px;border:0;border-radius:11px;background:transparent;color:var(--admin-text);text-align:start}
+.admin-shell .admin-nav-group-toggle:hover,.admin-shell .admin-nav-group-toggle:focus-visible{background:var(--admin-hover)}
+.admin-shell .admin-nav-group-toggle .admin-nav-icon,.admin-shell .admin-nav-link .admin-nav-icon{width:32px;min-width:32px;height:32px;display:grid;place-items:center;border-radius:9px;background:var(--admin-icon-bg);color:var(--admin-violet)}
+.admin-shell .admin-nav-group-copy,.admin-shell .admin-nav-link-copy{display:grid;gap:2px;min-width:0;flex:1}
+.admin-shell .admin-nav-group-copy strong{font-size:12px;line-height:1.45;font-weight:750}
+.admin-shell .admin-nav-group-copy small,.admin-shell .admin-nav-link-copy small{font-size:10px;line-height:1.45;color:var(--admin-muted);font-weight:400}
+.admin-shell .admin-nav-group-toggle>svg:last-child{flex:none;color:var(--admin-muted);transition:transform .18s ease}
+.admin-shell .admin-nav-group-toggle[aria-expanded=true]>svg:last-child{transform:rotate(180deg)}
+.admin-shell .admin-nav-children{display:grid;gap:2px;padding:0 6px 7px 16px}
+.admin-shell .admin-nav-children[hidden]{display:none}
+.admin-shell .admin-nav-link{display:flex;align-items:center;gap:9px;min-height:48px;padding:5px 8px;border-radius:9px;color:var(--admin-text);text-decoration:none}
+.admin-shell .admin-nav-link:hover,.admin-shell .admin-nav-link:focus-visible{background:var(--admin-hover);outline:none}
+.admin-shell .admin-nav-link .admin-nav-icon{width:27px;min-width:27px;height:27px;border-radius:7px;background:transparent}
+.admin-shell .admin-nav-link-copy strong{font-size:11px;line-height:1.4;font-weight:650}
+.admin-shell .admin-nav-link.sidebar-active{background:color-mix(in srgb,var(--admin-violet) 17%,var(--admin-card));color:var(--admin-violet);box-shadow:inset 3px 0 var(--admin-violet)}
+html[data-theme] .admin-shell .workspace-sidebar .admin-nav-link.sidebar-active{color:var(--admin-violet)}
+.admin-shell .admin-nav-link.sidebar-active .admin-nav-icon{background:var(--admin-icon-bg)}
+.admin-shell .admin-current-context{display:flex;align-items:center;flex-wrap:wrap;gap:7px;margin:0 0 15px;color:var(--admin-muted);font-size:11px}
+.admin-shell .admin-current-context>svg:first-child{color:var(--admin-violet)}
+.admin-shell .admin-current-context strong{color:var(--admin-text);font-weight:700}
+.admin-shell .admin-current-context small{flex-basis:100%;padding-inline-start:24px;color:var(--admin-muted);font-size:11px}
+.admin-shell .admin-header-results button span{display:grid;gap:2px;text-align:start}
+.admin-shell .admin-header-results button strong{font-size:12px;font-weight:650}
+.admin-shell .admin-header-results button small{padding:0;color:var(--admin-muted);font-size:10px}
+.admin-shell[data-sidebar-collapsed=true] .admin-sidebar-intro,.admin-shell[data-sidebar-collapsed=true] .admin-nav-group-copy,.admin-shell[data-sidebar-collapsed=true] .admin-nav-group-toggle>svg:last-child,.admin-shell[data-sidebar-collapsed=true] .admin-nav-children{display:none}
+html[data-theme] .admin-shell[data-sidebar-collapsed=true] .workspace-sidebar .admin-nav-group-toggle{justify-content:center;min-height:46px;padding:5px}
+.admin-shell[data-sidebar-collapsed=true] .admin-nav-group-toggle .admin-nav-icon{width:34px;min-width:34px;height:34px}
+@media(max-width:900px){
+ .workspace-shell.admin-shell,.workspace-shell.admin-shell[data-sidebar-collapsed=true]{grid-template-columns:minmax(0,1fr)}
+ html[data-theme] .admin-shell .workspace-sidebar{width:min(340px,88vw)}
+ .admin-shell[data-sidebar-collapsed=true] .admin-sidebar-intro,.admin-shell[data-sidebar-collapsed=true] .admin-nav-group-copy,.admin-shell[data-sidebar-collapsed=true] .admin-nav-group-toggle>svg:last-child{display:grid}
+ .admin-shell[data-sidebar-collapsed=true] .admin-nav-children:not([hidden]){display:grid}
+ html[data-theme] .admin-shell[data-sidebar-collapsed=true] .workspace-sidebar .admin-nav-group-toggle{justify-content:flex-start;min-height:57px;padding:8px 9px}
+}
+@media(prefers-reduced-motion:reduce){.admin-shell .admin-nav-group-toggle>svg:last-child{transition:none}}
+
+/* Opportunity editor: compact RTL composition from the supplied dashboard reference. */
+.workspace-shell.admin-shell:has(.opportunity-editor){grid-template-columns:228px minmax(0,1fr);background:#0c0b15;color:#f5f1fb;--admin-card:#1a182a;--admin-card-end:#171526;--admin-border:#41395a;--admin-hover:#28223a;--admin-text:#f5f1fb;--admin-muted:#b6aec9;--admin-violet:#ae72ff;--admin-icon-bg:#2b2045;--admin-sidebar:#100e1a;--admin-positive:#60d89b;--admin-negative:#ff91ae}
+.workspace-shell.admin-shell:has(.opportunity-editor)[data-sidebar-collapsed=true]{grid-template-columns:68px minmax(0,1fr)}
+html[data-theme] .admin-shell:has(.opportunity-editor) .workspace-header,html[data-theme] .admin-shell:has(.opportunity-editor) .workspace-sidebar{background:#100e1a;color:#f5f1fb;border-color:#312940}
+.admin-shell:has(.opportunity-editor) .workspace-header .admin-header-search{background:#211b33;color:#c8bddb}
+.admin-shell:has(.opportunity-editor) .workspace-header .admin-header-search input{color:#f5f1fb}
+.admin-shell:has(.opportunity-editor) .workspace-sidebar .admin-nav-link,.admin-shell:has(.opportunity-editor) .workspace-sidebar .admin-nav-group-toggle{color:#f5f1fb}
+.admin-shell:has(.opportunity-editor) .workspace-sidebar .admin-nav-link.sidebar-active{background:linear-gradient(110deg,#5b2bb7,#8a4bea);color:#fff;box-shadow:inset 3px 0 #b58cff}
+.admin-shell:has(.opportunity-editor) .workspace-sidebar .admin-nav-link.sidebar-active .admin-nav-icon{color:#fff;background:#ffffff24}
+.workspace-shell.admin-shell:has(.opportunity-editor) main{padding:18px clamp(18px,2vw,34px) 28px}
+.admin-shell .opportunity-editor{max-width:none;color:var(--admin-text)}
+.admin-shell .opportunity-editor .editor-breadcrumb{display:flex;align-items:center;gap:7px;margin-bottom:7px;font-size:11px;color:var(--admin-muted)}
+.admin-shell .opportunity-editor .editor-breadcrumb button{padding:0;border:0;background:transparent;color:var(--admin-muted);font:inherit;cursor:pointer}
+.admin-shell .opportunity-editor .editor-breadcrumb button:hover{color:var(--admin-violet)}
+.admin-shell .opportunity-editor .editor-breadcrumb strong{color:var(--admin-text);font-weight:650}
+.admin-shell .opportunity-editor .admin-page-heading{align-items:center;min-height:66px;margin-bottom:16px;padding:0;border:0}
+.admin-shell .opportunity-editor h1{font-size:clamp(25px,2.2vw,33px);margin:0 0 2px;line-height:1.3}
+.admin-shell .opportunity-editor h1 .editor-heading-icon{display:grid;place-items:center;width:40px;height:40px;border-radius:12px;background:#2b2045;color:#b478ff}
+.admin-shell .opportunity-editor .admin-page-heading p{font-size:11px;line-height:1.6;color:var(--admin-muted)}
+.admin-shell .opportunity-editor .admin-heading-actions{display:flex;flex-wrap:wrap;gap:8px}
+.admin-shell .opportunity-editor .admin-heading-actions .admin-button{display:inline-flex;align-items:center;gap:7px;min-height:39px;padding:8px 15px;border-radius:9px;font-size:11px;font-weight:700;white-space:nowrap}
+.admin-shell .opportunity-editor .admin-heading-actions .admin-button.primary{background:linear-gradient(135deg,#9252ec,#5423b5);border:1px solid #a36bef;box-shadow:0 5px 18px #642bc23d}
+.admin-shell .opportunity-editor .admin-heading-actions .admin-button.secondary{background:#191626;border:1px solid #5b4b79;color:#f5f1fb}
+.admin-shell .opportunity-editor .editor-status{min-height:62px;margin-bottom:16px;padding:10px 12px;border-radius:12px;background:linear-gradient(120deg,#1c192e,#171525);box-shadow:0 8px 28px #0003}
+.admin-shell .opportunity-editor .editor-status>div{gap:10px;min-width:0;padding-inline:14px}
+.admin-shell .opportunity-editor .editor-status>div+div{border-inline-start:1px solid #544867}
+.admin-shell .opportunity-editor .editor-status>div>svg{color:var(--admin-violet);width:21px;height:21px}
+.admin-shell .opportunity-editor .editor-status span{min-width:0;gap:5px}
+.admin-shell .opportunity-editor .editor-status small{font-size:10px;color:#d1c9dd;font-weight:650}
+.admin-shell .opportunity-editor .editor-status strong{font-size:11px;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.admin-shell .opportunity-editor .editor-status-pill{width:max-content;padding:4px 10px;border-radius:8px;background:#4a3a22;color:#f9dc9b}
+.admin-shell .opportunity-editor .editor-status-pill.is-verified{background:#15392e;color:#82e6b2}
+.admin-shell .opportunity-editor .editor-status-progress{display:flex;align-items:center;gap:8px}
+.admin-shell .opportunity-editor .editor-status-progress i{display:block;width:100px;height:8px;border-radius:99px;background:#393149;overflow:hidden}
+.admin-shell .opportunity-editor .editor-status-progress b{display:block;height:100%;border-radius:99px;background:linear-gradient(90deg,#7543c9,#b76aff)}
+.admin-shell .opportunity-editor .editor-layout{grid-template-columns:minmax(0,1fr) minmax(268px,24%);gap:16px;align-items:start}
+.admin-shell .opportunity-editor .editor-workspace{display:grid;gap:16px;min-width:0}
+.admin-shell .opportunity-editor .editor-form{gap:9px}
+.admin-shell .opportunity-editor .editor-group{border-radius:11px;box-shadow:inset 0 1px #ffffff08}
+.admin-shell .opportunity-editor .editor-group summary{min-height:49px;padding:7px 12px;gap:11px}
+.admin-shell .opportunity-editor .editor-group summary>span:nth-child(2){gap:2px}
+.admin-shell .opportunity-editor .editor-group summary strong{font-size:13px;color:#f9f5ff}
+.admin-shell .opportunity-editor .editor-group summary small{font-size:10px;line-height:1.45;color:var(--admin-muted)}
+.admin-shell .opportunity-editor .editor-group-icon{display:grid;place-items:center;flex:none;width:31px;height:31px;border-radius:9px;background:#2a1d43;color:#b779ff}
+.admin-shell .opportunity-editor .editor-group summary>svg:last-child{color:#f5f1fb}
+.admin-shell .opportunity-editor .editor-group[open] summary{border:0}
+.admin-shell .opportunity-editor .editor-fields{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:12px 22px;padding:8px 20px 18px}
+.admin-shell .opportunity-editor .editor-fields label{display:block;min-width:0;color:#f0eaf8;font-size:11px;font-weight:650;text-align:start}
+.admin-shell .opportunity-editor .editor-fields .editor-input-wrap{display:flex;align-items:center;position:relative;margin-top:5px}
+.admin-shell .opportunity-editor .editor-input-wrap>svg{position:absolute;inset-inline-start:11px;color:#a79abf;pointer-events:none}
+.admin-shell .opportunity-editor .editor-fields input:not([type=checkbox]),.admin-shell .opportunity-editor .editor-fields select,.admin-shell .opportunity-editor .editor-fields textarea{min-height:35px;margin-top:5px;background:#222033;border:1px solid #4d455f;border-radius:8px;color:#f5f1fb;font-size:11px;text-align:start}
+.admin-shell .opportunity-editor .editor-fields .editor-input-wrap input{margin:0;padding-inline-start:36px}
+.admin-shell .opportunity-editor .editor-fields input::placeholder{color:#a99ebc;opacity:1}
+.admin-shell .opportunity-editor .editor-fields input:focus-visible,.admin-shell .opportunity-editor .editor-fields select:focus-visible,.admin-shell .opportunity-editor .editor-fields textarea:focus-visible{outline:2px solid #b36cff;outline-offset:1px}
+.admin-shell .opportunity-editor .editor-assistant{position:sticky;top:calc(var(--admin-nav-height) + 12px);padding:15px;border:1px solid #644987;background:linear-gradient(135deg,#211a34,#181527 55%,#1a1629);box-shadow:0 12px 30px #0004}
+.admin-shell .opportunity-editor .editor-assistant-title h2{display:flex;align-items:center;gap:6px;font-size:15px}
+.admin-shell .opportunity-editor .editor-assistant-title h2 svg{color:#b76aff}
+.admin-shell .opportunity-editor .editor-assistant-title p{font-size:10px}
+.admin-shell .opportunity-editor .editor-progress{width:68px;height:68px;background:conic-gradient(#ab5cff var(--completion),#45345e 0);transform:rotate(-45deg)}
+.admin-shell .opportunity-editor .editor-progress b{width:56px;height:56px;background:#211b32;transform:rotate(45deg);color:#fff}
+.admin-shell .opportunity-editor .editor-checklist{margin:13px 0 0;border:1px solid #3e3454;border-radius:9px;overflow:hidden}
+.admin-shell .opportunity-editor .editor-checklist li{justify-content:space-between;flex-direction:row-reverse;min-height:31px;padding:5px 9px;border-bottom:1px solid #383047;font-size:11px;color:#efeaf8}
+.admin-shell .opportunity-editor .editor-checklist li:last-child{border:0}
+.admin-shell .opportunity-editor .editor-check-icon{display:grid;place-items:center;width:16px;height:16px;border-radius:50%;border:2px solid #a99cba;color:transparent}
+.admin-shell .opportunity-editor .editor-check-icon.done{background:#5bd095;border-color:#5bd095;color:#133325}
+.admin-shell .opportunity-editor .editor-missing{margin-top:13px;padding-top:12px;border-top:1px solid #413551}
+.admin-shell .opportunity-editor .editor-missing h3{display:flex;align-items:center;gap:6px;margin:0 0 8px;color:#f6f1fb;font-size:11px}
+.admin-shell .opportunity-editor .editor-missing:first-of-type h3,.admin-shell .opportunity-editor .editor-missing:first-of-type h3 svg{color:#ff91ae}
+.admin-shell .opportunity-editor .editor-missing .admin-link{display:flex;gap:7px;min-height:23px;width:100%;padding:3px 5px;border:0;background:transparent;color:#d8cced;text-align:start;font-size:10px;text-decoration:none}
+.admin-shell .opportunity-editor .editor-missing .admin-link:hover{color:#fff;background:#352947;border-radius:6px}
+.admin-shell .opportunity-editor .editor-missing .admin-link svg{flex:none;color:#a86af3}
+.admin-shell .opportunity-editor .editor-missing small{font-size:10px;color:#aca0c1}
+.admin-shell .opportunity-editor .editor-quick-actions .admin-link{justify-content:center;margin-top:6px;padding:7px;border:1px solid #433954;border-radius:7px;background:#262039;font-weight:650}
+.admin-shell .opportunity-editor .editor-audit{padding:14px 16px;min-height:150px}
+.admin-shell .opportunity-editor .editor-audit-head{display:flex;align-items:start;justify-content:space-between;gap:10px}
+.admin-shell .opportunity-editor .editor-audit-head h2{display:flex;align-items:center;gap:7px;font-size:15px}
+.admin-shell .opportunity-editor .editor-audit-head h2 svg{color:#a365ee}
+.admin-shell .opportunity-editor .editor-audit-head p,.admin-shell .opportunity-editor .editor-audit-head span{margin:3px 0 0;color:var(--admin-muted);font-size:10px}
+.admin-shell .opportunity-editor .editor-audit-tools{display:flex;gap:8px;margin:13px 0}
+.admin-shell .opportunity-editor .editor-audit-tools label{display:flex;align-items:center;gap:7px;flex:1;max-width:320px;padding:0 10px;border:1px solid #4b3e60;border-radius:8px;background:#242035;color:#bca9d4}
+.admin-shell .opportunity-editor .editor-audit-tools input{min-width:0;width:100%;height:32px;border:0;background:transparent;color:#fff;font-size:11px;outline:none}
+.admin-shell .opportunity-editor .editor-audit-tools select{max-width:180px;border:1px solid #4b3e60;border-radius:8px;background:#242035;color:#fff;font-size:11px}
+.admin-shell .opportunity-editor .editor-audit .admin-data-table{width:100%;font-size:11px}
+.admin-shell .opportunity-editor .editor-audit .admin-data-table th{background:#2a243d;color:#e8e0f3;font-size:10px}
+.admin-shell .opportunity-editor .editor-audit .admin-data-table td{border-color:#3b334d;color:#f0eafa}
+.admin-shell .opportunity-editor .editor-action-badge{display:inline-block;padding:3px 8px;border-radius:99px;background:#382654;color:#dfcaff;white-space:nowrap}
+.admin-shell .opportunity-editor .editor-audit-empty{margin:19px 0;color:#b6aec9;font-size:11px}
+@media(max-width:1050px){.admin-shell .opportunity-editor .admin-page-heading{align-items:flex-start;flex-direction:column}.admin-shell .opportunity-editor .editor-layout{grid-template-columns:minmax(0,1fr)}.admin-shell .opportunity-editor .editor-assistant{position:static}}
+@media(max-width:900px){.workspace-shell.admin-shell:has(.opportunity-editor),.workspace-shell.admin-shell:has(.opportunity-editor)[data-sidebar-collapsed=true]{grid-template-columns:minmax(0,1fr)}}
+@media(max-width:620px){.admin-shell .opportunity-editor .editor-status{grid-template-columns:repeat(2,minmax(0,1fr))}.admin-shell .opportunity-editor .editor-status>div:nth-child(3){border:0}.admin-shell .opportunity-editor .editor-fields{grid-template-columns:minmax(0,1fr);padding:10px 13px 15px}.admin-shell .opportunity-editor .editor-audit-tools{flex-wrap:wrap}.admin-shell .opportunity-editor .editor-audit-tools label{max-width:none;flex-basis:100%}}

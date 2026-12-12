@@ -8,3 +8,4 @@ coverage/
 .env.forsa-push
 /public/sw.js
 /public/pwa/
+.vercel

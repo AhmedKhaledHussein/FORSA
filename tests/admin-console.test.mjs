@@ -40,9 +40,14 @@ test('admin audit feed includes notification campaign actions', () => {
   assert.ok(sql.includes('public.notification_audit_logs'));
 });
 
-test('admin sidebar exposes searchable grouped navigation and master data pages', () => {
-  assert.ok(home.includes('admin-sidebar-search'));
-  assert.ok(home.includes('adminGroupsCollapsed'));
+test('admin navigation exposes permission-filtered tasks inside descriptive sections', () => {
+  assert.ok(home.includes('admin-header-search'));
+  assert.ok(home.includes('admin-section-nav'));
+  assert.ok(home.includes('admin-nav-group-toggle'));
+  assert.ok(home.includes('admin-nav-link'));
+  assert.ok(home.includes('aria-expanded={openAdminGroup===key}'));
+  assert.ok(home.includes('itemDescription'));
+  assert.ok(home.includes('items.filter(canAdminPage)'));
   for (const page of ['admin-skills','admin-languages','admin-education','admin-majors']) {
     assert.ok(home.includes(page));
   }
@@ -100,8 +105,8 @@ test('opportunity selection is cleared when the active filters or page change', 
   assert.ok(admin.includes('setSelected([])},[status,category,search,offset]'));
 });
 
-test('course opportunities remain reachable from the admin sidebar', () => {
-  assert.ok(home.includes("items:['admin-opportunities','admin-review','admin-courses','admin-sources']"));
+test('course opportunities remain reachable from the opportunities section', () => {
+  assert.ok(home.includes("['admin-opportunities','admin-review','admin-courses']"));
 });
 
 test('source owner writes an empty string instead of null when unassigned', () => {

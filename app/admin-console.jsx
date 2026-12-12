@@ -46,6 +46,12 @@ export function AdminIcon({name='grid',size=18}){
   tags:<><path d="M20 13 11 22 2 13V4h9l9 9Z"/><circle cx="7" cy="9" r="1"/></>,
   building:<><rect x="4" y="3" width="16" height="18" rx="2"/><path d="M9 7h2m2 0h2M9 11h2m2 0h2M9 15h2m2 0h2M10 21v-3h4v3"/></>,
   globe:<><circle cx="12" cy="12" r="9"/><path d="M3 12h18M12 3a14 14 0 0 1 0 18M12 3a14 14 0 0 0 0 18"/></>,
+  language:<><path d="M3 5h12M9 3v2m3 0c-.3 5-3.2 8.8-8 11m2-7c1.3 2.7 3.8 5.1 7 7"/><path d="m14 21 4-10 4 10m-6.5-3h5"/></>,
+  key:<><circle cx="8" cy="15" r="4"/><path d="m11 12 9-9 2 2-2 2-2-2-2 2 2 2-5 5"/></>,
+  save:<><path d="M4 3h14l3 3v15H3V3zM7 3v6h10V3M7 21v-8h10v8"/></>,
+  eye:<><path d="M2 12s3.6-6 10-6 10 6 10 6-3.6 6-10 6-10-6-10-6Z"/><circle cx="12" cy="12" r="3"/></>,
+  rocket:<><path d="M14 4c3-2 6-2 8-2 0 2 0 5-2 8l-7 7-6-6 7-7ZM7 11l-4 1-1 5 5-1m6 1-1 4-5 1 1-4M7 17l-3 3m11-13h.01"/></>,
+  trash:<><path d="M3 6h18m-2 0-1 15H6L5 6m3 0V3h8v3M10 10v7m4-7v7"/></>,
   graduation:<><path d="m2 9 10-5 10 5-10 5L2 9Z"/><path d="M6 11v5c4 3 8 3 12 0v-5m4-2v7"/></>,
   book:<><path d="M4 5.5A2.5 2.5 0 0 1 6.5 3H20v17H6.5A2.5 2.5 0 0 0 4 22V5.5Z"/><path d="M4 6v16m4-15h8m-8 4h8"/></>,
   archive:<><path d="M3 4h18v4H3z"/><path d="M5 8v12h14V8"/><path d="M10 12h4"/></>,
@@ -82,9 +88,9 @@ function StatCard({icon,label,value,detail,tone='violet',onClick}){return <butto
 function Notice({kind='info',children}){return <div className={'admin-notice '+kind}>{children}</div>}
 function EmptyState({icon='grid',title,description}){return <div className="admin-empty"><AdminIcon name={icon} size={28}/><strong>{title}</strong>{description&&<p>{description}</p>}</div>}
 function BarList({items=[],ar=false}){const max=Math.max(1,...items.map(x=>Number(x.count)||0));return <div className="admin-bar-list">{items.length?items.slice(0,8).map((x,i)=><div className="admin-bar-row" key={x.label||i}><div><span>{x.label||'—'}</span><b>{fmt(x.count,ar)}</b></div><i><span style={{width:((Number(x.count)||0)/max*100)+'%'}}/></i></div>):<EmptyState icon="chart" title={ar?'لا توجد بيانات كافية':'Not enough data yet'}/>}</div>}
-function TrendChart({rows=[],ar=false}){
+function TrendChart({rows=[],ar=false,series=['users','opportunities','applications']}){
  const id=useId(),[hover,setHover]=useState(null);
- const keys=['users','opportunities','applications'],colors=['#a78bfa','#45c9a1','#e6b364'];
+ const keys=series, palette={users:'#a75af8',opportunities:'#d7a653',applications:'#677cff'},colors=keys.map(key=>palette[key]);
  const max=Math.max(1,...rows.flatMap(r=>keys.map(k=>Number(r[k])||0)));
  const step=Math.max(1,Math.ceil(max/4)), ceiling=step*4;
  const w=560,h=170,left=35,right=12,top=12,bottom=31,base=h-bottom;
@@ -92,7 +98,8 @@ function TrendChart({rows=[],ar=false}){
  const y=v=>base-(Number(v||0)/ceiling)*(base-top);
  const points=k=>rows.map((r,i)=>x(i)+','+y(r[k])).join(' ');
  const date=v=>v?new Intl.DateTimeFormat(ar?'ar-EG-u-nu-latn':'en-GB',{day:'numeric',month:'short',timeZone:'UTC'}).format(new Date(v)):'—';
- const labels=keys.map((k,i)=>ar?['مستخدمون جدد','فرص مضافة','تحديثات التقديم'][i]:['New users','New opportunities','Application updates'][i]);
+ const names={users:ar?'مستخدمون جدد':'New users',opportunities:ar?'فرص مضافة':'New opportunities',applications:ar?'تحديثات التقديم':'Application updates'};
+ const labels=keys.map(key=>names[key]);
  const active=hover!=null?rows[hover]:null;
  const ticks=rows.length?[...new Set(Array.from({length:Math.min(6,rows.length)},(_,i)=>Math.round(i*(rows.length-1)/Math.max(1,Math.min(6,rows.length)-1))))]:[];
  return <div className="admin-chart-wrap"><div className="admin-chart-legend">{keys.map((k,i)=><span key={k}><i style={{background:colors[i]}}/>{labels[i]}</span>)}</div>
@@ -100,7 +107,7 @@ function TrendChart({rows=[],ar=false}){
  <svg className="admin-trend-chart" viewBox={'0 0 '+w+' '+h} role="img" aria-label={ar?'نشاط المنصة حسب اليوم':'Daily platform activity'} onPointerLeave={()=>setHover(null)}>
  <defs><linearGradient id={id} x1="0%" x2="0%" y1="0%" y2="100%"><stop offset="0%" stopColor="#8B5CF6" stopOpacity=".40"/><stop offset="100%" stopColor="#8B5CF6" stopOpacity=".02"/></linearGradient></defs>
  {Array.from({length:5},(_,i)=><g key={i}><line x1={left} x2={w-right} y1={y(i*step)} y2={y(i*step)} className="admin-chart-grid"/><text x={left-7} y={y(i*step)+3} textAnchor="end" className="admin-chart-label">{i*step}</text></g>)}
- {rows.length>0&&<polygon points={x(0)+','+base+' '+points('users')+' '+x(rows.length-1)+','+base} fill={'url(#'+id+')'}/>}
+ {rows.length>0&&keys.includes('users')&&<polygon points={x(0)+','+base+' '+points('users')+' '+x(rows.length-1)+','+base} fill={'url(#'+id+')'}/>}
  {keys.map((k,i)=><polyline key={k} points={points(k)} fill="none" stroke={colors[i]} strokeWidth="1.8" strokeLinecap="round" strokeLinejoin="round" vectorEffect="non-scaling-stroke"/>)}
  {ticks.map(i=><text key={i} x={x(i)} y={h-9} textAnchor={i===0?'start':i===rows.length-1?'end':'middle'} className="admin-chart-label">{date(rows[i].date)}</text>)}
  {active&&<g><line x1={x(hover)} x2={x(hover)} y1={top} y2={base} stroke="#a78bfa" strokeDasharray="3 3"/>{keys.map((k,i)=><circle key={k} cx={x(hover)} cy={y(active[k])} r="3.5" fill={colors[i]} stroke="var(--surface)" strokeWidth="1.5"/>)}</g>}
@@ -110,7 +117,7 @@ function TrendChart({rows=[],ar=false}){
  </div></div>
 }
 
-function activityActionLabel(action,ar=false){
+export function activityActionLabel(action,ar=false){
  const labels={
   CAMPAIGN_SCHEDULED:ar?'تمت جدولة حملة إشعارات':'Notification campaign scheduled',
   OPPORTUNITY_CREATED:ar?'تمت إضافة فرصة':'Opportunity created',
@@ -170,7 +177,7 @@ function AdminOperationsStatus({metrics={},notifications={},connected=false,load
  </section>
 }
 
-export function AdminDashboard({db,user,t,ar,go,role,canAccess=()=>true,onConnection}){
+export function AdminDashboard({db,user,t,ar,go,role,onAddOpportunity,canAccess=()=>true,onConnection}){
  const [days,setDays]=useState(30),[data,setData]=useState(null),[extras,setExtras]=useState(null),[activity,setActivity]=useState([]),[quality,setQuality]=useState(null),[loading,setLoading]=useState(true),[error,setError]=useState('');
  async function load(){
   setLoading(true);setError('');onConnection?.('checking');
@@ -204,7 +211,7 @@ export function AdminDashboard({db,user,t,ar,go,role,canAccess=()=>true,onConnec
  const visibleActions=actions.filter(x=>canAccess(x.to));
  const openActions=visibleActions.filter(x=>x.count===null?false:Number(x.count)>0);
  return <div className="admin-page admin-dashboard-page">
-  <PageHeading eyebrow={role==='super_admin'?'FORSA SUPER ADMIN':'FORSA ADMIN'} title={t('Platform overview','نظرة عامة على فرصة')} description={t('The live control center for platform growth, opportunity operations and service health.','مركز التحكم المباشر لنمو المنصة وإدارة الفرص ومتابعة حالة الخدمات.')} actions={<div className="admin-dashboard-quick-actions"><button className="admin-button secondary" onClick={()=>go('admin-roles')}><AdminIcon name="users"/> {t('Manage roles','إدارة الأدوار')}</button><button className="admin-button secondary" onClick={()=>go('admin-notifications')}><AdminIcon name="bell"/> {t('Send notification','إرسال إشعار')}</button><button className="admin-button secondary" onClick={()=>go('admin-review')}><AdminIcon name="review"/> {t('Review queue','مراجعة المعلق')}</button><button className="admin-button primary" onClick={()=>go('admin-opportunities')}><AdminIcon name="briefcase"/> {t('Add opportunity','إضافة فرصة')}</button></div>}/>
+  <PageHeading eyebrow={role==='super_admin'?'FORSA SUPER ADMIN':'FORSA ADMIN'} title={t('Platform overview','نظرة عامة على فرصة')} description={t('The live control center for platform growth, opportunity operations and service health.','مركز التحكم المباشر لنمو المنصة وإدارة الفرص ومتابعة حالة الخدمات.')} actions={<div className="admin-dashboard-quick-actions"><button className="admin-button secondary" onClick={()=>go('admin-roles')}><AdminIcon name="users"/> {t('Manage roles','إدارة الأدوار')}</button><button className="admin-button secondary" onClick={()=>go('admin-notifications')}><AdminIcon name="bell"/> {t('Send notification','إرسال إشعار')}</button><button className="admin-button secondary" onClick={()=>go('admin-review')}><AdminIcon name="review"/> {t('Review queue','مراجعة المعلق')}</button>{onAddOpportunity&&<button className="admin-button primary" onClick={onAddOpportunity}><AdminIcon name="briefcase"/> {t('Add opportunity','إضافة فرصة')}</button>}</div>}/>
   {error&&<Notice kind="danger">{error}</Notice>}
   <div className="admin-section-title admin-dashboard-kpi-heading"><div><h2>{t('Platform at a glance','المؤشرات الرئيسية للمنصة')}</h2><p>{t('Live counts and rates calculated from production records','أعداد ونسب مباشرة محسوبة من سجلات قاعدة البيانات')}</p></div><div className="admin-dashboard-kpi-tools"><span className={'admin-live '+(loading||error?'checking':'')}><i/> {loading?t('Updating','جارٍ التحديث'):error?t('Unavailable','تعذر التحديث'):t('Live data','بيانات مباشرة')}</span><div className="admin-dashboard-period"><div className="admin-period-field"><label htmlFor="admin-report-period">{t('Reporting period','الفترة الزمنية')}</label><div className="admin-period-select"><AdminIcon name="calendar" size={15}/><select id="admin-report-period" value={days} onChange={e=>setDays(Number(e.target.value))}><option value="7">{t('Last 7 days','آخر 7 أيام')}</option><option value="30">{t('Last 30 days','آخر 30 يومًا')}</option><option value="90">{t('Last 90 days','آخر 90 يومًا')}</option></select><AdminIcon name="chevron-down" size={13}/></div></div><button type="button" className="admin-button secondary admin-period-refresh" onClick={load} disabled={loading}><AdminIcon name="refresh" size={15}/> {t('Refresh','تحديث')}</button></div></div></div>
   <div className="admin-stats-grid admin-dashboard-stats">
