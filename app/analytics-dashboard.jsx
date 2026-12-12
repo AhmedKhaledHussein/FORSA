@@ -178,7 +178,11 @@ export default function AnalyticsDashboard({db, user, t, ar, go, canAccess}) {
     <div className="analytics-toolbar">
       <div className="analytics-title">
         <span className="analytics-icon"><AdminIcon name="chart" size={22}/></span>
-        <div><h1>{t('Platform analytics', 'تحليلات المنصة')}</h1><p>{t('A live overview of platform performance, users and opportunities.', 'نظرة شاملة على أداء المنصة والمستخدمين والفرص من البيانات الفعلية.')}</p></div>
+        <div className="analytics-title-copy">
+          <div className="analytics-breadcrumb"><span>{t('Analytics', 'التحليلات')}</span><AdminIcon name="chevron" size={11}/><span>{t('Dashboard', 'لوحة المتابعة')}</span></div>
+          <h1>{t('Platform analytics', 'تحليلات المنصة')}</h1>
+          <p>{t('A live overview of platform performance, users and opportunities.', 'نظرة شاملة على أداء المنصة والمستخدمين والفرص من البيانات الفعلية.')}</p>
+        </div>
       </div>
       <div className="analytics-controls">
         <button type="button" className="analytics-period-label" aria-expanded={showDateRange} onClick={() => setShowDateRange(value => !value)}><AdminIcon name="calendar" size={15}/>{rangeLabel}</button>
