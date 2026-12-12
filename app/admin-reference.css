@@ -564,3 +564,9 @@ html[data-theme] .admin-shell .workspace-sidebar .admin-nav-group-toggle{min-hei
 @media(max-width:950px){.admin-shell .admin-analytics-page .analytics-top-grid{grid-template-columns:minmax(0,1fr)}.admin-shell .admin-analytics-page .analytics-breakdown-grid{grid-template-columns:repeat(2,minmax(0,1fr))}}
 @media(max-width:900px){.workspace-shell.admin-shell,.workspace-shell.admin-shell[data-sidebar-collapsed=true]{grid-template-columns:minmax(0,1fr)}html[data-theme] .admin-shell .workspace-sidebar{width:min(340px,88vw)}.admin-shell .admin-analytics-page .analytics-toolbar{align-items:flex-start}}
 @media(max-width:620px){.admin-shell .admin-analytics-page .analytics-kpis{grid-template-columns:repeat(2,minmax(0,1fr))}.admin-shell .admin-analytics-page .analytics-growth{flex-wrap:wrap}.admin-shell .admin-analytics-page .analytics-growth small{flex-basis:100%}.admin-shell .admin-analytics-page .analytics-breakdown-grid{grid-template-columns:minmax(0,1fr)}.admin-shell .admin-analytics-page .analytics-controls{justify-content:flex-start}.admin-shell .admin-analytics-page .analytics-refresh-button{flex:1}}
+
+
+/* Keep admin navigation icon wrappers visually neutral; SVG inherits theme color. */
+html[data-theme] .admin-shell .admin-nav-group-toggle .admin-nav-icon,
+html[data-theme] .admin-shell .admin-nav-link .admin-nav-icon{background:transparent!important;border:0!important;border-radius:0!important;box-shadow:none!important}
+html[data-theme] .admin-shell .admin-nav-link.sidebar-active .admin-nav-icon{background:transparent!important;color:currentColor!important}
