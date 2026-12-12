@@ -46,7 +46,8 @@ test('admin navigation exposes permission-filtered tasks inside descriptive sect
   assert.ok(home.includes('admin-section-nav'));
   assert.ok(home.includes('admin-nav-group-toggle'));
   assert.ok(home.includes('admin-nav-link'));
-  assert.ok(home.includes('aria-expanded={openAdminGroup===key}'));
+  assert.ok(home.includes('aria-expanded={open}'));
+  assert.ok(home.includes('isAdminGroupOpen(key)'));
   assert.ok(home.includes('itemDescription'));
   assert.ok(home.includes('items.filter(canAdminPage)'));
   for (const page of ['admin-skills','admin-languages','admin-education','admin-majors']) {

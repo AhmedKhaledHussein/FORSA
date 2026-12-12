@@ -50,6 +50,10 @@ function Kpi({icon, tone, label, value, detail, trend}) {
   </article>;
 }
 
+function SortHead({active, dir, onClick, children}) {
+  return <button type="button" className={'rc-sort-head' + (active ? ' active' : '')} onClick={onClick} aria-sort={active ? (dir === 'asc' ? 'ascending' : 'descending') : 'none'}>{children}<AdminIcon name={active ? (dir === 'asc' ? 'chevron-up' : 'chevron-down') : 'sort'} size={12}/></button>;
+}
+
 function CardTitle({icon, title, description, children}) {
   return <div className="rc-card-title"><div><h2>{title}</h2>{description && <p>{description}</p>}</div>{children}<span className="rc-icon small"><AdminIcon name={icon} size={17}/></span></div>;
 }
@@ -100,15 +104,16 @@ export default function ReportsCenter({db, user, t, ar}) {
   const [editing, setEditing] = useState(null);
   const [creating, setCreating] = useState(null);
   const [sortOpen, setSortOpen] = useState(false);
+  const [exportOpen, setExportOpen] = useState(false);
 
   useEffect(() => {if (!notice) return; const timer = setTimeout(() => setNotice(''), 4000); return () => clearTimeout(timer);}, [notice]);
 
   useEffect(() => {
-    if (!editing && !creating && !sortOpen) return;
-    const key = event => {if (event.key === 'Escape') {setEditing(null); setCreating(null); setSortOpen(false);}};
+    if (!editing && !creating && !sortOpen && !exportOpen) return;
+    const key = event => {if (event.key === 'Escape') {setEditing(null); setCreating(null); setSortOpen(false); setExportOpen(false);}};
     window.addEventListener('keydown', key);
     return () => window.removeEventListener('keydown', key);
-  }, [editing, creating, sortOpen]);
+  }, [editing, creating, sortOpen, exportOpen]);
 
   const set = patch => {setFilters(current => ({...current, ...patch})); setOffset(0);};
 
@@ -270,9 +275,10 @@ export default function ReportsCenter({db, user, t, ar}) {
     setBusy('');
   }
 
-  async function exportCsv() {
+  async function exportCsv(scope = 'filtered') {
+    setExportOpen(false);
     setBusy('export');
-    const result = await query('id,created_at,updated_at,status,priority,category,assigned_to,opportunity_id,message,resolution_note', {}).limit(5000);
+    const result = scope === 'page' ? {data: rows, error: null} : await query('id,created_at,updated_at,status,priority,category,assigned_to,opportunity_id,message,resolution_note', {}).limit(5000);
     setBusy('');
     if (result.error) {setError(result.error.message); return;}
     const header = ['id', 'created_at', 'updated_at', 'status', 'priority', 'category', 'assignee', 'opportunity', 'message', 'resolution_note'];
@@ -306,7 +312,8 @@ export default function ReportsCenter({db, user, t, ar}) {
       </div>
       <div className="rc-head-actions">
         <button type="button" className="rc-btn primary" onClick={() => setCreating({message: '', category: 'general', priority: 'normal'})}><AdminIcon name="plus" size={16}/>{t('Create ticket', 'إنشاء تذكرة')}</button>
-        <button type="button" className="rc-btn" onClick={exportCsv} disabled={busy === 'export'}><AdminIcon name="download" size={16}/>{busy === 'export' ? t('Exporting…', 'جارٍ التصدير…') : t('Export CSV', 'تصدير')}</button>
+        <div className="rc-sort"><button type="button" className="rc-btn" aria-expanded={exportOpen} onClick={() => setExportOpen(v => !v)} disabled={busy === 'export'}><AdminIcon name="download" size={16}/>{busy === 'export' ? t('Exporting…', 'جارٍ التصدير…') : t('Export', 'تصدير')}<AdminIcon name="chevron-down" size={14}/></button>
+          {exportOpen && <div className="rc-menu" role="menu"><button type="button" role="menuitem" onClick={() => exportCsv('filtered')}>{t('CSV — all filtered results', 'CSV — كل النتائج المفلترة')}</button><button type="button" role="menuitem" onClick={() => exportCsv('page')}>{t('CSV — current page', 'CSV — الصفحة الحالية')}</button></div>}</div>
       </div>
     </div>
 
@@ -347,8 +354,8 @@ export default function ReportsCenter({db, user, t, ar}) {
           <div className="rc-table-scroll"><table className="rc-table">
             <thead><tr>
               <th className="rc-check"><input type="checkbox" checked={allSelected} onChange={e => setSelected(e.target.checked ? rows.map(r => r.id) : [])} aria-label={t('Select all on this page', 'تحديد كل بلاغات الصفحة')}/></th>
-              <th>{t('Report ID', 'رقم البلاغ')}</th><th>{t('Subject', 'العنوان')}</th><th>{t('Reporter', 'المستخدم')}</th><th>{t('Category', 'الفئة')}</th>
-              <th>{t('Priority', 'الأولوية')}</th><th>{t('Assignee', 'المسؤول')}</th><th>{t('Status', 'الحالة')}</th><th>{t('Last update', 'آخر تحديث')}</th><th/>
+              <th><SortHead active={filters.sort === 'newest' || filters.sort === 'oldest'} dir={filters.sort === 'oldest' ? 'asc' : 'desc'} onClick={() => set({sort: filters.sort === 'newest' ? 'oldest' : 'newest'})}>{t('Report ID', 'رقم البلاغ')}</SortHead></th><th>{t('Subject', 'العنوان')}</th><th>{t('Reporter', 'المستخدم')}</th><th>{t('Category', 'الفئة')}</th>
+              <th><SortHead active={filters.sort === 'priority'} dir="desc" onClick={() => set({sort: 'priority'})}>{t('Priority', 'الأولوية')}</SortHead></th><th>{t('Assignee', 'المسؤول')}</th><th>{t('Status', 'الحالة')}</th><th><SortHead active={filters.sort === 'updated'} dir="desc" onClick={() => set({sort: 'updated'})}>{t('Last update', 'آخر تحديث')}</SortHead></th><th/>
             </tr></thead>
             <tbody>{listLoading ? <tr><td colSpan={10}><div className="rc-empty">{t('Loading reports…', 'جارٍ تحميل البلاغات…')}</div></td></tr>
               : rows.length ? rows.map(r => <tr key={r.id} className={selected.includes(r.id) ? 'selected' : ''}>
@@ -391,7 +398,7 @@ export default function ReportsCenter({db, user, t, ar}) {
           {summary.issues.length ? <ol className="rc-rank">{summary.issues.map(([id, count], i) => <li key={id}><span>{number(i + 1, ar)}</span><strong title={titles[id] || ''}>{titles[id] || t('Opportunity ', 'فرصة ') + id.slice(0, 6)}</strong><b>{number(count, ar)}</b></li>)}</ol> : <div className="rc-empty small">{t('No reports linked to opportunities yet.', 'لا توجد بلاغات مرتبطة بفرص بعد.')}</div>}</section>
 
         <section className="rc-card"><CardTitle icon="users" title={t('Support team', 'فريق المعالجة') + ` (${number(assignees.length, ar)})`} description={t('Active reports assigned to each administrator', 'البلاغات النشطة المسندة لكل مسؤول')}/>
-          {summary.workload.length ? <ul className="rc-team">{summary.workload.slice(0, 6).map(p => <li key={p.user_id} title={p.email}><span className="rc-initial">{p.email.slice(0, 1).toUpperCase()}</span><span><strong>{p.email.split('@')[0]}</strong><small>{p.role === 'super_admin' ? 'Super Admin' : t('Admin', 'مدير')}</small></span><b>{number(p.open, ar)}</b></li>)}</ul> : <div className="rc-empty small">{t('No assignable administrators found.', 'لا يوجد مسؤولون متاحون للإسناد.')}</div>}</section>
+          {summary.workload.length ? <ul className="rc-team">{summary.workload.slice(0, 7).map(p => <li key={p.user_id} title={p.email + ' · ' + t('Active reports: ', 'بلاغات نشطة: ') + p.open}><span className="rc-initial">{p.email.slice(0, 1).toUpperCase()}<b>{number(p.open, ar)}</b></span><small>{p.email.split('@')[0]}</small></li>)}</ul> : <div className="rc-empty small">{t('No assignable administrators found.', 'لا يوجد مسؤولون متاحون للإسناد.')}</div>}</section>
 
         <section className="rc-card"><CardTitle icon="trend" title={t('Latest escalations', 'آخر التصعيدات')} description={t('Active high and urgent priority reports', 'البلاغات النشطة ذات الأولوية العالية والعاجلة')}/>
           {summary.escalations.length ? <ul className="rc-escalations">{summary.escalations.map(r => <li key={r.id}><button type="button" onClick={() => setEditing({row: r, patch: {}})}><span className="rc-escalate-icon"><AdminIcon name="trend" size={14}/></span><span><b dir="ltr">{shortId(r.id)}</b><strong>{firstLine(r.message)}</strong><span className={'rc-priority ' + r.priority}>{labels.priority[r.priority]}</span></span><small>{relative(r.created_at, ar)}</small></button></li>)}</ul> : <div className="rc-empty small">{t('No active high-priority reports.', 'لا توجد بلاغات نشطة عالية الأولوية.')}</div>}</section>

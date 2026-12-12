@@ -106,13 +106,15 @@ function StatCard({icon,label,value,detail,tone='violet',onClick}){return <butto
 function Notice({kind='info',children}){return <div className={'admin-notice '+kind}>{children}</div>}
 function EmptyState({icon='grid',title,description}){return <div className="admin-empty"><AdminIcon name={icon} size={28}/><strong>{title}</strong>{description&&<p>{description}</p>}</div>}
 function BarList({items=[],ar=false}){const max=Math.max(1,...items.map(x=>Number(x.count)||0));return <div className="admin-bar-list">{items.length?items.slice(0,8).map((x,i)=><div className="admin-bar-row" key={x.label||i}><div><span>{x.label||'—'}</span><b>{fmt(x.count,ar)}</b></div><i><span style={{width:((Number(x.count)||0)/max*100)+'%'}}/></i></div>):<EmptyState icon="chart" title={ar?'لا توجد بيانات كافية':'Not enough data yet'}/>}</div>}
-export function TrendChart({rows=[],ar=false,series=['users','opportunities','applications']}){
+export function TrendChart({rows=[],ar=false,series=['users','opportunities','applications'],smooth=false,height=170}){
  const id=useId(),[hover,setHover]=useState(null);
  const keys=series, palette={users:'#a75af8',opportunities:'#d7a653',applications:'#677cff'},colors=keys.map(key=>palette[key]);
  const max=Math.max(1,...rows.flatMap(r=>keys.map(k=>Number(r[k])||0)));
  const step=Math.max(1,Math.ceil(max/4)), ceiling=step*4;
- const w=560,h=170,left=35,right=12,top=12,bottom=31,base=h-bottom;
- const x=i=>left+(rows.length<2?0:i*(w-left-right)/(rows.length-1));
+ const w=560,h=height,left=35,right=12,top=12,bottom=31,base=h-bottom;
+ const flip=smooth&&ar;
+ const x=i=>{const v=left+(rows.length<2?0:i*(w-left-right)/(rows.length-1));return flip?w-right-(v-left):v};
+ const curve=k=>{const pts=rows.map((r,i)=>[x(i),y(r[k])]);if(!pts.length)return '';let d='M'+pts[0][0]+','+pts[0][1];for(let i=0;i<pts.length-1;i++){const p0=pts[i-1]||pts[i],p1=pts[i],p2=pts[i+1],p3=pts[i+2]||p2;const c1=[p1[0]+(p2[0]-p0[0])/6,Math.min(base,p1[1]+(p2[1]-p0[1])/6)],c2=[p2[0]-(p3[0]-p1[0])/6,Math.min(base,p2[1]-(p3[1]-p1[1])/6)];d+=' C'+c1+' '+c2+' '+p2}return d};
  const y=v=>base-(Number(v||0)/ceiling)*(base-top);
  const points=k=>rows.map((r,i)=>x(i)+','+y(r[k])).join(' ');
  const date=v=>v?new Intl.DateTimeFormat(ar?'ar-EG-u-nu-latn':'en-GB',{day:'numeric',month:'short',timeZone:'UTC'}).format(new Date(v)):'—';
@@ -125,13 +127,15 @@ export function TrendChart({rows=[],ar=false,series=['users','opportunities','ap
  <svg className="admin-trend-chart" viewBox={'0 0 '+w+' '+h} role="img" aria-label={ar?'نشاط المنصة حسب اليوم':'Daily platform activity'} onPointerLeave={()=>setHover(null)}>
  <defs><linearGradient id={id} x1="0%" x2="0%" y1="0%" y2="100%"><stop offset="0%" stopColor="#8B5CF6" stopOpacity=".40"/><stop offset="100%" stopColor="#8B5CF6" stopOpacity=".02"/></linearGradient></defs>
  {Array.from({length:5},(_,i)=><g key={i}><line x1={left} x2={w-right} y1={y(i*step)} y2={y(i*step)} className="admin-chart-grid"/><text x={left-7} y={y(i*step)+3} textAnchor="end" className="admin-chart-label">{i*step}</text></g>)}
- {rows.length>0&&keys.includes('users')&&<polygon points={x(0)+','+base+' '+points('users')+' '+x(rows.length-1)+','+base} fill={'url(#'+id+')'}/>}
- {keys.map((k,i)=><polyline key={k} points={points(k)} fill="none" stroke={colors[i]} strokeWidth="1.8" strokeLinecap="round" strokeLinejoin="round" vectorEffect="non-scaling-stroke"/>)}
- {ticks.map(i=><text key={i} x={x(i)} y={h-9} textAnchor={i===0?'start':i===rows.length-1?'end':'middle'} className="admin-chart-label">{date(rows[i].date)}</text>)}
+ {smooth&&<defs>{keys.map((k,i)=><linearGradient key={k} id={id+k} x1="0%" x2="0%" y1="0%" y2="100%"><stop offset="0%" stopColor={colors[i]} stopOpacity={k==='users'?'.55':'.28'}/><stop offset="100%" stopColor={colors[i]} stopOpacity=".02"/></linearGradient>)}</defs>}
+ {!smooth&&rows.length>0&&keys.includes('users')&&<polygon points={x(0)+','+base+' '+points('users')+' '+x(rows.length-1)+','+base} fill={'url(#'+id+')'}/>}
+ {smooth&&rows.length>1&&keys.map(k=><path key={'a'+k} d={curve(k)+' L'+x(rows.length-1)+','+base+' L'+x(0)+','+base+' Z'} fill={'url(#'+id+k+')'}/>)}
+ {smooth?keys.map((k,i)=><path key={k} d={curve(k)} fill="none" stroke={colors[i]} strokeWidth="2.2" strokeLinecap="round" vectorEffect="non-scaling-stroke"/>):keys.map((k,i)=><polyline key={k} points={points(k)} fill="none" stroke={colors[i]} strokeWidth="1.8" strokeLinecap="round" strokeLinejoin="round" vectorEffect="non-scaling-stroke"/>)}
+ {ticks.map(i=><text key={i} x={x(i)} y={h-9} textAnchor={(i===0)!==flip&&(i===0||i===rows.length-1)?'start':(i===0||i===rows.length-1)?'end':'middle'} className="admin-chart-label">{date(rows[i].date)}</text>)}
  {active&&<g><line x1={x(hover)} x2={x(hover)} y1={top} y2={base} stroke="#a78bfa" strokeDasharray="3 3"/>{keys.map((k,i)=><circle key={k} cx={x(hover)} cy={y(active[k])} r="3.5" fill={colors[i]} stroke="var(--surface)" strokeWidth="1.5"/>)}</g>}
  {rows.map((r,i)=><rect key={r.date||i} x={Math.max(left,x(i)-(w-left-right)/Math.max(rows.length-1,1)/2)} y={top} width={Math.min((w-left-right)/Math.max(rows.length-1,1),w-right-Math.max(left,x(i)-(w-left-right)/Math.max(rows.length-1,1)/2))} height={base-top} fill="transparent" onPointerEnter={()=>setHover(i)}><title>{date(r.date)} · {keys.map((k,j)=>labels[j]+': '+(r[k]||0)).join(' · ')}</title></rect>)}
  </svg>
- {active&&<div className="admin-chart-tooltip" role="status"><b>{date(active.date)}</b>{keys.map((k,i)=><span key={k}><i style={{background:colors[i]}}/>{labels[i]}: <strong>{fmt(active[k]||0,ar)}</strong></span>)}</div>}
+ {active&&<div className="admin-chart-tooltip" role="status" style={smooth?{left:Math.min(78,Math.max(2,x(hover)/w*100-(x(hover)/w>.5?24:-4)))+'%',right:'auto',top:'8px'}:undefined}><b>{date(active.date)}</b>{keys.map((k,i)=><span key={k}><i style={{background:colors[i]}}/>{labels[i]}: <strong>{fmt(active[k]||0,ar)}</strong></span>)}</div>}
  </div></div>
 }
 
