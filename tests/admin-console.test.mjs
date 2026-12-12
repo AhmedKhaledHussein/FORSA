@@ -183,7 +183,8 @@ test('reference admin layout isolates public CTA styles and uses logical grid ar
 
 test('platform typography separates the Arabic UI from the existing brand font',()=>{
  const css=read('../app/typography.css');
- assert.ok(css.includes('--ui-font-ar:Tajawal'));
+ assert.ok(css.includes('--ui-font-ar:var(--forsa-platform-font'));
+ assert.ok(css.includes('IBM Plex Sans Arabic'));
  assert.ok(css.includes('--brand-font-ar:Alexandria'));
  assert.ok(css.includes('.brand b'));
  assert.ok(read('../app/layout.jsx').includes("import './typography.css'"));
