@@ -5,7 +5,7 @@ const read = path => readFileSync(new URL(path, import.meta.url), 'utf8');
 const analytics = read('../app/analytics-dashboard.jsx');
 const admin = read('../app/admin-console.jsx');
 const css = read('../app/admin-reference.css');
-const migration = read('../supabase/migrations/20261212030000_admin_analytics_reference_alignment.sql');
+const migration = read('../supabase/migrations/20261212013722_admin_analytics_reference_alignment.sql');
 
 test('analytics page exposes reference periods, custom date range and refresh', () => {
   for (const value of ['Last 30 days','Last 3 months','Last 6 months','This year','analytics-date-range-panel','analytics-refresh-button']) assert.ok(analytics.includes(value), 'Missing: '+value);
@@ -50,4 +50,7 @@ test('admin analytics RPCs remain permission-gated and unavailable to anonymous 
   assert.ok(migration.includes('drop function if exists public.forsa_admin_dashboard(integer)'));
   assert.ok(migration.includes('revoke all on function public.forsa_admin_dashboard(integer, date, date) from public, anon'));
   assert.ok(migration.includes('revoke all on function public.forsa_admin_activity(integer) from public, anon'));
+  const securityMigration = read('../supabase/migrations/20261212020000_admin_analytics_rpc_hardening.sql');
+  assert.ok(securityMigration.includes('set schema forsa_private'));
+  assert.ok(securityMigration.includes('security invoker'));
 });
