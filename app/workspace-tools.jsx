@@ -1,6 +1,7 @@
 'use client';
 import {useEffect,useState} from 'react';
 import AdminUserProfileDetail from './admin-user-profile-detail';
+import {AdminIcon} from './admin-console';
 export const sectionKeys=['intro','latest','steps','career','categories','countries','destinations','matching','learn','courses','category_rows','numbers','community','faq','cta'];
 export const sectionLabels={intro:'Hero & organizations',latest:'Latest opportunities',steps:'How it works',career:'Career profile',categories:'Categories',countries:'Countries',destinations:'Destinations',matching:'Personalized matching',learn:'Learn',courses:'Courses',category_rows:'Category rows',numbers:'Statistics',community:'Community',faq:'FAQ',cta:'Call to action'};
 export function HomeOrder({children,config}){const rows=Array.isArray(config)?config:[];const items=(Array.isArray(children)?children:[children]).flat().filter(Boolean);const lookup=new Map(rows.map(r=>[r.section_key,r]));return <div className="home-content">{items.map((child,i)=>({child,i,key:child.props?.['data-section']||'category_rows'})).filter(x=>lookup.get(x.key)?.visible!==false).sort((a,b)=>(lookup.get(a.key)?.position??sectionKeys.indexOf(a.key))-(lookup.get(b.key)?.position??sectionKeys.indexOf(b.key))||a.i-b.i).map(x=><div key={x.key+'-'+x.i} className="home-ordered">{x.child}</div>)}</div>}
@@ -51,7 +52,7 @@ export function UserDirectory({db,role,user,t,rolesOnly}){
  }
  const visible=rows;
  return <div className="admin-page">
-  <div className="admin-table-toolbar"><form onSubmit={e=>{e.preventDefault();P(0);S(q.trim())}}><input placeholder={t('Search name or email','ابحث بالاسم أو البريد')} value={q} onChange={e=>Q(e.target.value)}/><button className="admin-button secondary" disabled={busy}><span>⌕</span>{t('Search','بحث')}</button>{search&&<button type="button" className="admin-button secondary" onClick={()=>{Q('');S('');P(0)}}>{t('Clear','مسح')}</button>}</form><span className="admin-count">{t('Page','صفحة')} {page+1} · {t('25 accounts per page','25 حسابًا في الصفحة')}</span></div>
+  <div className="admin-table-toolbar"><form onSubmit={e=>{e.preventDefault();P(0);S(q.trim())}}><input placeholder={t('Search name or email','ابحث بالاسم أو البريد')} value={q} onChange={e=>Q(e.target.value)}/><button className="admin-button secondary" disabled={busy}><AdminIcon name="search" size={15}/>{t('Search','بحث')}</button>{search&&<button type="button" className="admin-button secondary" onClick={()=>{Q('');S('');P(0)}}>{t('Clear','مسح')}</button>}</form><span className="admin-count">{t('Page','صفحة')} {page+1} · {t('25 accounts per page','25 حسابًا في الصفحة')}</span></div>
   {msg&&<div className="admin-notice" role="status">{msg}</div>}
   <p className="muted">{t('Search and review account profiles, registration, last sign-in and engagement. Only a Super Admin can change roles.','ابحث وراجع ملفات الحسابات وتاريخ التسجيل وآخر دخول ومستوى النشاط. المدير الأعلى وحده يستطيع تغيير الأدوار.')}</p>
   {visible.length?<div className="admin-table-scroll"><table className="admin-data-table"><thead><tr><th>{t('Account','الحساب')}</th><th>{t('Profile','الملف')}</th><th>{t('Joined','تاريخ التسجيل')}</th><th>{t('Activity','النشاط')}</th><th>{t('Role','الدور')}</th><th>{t('Verification','التحقق')}</th><th>{t('Details','التفاصيل')}</th></tr></thead><tbody>{visible.map(x=><tr key={x.user_id}>
