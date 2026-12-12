@@ -501,3 +501,96 @@ html[data-theme=dark] .admin-shell main:has(.admin-analytics-page),html[data-the
 .admin-shell .admin-analytics-page .analytics-insights{display:flex;flex-direction:column}
 .admin-shell .admin-analytics-page .analytics-insights .analytics-insight-list{flex:1;display:grid;grid-auto-rows:1fr;gap:10px}
 .admin-shell .admin-analytics-page .analytics-insight-list>div{align-items:center}
+
+
+/* Analytics reference fidelity — final page-scoped overrides. */
+.workspace-shell.admin-shell:has(.admin-analytics-page){--admin-nav-height:58px;grid-template-columns:224px minmax(0,1fr);grid-template-rows:var(--admin-nav-height) minmax(0,1fr)}
+.workspace-shell.admin-shell:has(.admin-analytics-page)[data-sidebar-collapsed=true]{grid-template-columns:68px minmax(0,1fr)}
+.workspace-shell.admin-shell:has(.admin-analytics-page) main{padding:16px 18px 22px}
+html[data-theme] .admin-shell:has(.admin-analytics-page) .workspace-sidebar{top:var(--admin-nav-height);height:calc(100dvh - var(--admin-nav-height));width:224px}
+html[data-theme] .admin-shell:has(.admin-analytics-page)[data-sidebar-collapsed=true] .workspace-sidebar{width:68px}
+.admin-shell .admin-analytics-page{gap:12px}
+.admin-shell .admin-analytics-page .analytics-toolbar{align-items:center;justify-content:space-between;gap:12px;flex-wrap:nowrap;padding:0 0 5px}
+.admin-shell .admin-analytics-page .analytics-title{gap:10px;min-width:230px}
+.admin-shell .admin-analytics-page .analytics-title .analytics-icon{width:34px;height:34px;border-radius:9px}
+.admin-shell .admin-analytics-page .analytics-title h1{font-size:clamp(21px,1.7vw,24px);line-height:1.35;font-weight:750}
+.admin-shell .admin-analytics-page .analytics-title p{font-size:10px;line-height:1.5}
+.admin-shell .admin-analytics-page .analytics-controls{gap:7px;flex-wrap:nowrap}
+.admin-shell .admin-analytics-page .analytics-periods{gap:2px;padding:3px}
+.admin-shell .admin-analytics-page .analytics-periods button{height:33px;padding-inline:9px;font-size:10px}
+.admin-shell .admin-analytics-page .analytics-period-label,.admin-shell .admin-analytics-page .analytics-filter-button,.admin-shell .admin-analytics-page .analytics-refresh-button{min-height:35px;padding:0 9px;font-size:10px;gap:6px}
+.admin-shell .admin-analytics-page .analytics-kpis{grid-template-columns:repeat(5,minmax(0,1fr));gap:9px}
+.admin-shell .admin-analytics-page .analytics-metric{min-height:94px;padding:11px 12px;gap:9px;align-items:center;justify-content:flex-start;flex-direction:row;border-radius:11px}
+.admin-shell .admin-analytics-page .analytics-metric .analytics-icon{width:36px;height:36px;border-radius:9px}
+.admin-shell .admin-analytics-page .analytics-metric>div{display:grid;gap:3px;min-width:0}
+.admin-shell .admin-analytics-page .analytics-metric small{font-size:11px;font-weight:600;line-height:1.4}
+.admin-shell .admin-analytics-page .analytics-metric strong{font-size:22px;font-weight:800;line-height:1.1}
+.admin-shell .admin-analytics-page .analytics-metric em{font-size:9px;line-height:1.4}
+.admin-shell .admin-analytics-page .analytics-growth{font-size:9px;gap:4px;flex-wrap:wrap}
+.admin-shell .admin-analytics-page .analytics-growth small{font-size:8px}
+.admin-shell .admin-analytics-page .analytics-top-grid{grid-template-columns:minmax(270px,.75fr) minmax(0,2.35fr);gap:11px;align-items:stretch}
+.admin-shell .admin-analytics-page .analytics-card{padding:13px;border-radius:12px}
+.admin-shell .admin-analytics-page .analytics-section-title{gap:8px;margin-bottom:10px}
+.admin-shell .admin-analytics-page .analytics-section-title .analytics-icon{width:31px;height:31px;border-radius:9px}
+.admin-shell .admin-analytics-page .analytics-section-title h2{font-size:13px;font-weight:750;line-height:1.4}
+.admin-shell .admin-analytics-page .analytics-section-title p{font-size:9px;line-height:1.45}
+.admin-shell .admin-analytics-page .analytics-trend,.admin-shell .admin-analytics-page .analytics-insights{min-height:245px}
+.admin-shell .admin-analytics-page .analytics-trend .admin-chart-legend{top:18px;gap:14px}
+.admin-shell .admin-analytics-page .analytics-trend .admin-chart-legend span,.admin-shell .admin-analytics-page .analytics-trend .admin-chart-label{font-size:9px}
+.admin-shell .admin-analytics-page .analytics-trend .admin-chart-legend i{width:8px;height:8px}
+.admin-shell .admin-analytics-page .analytics-trend .admin-trend-chart{max-height:210px}
+.admin-shell .admin-analytics-page .analytics-insight-list{gap:8px}
+.admin-shell .admin-analytics-page .analytics-insight-list>div{grid-template-columns:30px minmax(0,1fr) auto;gap:7px;padding:9px;align-items:center}
+.admin-shell .admin-analytics-page .analytics-insight-list .analytics-icon{width:28px;height:28px;border-radius:8px}
+.admin-shell .admin-analytics-page .analytics-insight-list>div>span:nth-child(2){display:grid;gap:2px;min-width:0}
+.admin-shell .admin-analytics-page .analytics-insight-list strong{font-size:10px;line-height:1.35}
+.admin-shell .admin-analytics-page .analytics-insight-list small{font-size:9px;line-height:1.35}
+.admin-shell .admin-analytics-page .analytics-insight-list b{font-size:13px;white-space:nowrap}
+.admin-shell .admin-analytics-page .analytics-breakdown-grid{grid-template-columns:repeat(3,minmax(0,1fr));gap:11px}
+.admin-shell .admin-analytics-page .analytics-breakdown-grid .analytics-card{min-height:185px}
+.admin-shell .admin-analytics-page .analytics-country-list{gap:12px;padding:4px 1px}
+.admin-shell .admin-analytics-page .analytics-country-list>div{grid-template-columns:minmax(64px,.75fr) minmax(45px,1.6fr) 36px;gap:8px;font-size:10px}
+.admin-shell .admin-analytics-page .analytics-country-list strong{font-size:10px}
+.admin-shell .admin-analytics-page .analytics-country-name>i{font-size:12px}
+.admin-shell .admin-analytics-page .analytics-donut-layout{grid-template-columns:minmax(0,1fr) 140px;gap:14px}
+.admin-shell .admin-analytics-page .analytics-donut-layout>.analytics-donut{width:132px;height:132px}
+.admin-shell .admin-analytics-page .analytics-donut strong{font-size:22px}
+.admin-shell .admin-analytics-page .analytics-donut small{font-size:9px}
+.admin-shell .admin-analytics-page .analytics-donut-layout li,.admin-shell .admin-analytics-page .analytics-donut-layout li strong{font-size:9px}
+.admin-shell .admin-analytics-page .analytics-funnel-list{gap:7px;padding:3px 0}
+.admin-shell .admin-analytics-page .analytics-funnel-list>div{gap:4px 8px;font-size:9px}
+.admin-shell .admin-analytics-page .analytics-funnel-list>div>i{height:18px;margin-inline:auto;clip-path:polygon(0 0,100% 0,88% 100%,12% 100%);max-width:100%}
+.admin-shell .admin-analytics-page .analytics-activity table{font-size:10px;min-width:580px}
+.admin-shell .admin-analytics-page .analytics-activity th{padding:8px 10px}
+.admin-shell .admin-analytics-page .analytics-activity td{padding:8px 10px}
+.admin-shell .admin-analytics-page .analytics-event-label{font-size:9px;min-height:21px}
+.admin-shell .admin-analytics-page .analytics-source-note{font-size:8px;line-height:1.5}
+@media(max-width:1250px){
+ .workspace-shell.admin-shell:has(.admin-analytics-page){grid-template-columns:224px minmax(0,1fr)}
+ .admin-shell .admin-analytics-page .analytics-kpis{grid-template-columns:repeat(3,minmax(0,1fr))}
+ .admin-shell .admin-analytics-page .analytics-toolbar{flex-wrap:wrap;align-items:flex-start}
+ .admin-shell .admin-analytics-page .analytics-controls{flex-wrap:wrap;justify-content:flex-start}
+ .admin-shell .admin-analytics-page .analytics-top-grid{grid-template-columns:minmax(220px,.9fr) minmax(0,1.8fr)}
+}
+@media(max-width:950px){
+ .admin-shell .admin-analytics-page .analytics-top-grid{grid-template-columns:minmax(0,1fr)}
+ .admin-shell .admin-analytics-page .analytics-breakdown-grid{grid-template-columns:repeat(2,minmax(0,1fr))}
+}
+@media(max-width:900px){
+ .workspace-shell.admin-shell:has(.admin-analytics-page),.workspace-shell.admin-shell:has(.admin-analytics-page)[data-sidebar-collapsed=true]{grid-template-columns:minmax(0,1fr)}
+}
+@media(max-width:620px){
+ .workspace-shell.admin-shell:has(.admin-analytics-page) main{padding:14px 11px 24px}
+ .admin-shell .admin-analytics-page{gap:10px}
+ .admin-shell .admin-analytics-page .analytics-toolbar{align-items:stretch}
+ .admin-shell .admin-analytics-page .analytics-controls{display:grid;grid-template-columns:minmax(0,1fr);width:100%}
+ .admin-shell .admin-analytics-page .analytics-periods{width:100%;justify-content:space-between}
+ .admin-shell .admin-analytics-page .analytics-periods button{flex:1;padding-inline:5px}
+ .admin-shell .admin-analytics-page .analytics-kpis{grid-template-columns:repeat(2,minmax(0,1fr));gap:7px}
+ .admin-shell .admin-analytics-page .analytics-metric{min-height:78px;padding:9px;gap:7px}
+ .admin-shell .admin-analytics-page .analytics-metric strong{font-size:18px}
+ .admin-shell .admin-analytics-page .analytics-breakdown-grid{grid-template-columns:minmax(0,1fr)}
+ .admin-shell .admin-analytics-page .analytics-donut-layout{grid-template-columns:minmax(0,1fr) 120px;gap:8px}
+ .admin-shell .admin-analytics-page .analytics-donut-layout>.analytics-donut{width:112px;height:112px}
+ .admin-shell .admin-analytics-page .analytics-refresh-button{width:100%}
+}
