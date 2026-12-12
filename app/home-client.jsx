@@ -13,7 +13,7 @@ import {NotificationBell,NotificationSettings,NotificationInbox,AdminNotificatio
 import {releaseOnLogout} from '../lib/notifications-client.mjs';
 import {ContactPage,BusinessPage,ToolsPage,CVBuilder} from './resource-pages';
 import {canAccessAdminPage} from '../lib/admin-permissions.mjs';
-import {AdminIcon,AdminDashboard,AdminAnalytics,AdminSources,AdminEligibility,AdminMatching,AdminHomepageCMS,AdminReports,AdminAudit,AdminQuality,AdminPermissions,AdminSystemHealth,AdminOpportunityTable} from './admin-console';
+import {AdminIcon,AdminDashboard,AdminSources,AdminEligibility,AdminMatching,AdminHomepageCMS,AdminReports,AdminAudit,AdminQuality,AdminPermissions,AdminSystemHealth,AdminOpportunityTable} from './admin-console';
 import AnalyticsDashboard from './analytics-dashboard';
 const url=process.env.NEXT_PUBLIC_SUPABASE_URL,key=process.env.NEXT_PUBLIC_SUPABASE_PUBLISHABLE_KEY;
 const db=url&&key?createClient(url,key):null;
