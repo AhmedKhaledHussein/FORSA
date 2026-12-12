@@ -1004,3 +1004,37 @@ html[data-theme=dark] .auth-google{background:#fff;color:#272331;border-color:#d
  .pb-nav-icon svg{width:clamp(19px,5vw,23px)!important;height:clamp(19px,5vw,23px)!important}
  .admin-shell .admin-stat-icon svg,.admin-shell .admin-nav-icon svg{width:20px!important;height:20px!important}
 }
+
+
+/* Profile controls: explicitly override legacy global button specificity.
+   Inactive tabs stay neutral; selected tab uses the semantic primary/on-primary pair. */
+html[data-theme] .profile-builder .pb-nav-item{
+ background:var(--surface-2)!important;
+ color:var(--fg)!important;
+ border-color:transparent!important;
+}
+html[data-theme] .profile-builder .pb-nav-item:hover{
+ background:var(--surface-hover,var(--surface-2))!important;
+ color:var(--fg)!important;
+}
+html[data-theme] .profile-builder .pb-nav-item.active{
+ background:var(--primary)!important;
+ color:var(--on-primary)!important;
+ border-color:var(--primary)!important;
+}
+html[data-theme] .profile-builder .pb-nav-item .pb-nav-icon{
+ color:var(--accent)!important;
+ background:transparent!important;
+}
+html[data-theme] .profile-builder .pb-nav-item.active .pb-nav-icon{
+ color:var(--on-primary)!important;
+}
+html[data-theme] .pb-avatar-edit{
+ background:var(--primary)!important;
+ color:var(--on-primary)!important;
+ border-color:var(--surface)!important;
+}
+html[data-theme] .pb-avatar-edit svg{
+ stroke:var(--on-primary)!important;
+ fill:none!important;
+}
