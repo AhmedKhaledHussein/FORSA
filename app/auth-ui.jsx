@@ -138,7 +138,7 @@ export default function AuthPanel({
             <span>{text(mode === 'update' ? 'New password' : 'Password', mode === 'update' ? 'كلمة المرور الجديدة' : 'كلمة المرور')}</span>
             <div className="auth-password-wrap">
               <input className="auth-input" type={showPassword ? 'text' : 'password'} autoComplete={mode === 'login' ? 'current-password' : 'new-password'} minLength={8} required value={password} onChange={event => setPassword(event.target.value)} placeholder={text('At least 8 characters', '8 أحرف على الأقل')}/>
-              <button className="auth-password-toggle" type="button" onClick={() => setShowPassword(value => !value)} aria-label={showPassword ? text('Hide password', 'إخفاء كلمة المرور') : text('Show password', 'إظهار كلمة المرور')}>{showPassword ? '◉' : '◎'}</button>
+              <button className="auth-password-toggle" type="button" onClick={() => setShowPassword(value => !value)} aria-label={showPassword ? text('Hide password', 'إخفاء كلمة المرور') : text('Show password', 'إظهار كلمة المرور')}><AdminIcon name={showPassword ? 'eye-off' : 'eye'} size={18}/></button>
             </div>
             {isSignup && password.length > 0 && <div className="auth-password-strength" aria-live="polite">
               <div className="auth-strength-track"><span style={{width: (strength * 25) + '%'}}/></div>
