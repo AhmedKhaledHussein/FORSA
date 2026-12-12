@@ -35,3 +35,12 @@ html[lang=ar] .brand{font-family:Tajawal,"Noto Sans Arabic",Tahoma,sans-serif}
 .footer-social-link--facebook:hover{background:#1877f2;border-color:#1877f2}
 .footer-social-link:focus-visible{outline:2px solid #b69cff;outline-offset:3px}
 @media(prefers-reduced-motion:reduce){.footer-social-link{transition:none}}
+
+/* Theme-aware global controls and overlays (desktop, mobile and installed PWA). */
+html[data-theme] body{background:var(--bg);color:var(--fg)}
+html[data-theme] header,html[data-theme] footer{background:var(--header);color:var(--fg);border-color:var(--line)}
+html[data-theme] button:focus-visible,html[data-theme] a:focus-visible{outline-color:var(--focus-ring,var(--accent))}
+html[data-theme] .overlay{background:color-mix(in srgb,var(--bg) 82%,transparent)}
+html[data-theme] .dialog{background:var(--surface);color:var(--fg);border-color:var(--line)}
+html[data-theme] .alert{background:var(--soft);border-color:var(--line);color:var(--fg)}
+html[data-theme] .alert.error{background:color-mix(in srgb,var(--danger) 12%,var(--surface));border-color:var(--danger)}
