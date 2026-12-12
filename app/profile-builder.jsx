@@ -247,8 +247,11 @@ export default function ProfileBuilder({ db, user, profile, onProfileUpdate, onC
     const saved=await runSave(async()=>{
       const payload={...data,user_id:user.id};
       if(table!=='profile_languages')payload.updated_at=new Date().toISOString();
-      const result=id?await db.from(table).update(payload).eq('id',id).eq('user_id',user.id):await db.from(table).insert(payload);
+      const result=id
+        ?await db.from(table).update(payload).eq('id',id).eq('user_id',user.id).select('id').maybeSingle()
+        :await db.from(table).insert(payload).select('id').single();
       if(result.error)throw result.error;
+      if(!result.data)throw new Error(t('This item could not be saved because it no longer exists.','تعذر حفظ هذا العنصر لأنه لم يعد موجودًا.'));
       const refreshed=await refreshCollections();
       await syncProfileFromCollections(refreshed);
     },t('Section saved successfully.','تم حفظ القسم بنجاح.'));
@@ -265,7 +268,9 @@ export default function ProfileBuilder({ db, user, profile, onProfileUpdate, onC
   async function deleteCollection(table,id,key){
     if(!window.confirm(t('Delete this item?','هل تريد حذف هذا العنصر؟')))return;
     const deleted=await runSave(async()=>{
-      const {error}=await db.from(table).delete().eq('id',id).eq('user_id',user.id);if(error)throw error;
+      const {data,error}=await db.from(table).delete().eq('id',id).eq('user_id',user.id).select('id').maybeSingle();
+      if(error)throw error;
+      if(!data)throw new Error(t('This item could not be deleted because it no longer exists.','تعذر حذف هذا العنصر لأنه لم يعد موجودًا.'));
       const refreshed=await refreshCollections();
       await syncProfileFromCollections(refreshed);
     },t('Item deleted.','تم حذف العنصر.'));
