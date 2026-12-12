@@ -358,7 +358,7 @@ export default function ProfileBuilder({ db, user, profile, onProfileUpdate, onC
       <div className="pb-hero-main">
         <div className="pb-avatar-wrap">
           {avatarUrl?<img src={avatarUrl} alt={t('Profile picture','الصورة الشخصية')}/>:<span>{(draft.full_name||user?.email||'F').trim().charAt(0).toUpperCase()}</span>}
-          <label className="pb-avatar-edit" title={t('Change profile picture','تغيير الصورة الشخصية')}>＋<input type="file" accept="image/jpeg,image/png,image/webp" onChange={event=>runSave(()=>uploadAsset('avatar',event.target.files?.[0]),t('Profile picture updated.','تم تحديث الصورة الشخصية.'))}/></label>
+          <label className="pb-avatar-edit" title={t('Change profile picture','تغيير الصورة الشخصية')}><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M12 5v14M5 12h14"/></svg><input type="file" accept="image/jpeg,image/png,image/webp" onChange={event=>runSave(()=>uploadAsset('avatar',event.target.files?.[0]),t('Profile picture updated.','تم تحديث الصورة الشخصية.'))}/></label>
         </div>
         <div className="pb-hero-copy">
           <span className="pb-eyebrow">{t('YOUR PROFESSIONAL PROFILE','ملفك المهني')}</span>
