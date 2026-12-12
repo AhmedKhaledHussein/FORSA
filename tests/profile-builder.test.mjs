@@ -15,6 +15,9 @@ test('profile save actions report success or failure explicitly', () => {
 test('failed collection saves do not clear the active form', () => {
   assert.match(builder, /const saved=await runSave\([\s\S]*?if\(!saved\)return;/);
   assert.match(builder, /const deleted=await runSave\([\s\S]*?if\(!deleted\)return;/);
+  assert.ok(builder.includes(".select('id').maybeSingle()"));
+  assert.ok(builder.includes("if(!result.data)throw new Error"));
+  assert.ok(builder.includes("if(!data)throw new Error"));
 });
 
 test('public profile identity is included only when overview is selected', () => {
