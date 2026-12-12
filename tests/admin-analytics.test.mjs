@@ -71,3 +71,10 @@ test('reference toolbar places the date range before quick period choices and ke
   assert.ok(analytics.includes('activity.rows.slice(0, 3)'));
   assert.ok(pageCss.includes('.analytics-title h1{font-size:clamp(21px,1.7vw,24px)'));
 });
+
+
+test('analytics title includes the compact breadcrumb used in the reference header', () => {
+  assert.ok(analytics.includes("analytics-breadcrumb"));
+  assert.ok(analytics.includes("t('Dashboard', 'لوحة المتابعة')"));
+  assert.ok(pageCss.includes('padding-inline:18px 36px'));
+});
