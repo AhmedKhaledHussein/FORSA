@@ -14,6 +14,7 @@ import {releaseOnLogout} from '../lib/notifications-client.mjs';
 import {ContactPage,BusinessPage,ToolsPage,CVBuilder} from './resource-pages';
 import {canAccessAdminPage} from '../lib/admin-permissions.mjs';
 import {AdminIcon,AdminDashboard,AdminAnalytics,AdminSources,AdminEligibility,AdminMatching,AdminHomepageCMS,AdminReports,AdminAudit,AdminQuality,AdminPermissions,AdminSystemHealth,AdminOpportunityTable} from './admin-console';
+import AnalyticsDashboard from './analytics-dashboard';
 const url=process.env.NEXT_PUBLIC_SUPABASE_URL,key=process.env.NEXT_PUBLIC_SUPABASE_PUBLISHABLE_KEY;
 const db=url&&key?createClient(url,key):null;
 const cats=['scholarship','internship','job','course','program','competition'];
@@ -251,7 +252,7 @@ export default function Home({initialPath='/'}){
  {user&&page==='notifications'&&<><NotificationInbox key={user.id} db={db} user={user} t={t} pwa={pwa} inbox={inbox} navigate={navigateNotification}/><section className="panel"><h2>{t('Upcoming deadlines','المواعيد القادمة')}</h2>{prefs.deadline_reminders?cards(active.filter(o=>o.deadline_at&&Date.parse(o.deadline_at)-Date.now()<=7*86400000&&(hasSaved(o.id)||apps.some(a=>a.opportunity_id===o.id)))):<p>{t('Deadline reminders disabled.','تنبيهات المواعيد متوقفة.')}</p>}</section></>}
  {user&&adminArea&&!allowed&&<div className="empty"><h2>{t('Access denied','غير مصرح بالدخول')}</h2><p>{t('Your account does not have permission to open this section. Contact the Super Admin if you need access.','حسابك لا يملك صلاحية فتح هذا القسم. تواصل مع المدير الأعلى إذا كنت تحتاج إلى الوصول.')}</p><button className="secondary" onClick={()=>go('admin')}>{t('Back to overview','العودة للنظرة العامة')}</button></div>}
  {user&&admin&&allowed&&page==='admin'&&<AdminDashboard db={db} user={user} t={t} ar={ar} go={go} onAddOpportunity={canAdminPage('admin-opportunities')?()=>newOpportunity('admin-opportunities'):null} role={role} canAccess={canAdminPage} onConnection={setAdminConnection}/>}
- {user&&admin&&allowed&&page==='admin-analytics'&&<AdminAnalytics db={db} user={user} t={t} ar={ar} go={go}/>}
+ {user&&admin&&allowed&&page==='admin-analytics'&&<AnalyticsDashboard db={db} user={user} t={t} ar={ar} go={go} canAccess={canAdminPage}/>}
  {user&&admin&&allowed&&page==='admin-quality'&&<AdminQuality db={db} user={user} t={t} ar={ar} go={go}/>}
  {user&&admin&&allowed&&page==='admin-matching'&&<AdminMatching db={db} user={user} t={t} ar={ar}/>}
  {user&&admin&&allowed&&page==='admin-eligibility'&&<AdminEligibility db={db} user={user} t={t} ar={ar} opportunities={ops} onRefresh={()=>refresh(user.id)}/>}
