@@ -3,6 +3,7 @@
 import { useCallback, useEffect, useMemo, useState } from 'react';
 import countries from '../data/countries.json' with { type: 'json' };
 import taxonomy from '../data/profile-taxonomy.json' with { type: 'json' };
+import { AdminIcon } from './admin-console';
 
 const emptyEducation = { institution_name:'', institution_name_en:'', institution_country_code:'', institution_source_id:'', institution_classification:'', institution_ownership:'', degree_level:'', degree_other:'', field_of_study:'', start_year:'', end_year:'', is_current:false, grade:'', description:'' };
 const emptyExperience = { experience_type:'job', role_title:'', organization_name:'', location:'', employment_type:'', start_date:'', end_date:'', is_current:false, description:'', skills_used:[] };
@@ -12,7 +13,7 @@ const emptySocial = { platform:'linkedin', label:'', url:'' };
 const emptySuggestion = { name:'', country_code:'EG', city:'', institution_type:'university', ownership:'unknown', website:'', notes:'' };
 const defaultSkills = ['Communication','Problem Solving','Teamwork','Leadership','Research','Python','JavaScript','SQL','Data Analysis','Project Management','Critical Thinking','Microsoft Excel'];
 const sectionDefinitions = [
-  ['overview','Overview','نظرة عامة','◉'],['education','Education','التعليم','▤'],['experience','Experience','الخبرات','▣'],['skills','Skills','المهارات','✳'],['projects','Projects','المشاريع','▦'],['certifications','Certificates','الشهادات','◇'],['languages','Languages','اللغات','文'],['links','Social links','الحسابات والروابط','↗'],['preferences','Career goals','الأهداف المهنية','◎'],['privacy','Privacy & sharing','الخصوصية والمشاركة','◈']
+  ['overview','Overview','نظرة عامة','target'],['education','Education','التعليم','graduation'],['experience','Experience','الخبرات','briefcase'],['skills','Skills','المهارات','spark'],['projects','Projects','المشاريع','layers'],['certifications','Certificates','الشهادات','check-circle'],['languages','Languages','اللغات','language'],['links','Social links','الحسابات والروابط','external'],['preferences','Career goals','الأهداف المهنية','sliders'],['privacy','Privacy & sharing','الخصوصية والمشاركة','shield']
 ];
 const createProfileSlug = (name,userId) => { const base=String(name||'member').normalize('NFKD').replace(/[\u0300-\u036f]/g,'').toLowerCase().replace(/[^a-z0-9]+/g,'-').replace(/^-|-$/g,'')||'member'; return base+'-'+String(userId||'').replace(/-/g,'').slice(0,6); };
 const userTypeLabel = (value, ar) => taxonomy.userTypes.find(item=>item.value===value)?.[ar?'ar':'en'] || value || '';
@@ -371,7 +372,7 @@ export default function ProfileBuilder({ db, user, profile, onProfileUpdate, onC
 
     <div className="pb-workspace">
       <aside className="pb-sidebar" aria-label={t('Profile sections','أقسام الملف')}>
-        {sectionDefinitions.map(([key,en,arLabel,icon])=><button type="button" key={key} className={`pb-nav-item ${activeSection===key?'active':''}`} onClick={()=>{setActiveSection(key);setMessage('')}}><span className="pb-nav-icon">{icon}</span><span>{t(en,arLabel)}</span>{sectionCounts[key]>0&&<small>{sectionCounts[key]}</small>}</button>)}
+        {sectionDefinitions.map(([key,en,arLabel,icon])=><button type="button" key={key} className={`pb-nav-item ${activeSection===key?'active':''}`} onClick={()=>{setActiveSection(key);setMessage('')}}><span className="pb-nav-icon" aria-hidden="true"><AdminIcon name={icon} size={18}/></span><span>{t(en,arLabel)}</span>{sectionCounts[key]>0&&<small>{sectionCounts[key]}</small>}</button>)}
         <div className="pb-sidebar-note"><strong>{t('Your next step','خطوتك القادمة')}</strong><p>{t('Add your skills and projects to improve opportunity matching.','أضف مهاراتك ومشاريعك لتحسين ترشيحات الفرص.')}</p></div>
       </aside>
 
