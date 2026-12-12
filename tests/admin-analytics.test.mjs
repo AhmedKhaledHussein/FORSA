@@ -34,7 +34,7 @@ test('provider acceptance is not presented as confirmed end-user delivery', () =
 });
 test('trend chart uses smooth bezier curves and gradient areas', () => {
   assert.ok(admin.includes('const linePath=k=>'));
-  assert.ok(admin.includes(' C '+ 'middle'));
+  assert.ok(admin.includes("return path+' C '+middle"));
   assert.ok(admin.includes('linearGradient'));
   assert.ok(admin.includes('areaPath(k)'));
 });
