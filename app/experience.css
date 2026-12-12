@@ -913,3 +913,65 @@ html[data-theme=dark] .hero-banner{box-shadow:0 24px 70px rgba(0,0,0,.32)}
 .forsa-public-profile{--fpp-line:var(--line);width:min(920px,calc(100% - 32px));margin:0 auto;padding:28px 0 48px;color:var(--fg)}.fpp-brand{display:flex;align-items:center;justify-content:space-between;padding:0 0 22px;border-bottom:1px solid var(--line)}.fpp-brand img{width:112px;height:auto;max-height:36px;object-fit:contain}.fpp-brand span,.fpp-eyebrow{font-size:9px;letter-spacing:.16em;color:var(--muted);font-weight:700}.fpp-hero{display:grid;grid-template-columns:88px 1fr;gap:20px;align-items:start;padding:32px 0;border-bottom:1px solid var(--line)}.fpp-avatar{width:88px;height:88px;display:grid;place-items:center;border-radius:50%;background:var(--surface-2);border:1px solid var(--line);font-size:32px;font-weight:700;color:var(--accent)}.fpp-hero h1{margin:8px 0 4px;font-size:clamp(26px,4vw,38px);letter-spacing:-.04em}.fpp-hero h2{margin:0;font-size:15px;font-weight:600;color:var(--muted)}.fpp-meta{margin:12px 0;color:var(--muted);font-size:11px}.fpp-summary{max-width:700px;white-space:pre-wrap;line-height:1.8;font-size:13px}.fpp-section{padding:24px 0;border-bottom:1px solid var(--line)}.fpp-section h3{margin:0 0 16px;font-size:17px}.fpp-record{padding:13px 0;border-top:1px solid var(--line)}.fpp-record:first-of-type{border-top:0}.fpp-record strong,.fpp-project strong{font-size:13px}.fpp-record p,.fpp-project p{margin:6px 0;color:var(--muted);font-size:11px;line-height:1.7;white-space:pre-wrap}.fpp-record small,.fpp-project small{display:block;color:var(--muted);font-size:10px}.fpp-record>a,.fpp-links a,.fpp-footer a{color:var(--accent);font-size:11px;text-decoration:none}.fpp-skill-list,.fpp-tags,.fpp-links{display:flex;gap:8px;flex-wrap:wrap}.fpp-skill-list>span,.fpp-tags>span{display:inline-flex;align-items:center;gap:8px;padding:8px 11px;border:1px solid var(--line);border-radius:999px;background:var(--surface-2);font-size:11px}.fpp-skill-list>span.featured{border-color:var(--accent)}.fpp-skill-list small{color:var(--muted);font-size:9px}.fpp-project-grid{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:12px}.fpp-project{padding:14px;border:1px solid var(--line);border-radius:12px;background:var(--surface-2)}.fpp-project>img{width:100%;max-height:170px;object-fit:cover;border-radius:8px;margin-bottom:10px}.fpp-tags{margin:10px 0}.fpp-tags>span{font-size:9px;padding:5px 8px}.fpp-footer{display:flex;justify-content:space-between;gap:12px;flex-wrap:wrap;padding:20px 0;color:var(--muted);font-size:10px}.fpp-empty,.fpp-loading{min-height:60vh;display:grid;align-content:center;justify-items:center;text-align:center;gap:12px}.fpp-empty img{width:52px}.fpp-empty h1{font-size:22px}.fpp-empty p{color:var(--muted)}.fpp-empty a{color:var(--accent)}
 @media(max-width:640px){.pb-privacy-options{grid-template-columns:1fr}.forsa-public-profile{width:min(100% - 24px,920px);padding-top:16px}.fpp-hero{grid-template-columns:60px 1fr;gap:12px;padding:22px 0}.fpp-avatar{width:60px;height:60px;font-size:23px}.fpp-project-grid{grid-template-columns:1fr}.fpp-brand img{width:92px}}
 .match-explanation{margin:18px 0;padding:16px;border:1px solid var(--line);border-radius:14px;background:var(--surface-2)}.match-explanation-head{display:flex;align-items:center;justify-content:space-between;gap:12px}.match-explanation-head>div{display:grid;gap:5px}.match-explanation-head>div>b{font-size:14px}.match-explanation-head>div>small,.match-explanation>p{font-size:10px;color:var(--muted);line-height:1.6}.match-explanation-head>strong{font-size:25px;color:var(--accent);white-space:nowrap}.match-explanation-head>strong>small{font-size:10px;color:var(--muted)}.match-explanation-grid{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:12px 18px;margin:16px 0}.match-explanation-item>div{display:flex;justify-content:space-between;gap:8px;margin-bottom:6px;font-size:10px}.match-explanation-item>div>b{font-variant-numeric:tabular-nums}.match-explanation-track{height:5px;display:block;border-radius:99px;background:var(--line);overflow:hidden}.match-explanation-track i{height:100%;display:block;border-radius:99px;background:var(--accent)}.match-explanation-checks{display:grid;gap:7px;padding-top:12px;border-top:1px solid var(--line)}.match-explanation-checks>div{display:flex;justify-content:space-between;gap:12px;font-size:10px}.match-state-met{color:#16a36a}.match-state-unmet{color:#d65b5b}.match-state-unknown{color:var(--muted)}.match-explanation>p{margin:12px 0 0}@media(max-width:520px){.match-explanation-grid{grid-template-columns:1fr}}
+
+
+/* Unified appearance tokens: keep controls and secondary surfaces in sync with the selected theme. */
+html[data-theme=light]{
+ --control-bg:#FFFFFF;--control-border:#DED5EB;--control-text:#241B32;
+ --surface-raised:#FFFFFF;--surface-hover:#F3EEFB;--focus-ring:#7041D8;
+ --danger:#B42348;--success:#137A55;--warning:#966018;
+}
+html[data-theme=dark]{
+ --control-bg:#15131D;--control-border:#393149;--control-text:#F5F2FF;
+ --surface-raised:#191722;--surface-hover:#211C2D;--focus-ring:#B99AFF;
+ --danger:#FF8AA8;--success:#6ED6A8;--warning:#EBC77D;
+}
+html[data-theme] :is(input,select,textarea){
+ background:var(--control-bg);color:var(--control-text);border-color:var(--control-border);
+}
+html[data-theme] :is(input,select,textarea)::placeholder{color:var(--muted);opacity:.78}
+html[data-theme] :is(input,select,textarea):focus-visible{
+ outline:2px solid var(--focus-ring);outline-offset:2px;border-color:var(--focus-ring);
+}
+html[data-theme] :is(.panel,.pb-card,.pb-sidebar,.pb-completion,.pb-institution-results,.nav-popover){
+ color:var(--fg);
+}
+html[data-theme] .pb-avatar-edit{
+ right:auto;inset-inline-end:-3px;width:34px;height:34px;font-size:0;
+}
+html[data-theme] .pb-avatar-edit svg{width:19px;height:19px;display:block;stroke:currentColor;stroke-width:1.8;stroke-linecap:round}
+html[dir=rtl] .pb-avatar-edit{left:auto;right:auto;inset-inline-end:-3px}
+@media(max-width:820px){
+ .pb-sidebar{align-items:stretch}
+ .pb-nav-item{gap:10px;min-height:58px;padding:8px 13px}
+ .pb-nav-icon{width:38px;height:38px;flex-basis:38px;border-radius:11px;background:var(--surface-2);border:1px solid var(--line)}
+ .pb-nav-icon svg{width:22px;height:22px;stroke-width:1.8}
+}
+@media(max-width:600px){
+ .pb-nav-item{min-height:54px;padding:7px 11px;font-size:12px}
+ .pb-nav-icon{width:36px;height:36px;flex-basis:36px}
+ .pb-nav-icon svg{width:21px;height:21px}
+}
+
+/* Authentication pages now follow the same dark/light semantic palette as the rest of FORSA. */
+html[data-theme] .auth-experience{background:var(--surface);border-color:var(--line);color:var(--fg)}
+html[data-theme] .auth-visual{
+ background:radial-gradient(ellipse at 18% 18%,color-mix(in srgb,var(--accent) 25%,transparent),transparent 48%),
+ radial-gradient(ellipse at 100% 90%,color-mix(in srgb,var(--primary) 22%,transparent),transparent 55%),
+ linear-gradient(150deg,var(--surface-2),var(--bg));color:var(--fg)
+}
+html[data-theme] .auth-visual-copy h2,html[data-theme] .auth-visual-brand{color:var(--fg)}
+html[data-theme] .auth-visual-copy p,html[data-theme] .auth-visual-points>div{color:var(--muted)}
+html[data-theme] .auth-point-icon{border-color:var(--line);background:var(--soft);color:var(--accent)}
+html[data-theme] .auth-visual-orb{border-color:color-mix(in srgb,var(--accent) 28%,transparent)}
+html[data-theme] .auth-form-panel{background:var(--surface);color:var(--fg)}
+html[data-theme] .auth-form-heading h1{color:var(--fg)}
+html[data-theme] .auth-form-heading p,html[data-theme] .auth-divider{color:var(--muted)}
+html[data-theme] .auth-divider:before,html[data-theme] .auth-divider:after{background:var(--line)}
+html[data-theme] .auth-field{color:var(--fg)}
+html[data-theme] .auth-input{background:var(--control-bg);border-color:var(--control-border);color:var(--control-text)}
+html[data-theme] .auth-input:focus{border-color:var(--focus-ring);box-shadow:0 0 0 3px color-mix(in srgb,var(--focus-ring) 18%,transparent)}
+html[data-theme] .auth-step-label,html[data-theme] .auth-kicker,html[data-theme] .auth-text-link{color:var(--accent)}
+html[data-theme] .auth-terms,html[data-theme] .auth-support,html[data-theme] .auth-forgot{color:var(--muted)}
+html[data-theme=light] .auth-google{background:#fff;color:#272331;border-color:#dedbe6}
+html[data-theme=dark] .auth-google{background:#fff;color:#272331;border-color:#dedbe6}
