@@ -87,7 +87,7 @@ export default function SocialFollowModal() {
           <span>FORSA <b>فرصة</b></span>
         </div>
 
-        <div className="forsa-social-orbit" aria-hidden="true"><span>✦</span></div>
+        <div className="forsa-social-orbit" aria-hidden="true"><img src="/brand/symbol.svg" alt="" /></div>
         <p className="forsa-social-eyebrow">{isArabic ? 'كن جزءًا من مجتمع فرصة' : 'BE PART OF THE FORSA COMMUNITY'}</p>
         <h2 id="forsa-social-title">
           {isArabic ? 'فرصتك القادمة تبدأ من هنا' : 'Your next opportunity starts here'}
@@ -113,7 +113,7 @@ export default function SocialFollowModal() {
                 <strong>{social.label}</strong>
                 <small>{social.handle}</small>
               </span>
-              <span className="forsa-social-arrow" aria-hidden="true">↗</span>
+              <span className="forsa-social-arrow" aria-hidden="true"><svg viewBox="0 0 24 24"><path d="M7 17 17 7M8 7h9v9" fill="none" stroke="currentColor" strokeWidth="1.8" strokeLinecap="round" strokeLinejoin="round" /></svg></span>
             </a>
           ))}
         </div>
