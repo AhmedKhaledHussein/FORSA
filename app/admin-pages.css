@@ -594,3 +594,17 @@ html[data-theme] .admin-shell:has(.admin-analytics-page)[data-sidebar-collapsed=
  .admin-shell .admin-analytics-page .analytics-donut-layout>.analytics-donut{width:112px;height:112px}
  .admin-shell .admin-analytics-page .analytics-refresh-button{width:100%}
 }
+
+
+/* Final alignment details from the supplied RTL dashboard reference. */
+.workspace-shell.admin-shell:has(.admin-analytics-page) main{padding-top:20px}
+html[dir=rtl] .workspace-shell.admin-shell:has(.admin-analytics-page) main{padding-inline:18px 36px}
+html[dir=ltr] .workspace-shell.admin-shell:has(.admin-analytics-page) main{padding-inline:36px 18px}
+.admin-shell .admin-analytics-page .analytics-breadcrumb{display:flex;align-items:center;gap:5px;margin:0 0 3px;color:var(--admin-muted);font-size:9px;line-height:1.2}
+.admin-shell .admin-analytics-page .analytics-breadcrumb svg{flex:none;opacity:.75}
+.admin-shell .admin-analytics-page .analytics-title-copy{display:grid;gap:0;min-width:0}
+.admin-shell .admin-analytics-page .analytics-title h1{margin-bottom:3px}
+@media(max-width:620px){
+ .workspace-shell.admin-shell:has(.admin-analytics-page) main{padding-top:14px;padding-inline:11px}
+ .admin-shell .admin-analytics-page .analytics-breadcrumb{font-size:8px}
+}
