@@ -89,7 +89,7 @@ function StatCard({icon,label,value,detail,tone='violet',onClick}){return <butto
 function Notice({kind='info',children}){return <div className={'admin-notice '+kind}>{children}</div>}
 function EmptyState({icon='grid',title,description}){return <div className="admin-empty"><AdminIcon name={icon} size={28}/><strong>{title}</strong>{description&&<p>{description}</p>}</div>}
 function BarList({items=[],ar=false}){const max=Math.max(1,...items.map(x=>Number(x.count)||0));return <div className="admin-bar-list">{items.length?items.slice(0,8).map((x,i)=><div className="admin-bar-row" key={x.label||i}><div><span>{x.label||'—'}</span><b>{fmt(x.count,ar)}</b></div><i><span style={{width:((Number(x.count)||0)/max*100)+'%'}}/></i></div>):<EmptyState icon="chart" title={ar?'لا توجد بيانات كافية':'Not enough data yet'}/>}</div>}
-function TrendChart({rows=[],ar=false,series=['users','opportunities','applications']}){
+export function TrendChart({rows=[],ar=false,series=['users','opportunities','applications']}){
  const id=useId(),[hover,setHover]=useState(null);
  const keys=series, palette={users:'#a75af8',opportunities:'#d7a653',applications:'#677cff'},colors=keys.map(key=>palette[key]);
  const max=Math.max(1,...rows.flatMap(r=>keys.map(k=>Number(r[k])||0)));

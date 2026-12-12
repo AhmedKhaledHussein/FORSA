@@ -33,6 +33,7 @@ test('provider acceptance is not presented as confirmed end-user delivery', () =
   assert.ok(analytics.includes('Provider acceptance is not proof of end-user delivery'));
 });
 test('trend chart uses smooth bezier curves and gradient areas', () => {
+  assert.ok(admin.includes('export function TrendChart({rows=[]'));
   assert.ok(admin.includes('const linePath=k=>'));
   assert.ok(admin.includes("return path+' C '+middle"));
   assert.ok(admin.includes('linearGradient'));
