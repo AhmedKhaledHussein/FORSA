@@ -1,5 +1,7 @@
 const CACHE='forsa-static-__BUILD_VERSION__';
 const FALLBACK='/offline.html';
+// Local development: Next.js reuses static chunk URLs while their contents change, so never cache there.
+const DEV_HOST=['localhost','127.0.0.1','[::1]'].includes(self.location.hostname)||self.location.hostname.endsWith('.localhost');
 const PRELOAD=[FALLBACK,'/brand/symbol.svg','/brand/symbol-light.svg','/pwa/icon-dark-192.png','/pwa/notification-badge.png','/pwa/notification-icon.png'];
 function validStaticResponse(path,response){
  if(!response.ok||response.redirected||response.type!=='basic'||/private|no-store/i.test(response.headers.get('Cache-Control')||''))return false;
@@ -13,6 +15,7 @@ function validStaticResponse(path,response){
  return false;
 }
 self.addEventListener('install',event=>event.waitUntil((async()=>{
+ if(DEV_HOST){await self.skipWaiting();return}
  const cache=await caches.open(CACHE);
  for(const path of PRELOAD){
   const request=new Request(path,{cache:'reload',credentials:'same-origin',redirect:'error'});
@@ -22,11 +25,11 @@ self.addEventListener('install',event=>event.waitUntil((async()=>{
   await cache.put(request,response);
  }
 })()));
-self.addEventListener('activate',event=>event.waitUntil((async()=>{for(const name of await caches.keys())if(name.startsWith('forsa-static-')&&name!==CACHE)await caches.delete(name);await self.clients.claim()})()));
+self.addEventListener('activate',event=>event.waitUntil((async()=>{for(const name of await caches.keys())if(name.startsWith('forsa-static-')&&(DEV_HOST||name!==CACHE))await caches.delete(name);await self.clients.claim()})()));
 self.addEventListener('message',event=>{if(event.data?.type==='ACTIVATE_UPDATE')self.skipWaiting()});
 self.addEventListener('fetch',event=>{
  const request=event.request,url=new URL(request.url);
- if(request.method!=='GET'||url.origin!==self.location.origin)return;
+ if(DEV_HOST||request.method!=='GET'||url.origin!==self.location.origin)return;
  // Never cache API, personalized pages, auth, RSC responses, CVs or sessions.
  if(request.mode==='navigate'){event.respondWith(fetch(request).catch(async()=>await caches.match(FALLBACK)||new Response('Offline',{status:503,headers:{'Content-Type':'text/plain'}})));return}
  if(!(/^\/(?:brand|pwa)\/[a-z0-9._-]+$/i.test(url.pathname)||url.pathname.startsWith('/_next/static/'))||url.search||request.headers.has('authorization')||request.headers.has('RSC'))return;
