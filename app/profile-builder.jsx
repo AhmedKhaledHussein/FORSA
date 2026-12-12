@@ -200,9 +200,14 @@ export default function ProfileBuilder({ db, user, profile, onProfileUpdate, onC
 
   async function runSave(action,success){
     setSaving(true);setMessage('');
-    try{await action();setMessage(success||t('Saved successfully.','تم الحفظ بنجاح.'));}
-    catch(error){setMessage(error?.message||t('Something went wrong. Please try again.','حدث خطأ. حاول مرة أخرى.'));}
-    finally{setSaving(false)}
+    try{
+      await action();
+      setMessage(success||t('Saved successfully.','تم الحفظ بنجاح.'));
+      return true;
+    }catch(error){
+      setMessage(error?.message||t('Something went wrong. Please try again.','حدث خطأ. حاول مرة أخرى.'));
+      return false;
+    }finally{setSaving(false)}
   }
 
   async function saveOverview(event){event?.preventDefault();await runSave(async()=>{
@@ -239,7 +244,7 @@ export default function ProfileBuilder({ db, user, profile, onProfileUpdate, onC
   }
 
   async function saveCollection(table,data,id='',collectionKey=''){
-    await runSave(async()=>{
+    const saved=await runSave(async()=>{
       const payload={...data,user_id:user.id};
       if(table!=='profile_languages')payload.updated_at=new Date().toISOString();
       const result=id?await db.from(table).update(payload).eq('id',id).eq('user_id',user.id):await db.from(table).insert(payload);
@@ -247,6 +252,7 @@ export default function ProfileBuilder({ db, user, profile, onProfileUpdate, onC
       const refreshed=await refreshCollections();
       await syncProfileFromCollections(refreshed);
     },t('Section saved successfully.','تم حفظ القسم بنجاح.'));
+    if(!saved)return;
     if(collectionKey==='education'){setEducationForm(emptyEducation);setEducationEditId('')}
     if(collectionKey==='experience'){setExperienceForm(emptyExperience);setExperienceEditId('')}
     if(collectionKey==='projects'){setProjectForm(emptyProject);setProjectEditId('')}
@@ -258,11 +264,12 @@ export default function ProfileBuilder({ db, user, profile, onProfileUpdate, onC
 
   async function deleteCollection(table,id,key){
     if(!window.confirm(t('Delete this item?','هل تريد حذف هذا العنصر؟')))return;
-    await runSave(async()=>{
+    const deleted=await runSave(async()=>{
       const {error}=await db.from(table).delete().eq('id',id).eq('user_id',user.id);if(error)throw error;
       const refreshed=await refreshCollections();
       await syncProfileFromCollections(refreshed);
     },t('Item deleted.','تم حذف العنصر.'));
+    if(!deleted)return;
     if(key==='education'){setEducationForm(emptyEducation);setEducationEditId('')}
     if(key==='experience'){setExperienceForm(emptyExperience);setExperienceEditId('')}
     if(key==='projects'){setProjectForm(emptyProject);setProjectEditId('')}
