@@ -5,7 +5,6 @@ import {evaluate as evaluateMatch,WEIGHTS} from '../lib/matching.mjs';
 import {paths,categoryPaths,authPaths,resolveRoute} from '../lib/routes.mjs';
 import {HomeOrder,CatalogEditor,HomepageEditor,UserDirectory} from './workspace-tools';
 import {AppearanceMenu,AccountMenu,useScrollReveal,modes,Icon} from './navigation-ui';
-import OpportunityEditor from './opportunity-editor';
 import About from './about-page';
 import AuthPanel from './auth-ui';
 import {usePwa,InstallButton,PwaNotices,MobileDock} from './pwa-ui';
@@ -13,10 +12,17 @@ import {NotificationBell,NotificationSettings,NotificationInbox,NotificationOnbo
 import {releaseOnLogout} from '../lib/notifications-client.mjs';
 import {ContactPage,BusinessPage,ToolsPage,CVBuilder} from './resource-pages';
 import {canAccessAdminPage} from '../lib/admin-permissions.mjs';
-import {AdminIcon,AdminDashboard,AdminSources,AdminEligibility,AdminMatching,AdminHomepageCMS,AdminAudit,AdminQuality,AdminPermissions,AdminSystemHealth,AdminOpportunityTable} from './admin-console';
-import AnalyticsDashboard from './analytics-dashboard';
-import ReportsCenter from './reports-center';
-import NotificationCenter from './notification-center';
+import dynamic from 'next/dynamic';
+import {AdminIcon} from './admin-icon';
+// Admin-only screens load on demand so public visitors never download them.
+const adminPart=name=>dynamic(()=>import('./admin-console').then(m=>m[name]),{loading:()=><div className="progress" role="status" aria-label="Loading"/>});
+const AdminDashboard=adminPart('AdminDashboard'),AdminSources=adminPart('AdminSources'),AdminEligibility=adminPart('AdminEligibility'),AdminMatching=adminPart('AdminMatching'),AdminHomepageCMS=adminPart('AdminHomepageCMS'),AdminAudit=adminPart('AdminAudit'),AdminQuality=adminPart('AdminQuality'),AdminPermissions=adminPart('AdminPermissions'),AdminSystemHealth=adminPart('AdminSystemHealth'),AdminOpportunityTable=adminPart('AdminOpportunityTable');
+const AnalyticsDashboard=dynamic(()=>import('./analytics-dashboard'));
+const ReportsCenter=dynamic(()=>import('./reports-center'));
+const NotificationCenter=dynamic(()=>import('./notification-center'));
+const OpportunityEditor=dynamic(()=>import('./opportunity-editor'));
+const OpportunityImport=dynamic(()=>import('./opportunity-import'));
+const LegalPage=dynamic(()=>import('./legal-pages'));
 const url=process.env.NEXT_PUBLIC_SUPABASE_URL,key=process.env.NEXT_PUBLIC_SUPABASE_PUBLISHABLE_KEY;
 const db=url&&key?createClient(url,key):null;
 const cats=['scholarship','internship','job','course','program','competition'];
@@ -33,7 +39,7 @@ function HomeRail({children,label}){const id=React.useId();function move(directi
 export default function Home({initialPath='/'}){
  const initial=resolveRoute(initialPath);
  const [ar,A]=useState(false),[page,P]=useState(initial.page),[user,U]=useState(null),[admin,AD]=useState(false),[profile,PR]=useState(blankProfile),[ops,O]=useState([]),[saved,S]=useState([]),[apps,AP]=useState([]),[audit,AU]=useState([]),[busy,B]=useState(true),[notice,N]=useState(''),[error,E]=useState(''),[query,Q]=useState(initial.query||''),[category,C]=useState(initial.category||''),[country,CO]=useState(initial.country||''),[selected,SEL]=useState(null),[mode,M]=useState(initial.mode||'login'),[email,EM]=useState(''),[password,PW]=useState(''),[draft,D]=useState(empty),[editing,ED]=useState(null),[confirmed,CF]=useState(false),[firstName,FN]=useState(''),[lastName,LN]=useState(''),[otp,OTP]=useState(''),[oauthPending,setOAuthPending]=useState(false);
- const [opportunityEditor,setOpportunityEditor]=useState(null);
+ const [opportunityEditor,setOpportunityEditor]=useState(null);const [importOpen,setImportOpen]=useState(false);
  const [expandedAdminGroup,setExpandedAdminGroup]=useState(null);
  const pwa=usePwa();
  const [languageReady,setLanguageReady]=useState(false);const localeSyncRef=useRef('');
@@ -243,9 +249,11 @@ export default function Home({initialPath='/'}){
     {page!=='admin-review'&&<div className="admin-page-heading">
      <div><h1>{page==='admin-courses'?t('Course opportunities','فرص الدورات'):t('All opportunities','كل الفرص')}</h1></div>
      {canAdminPage('admin-opportunities')&&<div className="admin-heading-actions">
+      <button type="button" className="admin-button secondary" onClick={()=>setImportOpen(true)}><AdminIcon name="download"/>{t('Import CSV','استيراد CSV')}</button>
       <button type="button" className="admin-button primary" onClick={()=>newOpportunity()}><AdminIcon name="briefcase"/>{t('Add opportunity','إضافة فرصة')}</button>
      </div>}
     </div>}
+    {importOpen&&<OpportunityImport db={db} t={t} ar={ar} onClose={()=>setImportOpen(false)} onDone={refresh}/>}
     <AdminOpportunityTable key={page} db={db} user={user} t={t} ar={ar} categories={activeCategories}
      reviewOnly={page==='admin-review'} categoryOnly={page==='admin-courses'?'course':''} canManage={role!=='editor'}
      onEdit={canAdminPage('admin-opportunities')?o=>{edit(o);setOpportunityEditor(page);window.scrollTo(0,0)}:undefined}
@@ -261,7 +269,7 @@ export default function Home({initialPath='/'}){
  {page==='business'&&<BusinessPage t={t} go={go} user={user} active={active} signIn={()=>goAuth('login')} submit={submitResourceInquiry}/>}
  {page==='tools'&&<ToolsPage t={t} go={go} browse={browse} user={user} signIn={()=>goAuth('login')}/>}
  {page==='cv-builder'&&<CVBuilder t={t} go={go} profile={profile}/>}
- {(page==='privacy'||page==='terms')&&<article className="panel detail-page"><h1>{page==='privacy'?t('Privacy information','معلومات الخصوصية'):t('Terms information','معلومات الاستخدام')}</h1><p>{t('This is a preview. The final legal policy has not yet been approved. Do not submit sensitive documents.','هذه نسخة معاينة. لم تُعتمد السياسة القانونية النهائية بعد. لا ترفع مستندات حساسة.')}</p><p>{t('Account and profile data are stored in Supabase. Opportunity applications are completed on the official external websites.','تُخزن بيانات الحساب والملف في Supabase. يتم التقديم على الفرص عبر المواقع الرسمية الخارجية.')}</p></article>}
+ {(page==='privacy'||page==='terms')&&<LegalPage kind={page} t={t} ar={ar}/>}
  {user&&page==='settings'&&<><div className="pagehead"><h1>{t('Settings','الإعدادات')}</h1></div><form className="panel formgrid" onSubmit={savePrefs}><label>{t('Language','اللغة')}<select value={ar?'ar':'en'} onChange={e=>A(e.target.value==='ar')}><option value="en">English</option><option value="ar">العربية</option></select></label><label>{t('Appearance','المظهر')}<select value={appearance} onChange={e=>changeAppearance(e.target.value)}><option value="system">{t("System","حسب الجهاز")}</option><option value="light">{t("Light","فاتح")}</option><option value="dark">{t("Dark","داكن")}</option></select></label><label className="check"><input type="checkbox" checked={prefs.deadline_reminders} onChange={e=>setPrefs({...prefs,deadline_reminders:e.target.checked})}/>{t('Show deadline reminders in workspace','عرض تنبيهات المواعيد داخل المساحة')}</label><button disabled={busy}>{t('Save settings','حفظ الإعدادات')}</button></form><button className="secondary" onClick={()=>goAuth('reset')}>{t('Change password by email','تغيير كلمة المرور بالبريد')}</button><InstallButton pwa={pwa} t={t}/><NotificationSettings key={user.id} db={db} user={user} t={t} pwa={pwa}/></>}
  {user&&page==='notifications'&&<><NotificationInbox key={user.id} db={db} user={user} t={t} pwa={pwa} inbox={inbox} navigate={navigateNotification}/><section className="panel"><h2>{t('Upcoming deadlines','المواعيد القادمة')}</h2>{prefs.deadline_reminders?cards(active.filter(o=>o.deadline_at&&Date.parse(o.deadline_at)-Date.now()<=7*86400000&&(hasSaved(o.id)||apps.some(a=>a.opportunity_id===o.id)))):<p>{t('Deadline reminders disabled.','تنبيهات المواعيد متوقفة.')}</p>}</section></>}
  {user&&adminArea&&!allowed&&<div className="empty"><h2>{t('Access denied','غير مصرح بالدخول')}</h2><p>{t('Your account does not have permission to open this section. Contact the Super Admin if you need access.','حسابك لا يملك صلاحية فتح هذا القسم. تواصل مع المدير الأعلى إذا كنت تحتاج إلى الوصول.')}</p><button className="secondary" onClick={()=>go('admin')}>{t('Back to overview','العودة للنظرة العامة')}</button></div>}

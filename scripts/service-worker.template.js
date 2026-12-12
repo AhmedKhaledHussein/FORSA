@@ -1,7 +1,7 @@
 const CACHE='forsa-static-__BUILD_VERSION__';
 const FALLBACK='/offline.html';
 // Local development: Next.js reuses static chunk URLs while their contents change, so never cache there.
-const DEV_HOST=['localhost','127.0.0.1','[::1]'].includes(self.location.hostname)||self.location.hostname.endsWith('.localhost');
+const DEV_HOST=__DEV_MODE__&&(['localhost','127.0.0.1','[::1]'].includes(self.location.hostname)||self.location.hostname.endsWith('.localhost'));
 const PRELOAD=[FALLBACK,'/brand/symbol.svg','/brand/symbol-light.svg','/pwa/icon-dark-192.png','/pwa/notification-badge.png','/pwa/notification-icon.png'];
 function validStaticResponse(path,response){
  if(!response.ok||response.redirected||response.type!=='basic'||/private|no-store/i.test(response.headers.get('Cache-Control')||''))return false;

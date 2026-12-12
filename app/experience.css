@@ -106,8 +106,8 @@ html[data-theme] .visual-grid{opacity:.45}
 html[data-theme] .hero-search{box-shadow:var(--search-shadow);border-color:var(--art-line)}
 html[data-theme] .hero-search:focus-within{border-color:var(--accent);outline:2px solid var(--soft)}
 html[data-theme] input::placeholder,html[data-theme] textarea::placeholder{color:var(--muted);opacity:.85}
-html[data-theme] button:not(.admin-stat-card):not(.admin-button):not(.admin-link):not(.admin-action-list button):not(.admin-header-search button):not(.secondary):not(.ghost):not(.brand):not(.nav-trigger):not(.popover-item):not(.category):not(.country-button):not(.organization):not(.contact-topic):not(.destination-card):not(.rail-arrow):not(.sidebar-active):not(.quick-search button):not(nav button):not(.topbar button):not(.workspace-sidebar button):not(.footer-grid button):not(.rc-page button):not(.admin-quick-menu button):not(.admin-analytics-page button):not(.editor-breadcrumb button),html[data-theme] a.button{background:var(--primary);color:var(--on-primary)}
-html[data-theme] button:not(.admin-stat-card):not(.admin-button):not(.admin-link):not(.admin-action-list button):not(.admin-header-search button):not(.secondary):not(.ghost):not(.brand):not(.nav-trigger):not(.popover-item):not(.category):not(.country-button):not(.organization):not(.contact-topic):not(.destination-card):not(.rail-arrow):not(.sidebar-active):not(.quick-search button):not(nav button):not(.topbar button):not(.workspace-sidebar button):not(.footer-grid button):not(.rc-page button):not(.admin-quick-menu button):not(.admin-analytics-page button):not(.editor-breadcrumb button):hover,html[data-theme] a.button:hover{filter:brightness(1.09)}
+html[data-theme] button:not(.admin-stat-card):not(.admin-button):not(.admin-link):not(.admin-action-list button):not(.admin-header-search button):not(.secondary):not(.ghost):not(.brand):not(.nav-trigger):not(.popover-item):not(.category):not(.country-button):not(.organization):not(.contact-topic):not(.destination-card):not(.rail-arrow):not(.sidebar-active):not(.quick-search button):not(nav button):not(.topbar button):not(.workspace-sidebar button):not(.footer-grid button):not(.rc-page button):not(.admin-quick-menu button):not(.admin-import button):not(.admin-analytics-page button):not(.editor-breadcrumb button),html[data-theme] a.button{background:var(--primary);color:var(--on-primary)}
+html[data-theme] button:not(.admin-stat-card):not(.admin-button):not(.admin-link):not(.admin-action-list button):not(.admin-header-search button):not(.secondary):not(.ghost):not(.brand):not(.nav-trigger):not(.popover-item):not(.category):not(.country-button):not(.organization):not(.contact-topic):not(.destination-card):not(.rail-arrow):not(.sidebar-active):not(.quick-search button):not(nav button):not(.topbar button):not(.workspace-sidebar button):not(.footer-grid button):not(.rc-page button):not(.admin-quick-menu button):not(.admin-import button):not(.admin-analytics-page button):not(.editor-breadcrumb button):hover,html[data-theme] a.button:hover{filter:brightness(1.09)}
 html[data-theme] .secondary:hover,html[data-theme] .quick-search button:hover,html[data-theme] .rail-arrow:hover,html[data-theme] .category:hover,html[data-theme] .country-button:hover,html[data-theme] .organization:hover{background:var(--soft);color:var(--accent);border-color:var(--art-line)}
 html[data-theme] .feature-banner,html[data-theme] .home-cta{background:linear-gradient(135deg,var(--feature-a),var(--feature-b));color:var(--feature-text);border-color:var(--art-line)}
 html[data-theme] .feature-banner p,html[data-theme] .home-cta p,html[data-theme] .feature-note,html[data-theme] .feature-points{color:var(--feature-muted)}
@@ -737,3 +737,13 @@ html[data-theme=dark] .hero-banner{box-shadow:0 24px 70px rgba(0,0,0,.32)}
   .hero-banner .hero-copy p{font-size:14px;line-height:1.8}
   .hero-banner .hero-search{margin:16px auto 0}
 }
+
+/* Legal pages */
+.legal-page{max-width:820px;margin-inline:auto;line-height:1.85}
+.legal-page h1{margin-bottom:4px}
+.legal-page .legal-updated{color:var(--muted,#8b86a3);font-size:14px;margin:0 0 22px}
+.legal-page section{padding:16px 0;border-top:1px solid color-mix(in srgb,currentColor 12%,transparent)}
+.legal-page h2{font-size:19px;margin:0 0 8px}
+.legal-page p,.legal-page li{font-size:15.5px}
+.legal-page ul{margin:0;padding-inline-start:22px;display:grid;gap:6px}
+.legal-page a{color:#8b5cf6;font-weight:600}

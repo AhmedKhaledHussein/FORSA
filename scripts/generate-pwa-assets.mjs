@@ -48,5 +48,7 @@ async function hashDirectory(dir){for(const item of (await readdir(dir,{withFile
 for(const dir of ['app','lib','public/brand'])await hashDirectory(dir);
 for(const path of ['package.json','next.config.mjs','public/manifest.webmanifest','public/offline.html','scripts/generate-pwa-assets.mjs'])hash.update(path).update(await readFile(path));
 const version=hash.digest('hex').slice(0,16);
-await writeFile('public/sw.js',sw.replace('__BUILD_VERSION__',version));
+// `--dev` (npm run dev) makes the worker skip caching: dev reuses chunk URLs, so a cache-first worker would serve stale code.
+const devMode=process.argv.includes('--dev');
+await writeFile('public/sw.js',sw.replace('__BUILD_VERSION__',version).replace('__DEV_MODE__',String(devMode)));
 console.log('FORSA PWA assets generated from official SVGs: '+version);

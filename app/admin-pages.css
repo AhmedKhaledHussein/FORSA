@@ -649,3 +649,26 @@ html[dir=rtl] .admin-shell .admin-analytics-page .analytics-breadcrumb svg{trans
 .admin-shell .admin-analytics-page .analytics-activity td{padding:5px 10px}
 .admin-shell .admin-analytics-page .analytics-activity td .analytics-event-label{min-height:19px;padding:2px 7px}
 @media(max-width:950px){.admin-shell .admin-analytics-page .analytics-trend,.admin-shell .admin-analytics-page .analytics-insights{height:auto;min-height:252px;overflow:visible}}
+
+/* CSV opportunity import */
+.admin-import{position:fixed;inset:0;z-index:80;display:grid;place-items:center;padding:20px;background:#05030cb3;backdrop-filter:blur(4px)}
+.admin-import-card{width:min(920px,100%);max-height:calc(100vh - 40px);overflow:auto;display:grid;gap:14px;padding:22px;border:1px solid var(--admin-border);border-radius:16px;background:var(--admin-card);color:var(--admin-text);box-shadow:0 24px 60px #0008}
+.admin-import-card>header{display:flex;justify-content:space-between;align-items:flex-start;gap:16px}
+.admin-import-card h2{display:flex;align-items:center;gap:9px;margin:0 0 4px;font-size:18px}
+.admin-import-card header p,.admin-import-help{margin:0;color:var(--admin-muted);font-size:13px;line-height:1.7}
+.admin-import-steps{display:flex;flex-wrap:wrap;align-items:center;gap:10px}
+.admin-import-file{font-size:13px;color:var(--admin-muted);direction:ltr}
+.admin-import-summary{display:flex;gap:18px;font-size:13px}
+.admin-import-summary .ok b{color:var(--admin-positive)}
+.admin-import-summary .bad b{color:var(--admin-negative)}
+.admin-import-table{max-height:320px;overflow:auto;border:1px solid var(--admin-border);border-radius:12px}
+.admin-import-table td{font-size:12.5px;vertical-align:top}
+.admin-import-table tr.has-error td{background:color-mix(in srgb,var(--admin-negative) 7%,transparent)}
+.admin-import-error{color:var(--admin-negative)}
+.admin-import-ok{color:var(--admin-positive);font-weight:600}
+.admin-import-card>footer{display:flex;justify-content:flex-end;gap:10px;padding-top:4px}
+.admin-import .admin-button{display:inline-flex;align-items:center;gap:7px;min-height:38px;padding:8px 15px;border-radius:9px;font-size:12.5px;font-weight:700}
+.admin-import .admin-button.primary{background:linear-gradient(110deg,#7535e5,#914df7);border:1px solid #8b52ee;color:#fff}
+.admin-import .admin-button.secondary{background:var(--admin-card);border:1px solid var(--admin-border);color:var(--admin-text)}
+.admin-import .admin-button:disabled{opacity:.5;cursor:not-allowed}
+.admin-import .admin-icon-button{width:34px;height:34px;display:grid;place-items:center;border:1px solid var(--admin-border);border-radius:9px;background:transparent;color:var(--admin-text)}
