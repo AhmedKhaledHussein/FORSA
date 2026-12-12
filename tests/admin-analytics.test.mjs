@@ -77,4 +77,5 @@ test('analytics title includes the compact breadcrumb used in the reference head
   assert.ok(analytics.includes("analytics-breadcrumb"));
   assert.ok(analytics.includes("t('Dashboard', 'لوحة المتابعة')"));
   assert.ok(pageCss.includes('padding-inline:18px 36px'));
+  assert.ok(pageCss.includes('html[dir=rtl] .admin-shell .admin-analytics-page .analytics-breadcrumb svg{transform:rotate(180deg)}'));
 });
