@@ -66,6 +66,7 @@ test('launch is hidden on the website, follows both themes and respects language
   assert.ok(css.includes('html[data-forsa-installed="true"] .forsa-launch-screen'));
   assert.ok(css.includes('html[data-theme="dark"] .forsa-launch-screen'));
   assert.ok(css.includes('html[data-theme="light"] .forsa-launch-screen'));
+  assert.ok(css.includes('html:not([data-theme]) .forsa-launch-screen'));
   assert.ok(css.includes('html[dir="rtl"] .forsa-launch-wordmark'));
   assert.ok(css.includes('html[lang="ar"] .forsa-launch-wordmark-ar'));
   assert.ok(css.includes('html[lang="en"] .forsa-launch-wordmark-en'));
