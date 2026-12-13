@@ -376,10 +376,10 @@ export default function ProfileBuilder({ db, user, profile, onProfileUpdate, onC
       ? String(collections.experience.length)+' '+t('experience records','خبرات')
       : t('No work experience added','لم تتم إضافة خبرات عمل');
   const quickInformation=[
-    {key:'university',label:t('University','الجامعة'),value:universityValue||t('Not specified','غير محدد'),icon:'graduation',tone:'cyan'},
-    {key:'location',label:t('Location','الموقع'),value:locationValue||t('Not specified','غير محدد'),icon:'map-pin',tone:'cyan'},
-    {key:'experience',label:t('Experience','الخبرة'),value:experienceValue,icon:'briefcase',tone:'amber'},
-    {key:'availability',label:t('Opportunity availability','التوفر للفرص'),value:availabilitySelected?t('Open to opportunities','متاح للفرص'):t('Not specified','لم يتم تحديد التوفر'),icon:'clock',tone:availabilitySelected?'green':'muted'}
+    {key:'university',label:t('University','الجامعة'),value:universityValue||t('Not specified','غير محدد'),icon:'graduation',tone:'brand'},
+    {key:'location',label:t('Location','الموقع'),value:locationValue||t('Not specified','غير محدد'),icon:'map-pin',tone:'brand'},
+    {key:'experience',label:t('Experience','الخبرة'),value:experienceValue,icon:'briefcase',tone:'brand'},
+    {key:'availability',label:t('Opportunity availability','التوفر للفرص'),value:availabilitySelected?t('Open to opportunities','متاح للفرص'):t('Not specified','لم يتم تحديد التوفر'),icon:'clock',tone:'brand'}
   ];
 
   if(loading)return <div className="pb-loading"><span className="pb-spinner"/>{t('Loading your professional profile…','جاري تحميل ملفك المهني…')}</div>;
@@ -387,10 +387,10 @@ export default function ProfileBuilder({ db, user, profile, onProfileUpdate, onC
   if(mobileViewport&&!editorOpen&&!onboarding){
     const accountHandle=draft.public_profile_slug||user?.email?.split('@')[0]||user?.id?.slice(0,8)||'—';
     const groupItems=[
-      {key:'skills-interests',icon:'spark',title:t('Skills & interests','المهارات والاهتمامات'),description:t('Skills, strengths and career interests','مهاراتك ونقاط قوتك واهتماماتك'),count:sectionCounts.skills+preferenceTags.length,section:'skills',tone:'cyan'},
-      {key:'experience-projects',icon:'briefcase',title:t('Experience & projects','الخبرات والمشاريع'),description:t('Work, volunteering and projects','العمل والتطوع والمشاريع'),count:sectionCounts.experience+sectionCounts.projects,section:'experience',tone:'amber'},
-      {key:'education-certifications',icon:'graduation',title:t('Education & certificates','التعليم والشهادات'),description:t('Degrees and professional credentials','المؤهلات والاعتمادات المهنية'),count:sectionCounts.education+sectionCounts.certifications,section:'education',tone:'cyan'},
-      {key:'languages-links',icon:'external',title:t('Languages & professional links','اللغات والروابط المهنية'),description:t('Languages, LinkedIn, GitHub and portfolio','اللغات وروابط LinkedIn وGitHub ومعرض الأعمال'),count:sectionCounts.languages+sectionCounts.links,section:'languages',tone:'violet'},
+      {key:'skills-interests',icon:'spark',title:t('Skills & interests','المهارات والاهتمامات'),description:t('Skills, strengths and career interests','مهاراتك ونقاط قوتك واهتماماتك'),count:sectionCounts.skills+preferenceTags.length,section:'skills',tone:'brand'},
+      {key:'experience-projects',icon:'briefcase',title:t('Experience & projects','الخبرات والمشاريع'),description:t('Work, volunteering and projects','العمل والتطوع والمشاريع'),count:sectionCounts.experience+sectionCounts.projects,section:'experience',tone:'brand'},
+      {key:'education-certifications',icon:'graduation',title:t('Education & certificates','التعليم والشهادات'),description:t('Degrees and professional credentials','المؤهلات والاعتمادات المهنية'),count:sectionCounts.education+sectionCounts.certifications,section:'education',tone:'brand'},
+      {key:'languages-links',icon:'external',title:t('Languages & professional links','اللغات والروابط المهنية'),description:t('Languages, LinkedIn, GitHub and portfolio','اللغات وروابط LinkedIn وGitHub ومعرض الأعمال'),count:sectionCounts.languages+sectionCounts.links,section:'languages',tone:'brand'},
       {key:'availability',icon:'calendar',title:t('Availability','أوقات التفرغ'),description:t('Opportunity types and preferred work modes','أنواع الفرص وأنماط العمل المفضلة'),count:safeArray(draft.preferred_work_modes).length,section:'preferences',tone:'green'},
       {key:'settings',icon:'settings',title:t('Settings','الإعدادات'),description:t('Privacy and profile visibility','الخصوصية وظهور الملف'),count:0,section:'privacy',tone:'muted'}
     ];

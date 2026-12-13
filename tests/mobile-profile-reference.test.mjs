@@ -54,3 +54,23 @@ test('mobile profile cards support both themes, responsive spacing and the insta
   assert.ok(pwaStyles.includes('env(safe-area-inset-bottom)'));
   assert.ok(styles.includes('.pb-ref-group-row'));
 });
+
+
+test('mobile profile spacing overrides the global section margins that caused oversized gaps', () => {
+  const profileStyles = styles.slice(styles.lastIndexOf('/* FORSA mobile profile — compact section rhythm and official violet identity. */'));
+  assert.ok(profileStyles.includes('.pb-mobile-overview>section{margin:0!important}'));
+  assert.ok(profileStyles.includes('gap:12px'));
+  assert.ok(profileStyles.includes('padding:4px 0 20px'));
+});
+
+test('mobile profile uses the official FORSA violet palette consistently in both themes', () => {
+  const profileStyles = styles.slice(styles.lastIndexOf('/* FORSA mobile profile — compact section rhythm and official violet identity. */'));
+  assert.ok(profileStyles.includes('--pb-ref-accent:var(--forsa-lightViolet,#9B65FF)'));
+  assert.ok(profileStyles.includes('--pb-ref-accent:var(--forsa-violet,#713CFF)'));
+  assert.ok(profileStyles.includes('--pb-ref-accent-strong:var(--forsa-primary,#3210E8)'));
+  assert.ok(profileStyles.includes('--pb-dock-accent:#9B65FF'));
+  assert.ok(profileStyles.includes('--pb-dock-accent:#713CFF'));
+  assert.doesNotMatch(profileStyles, /#76cfdd|#5b36cb|#08272d|#f4bb38|#3bd68c/i);
+  assert.doesNotMatch(profile, /tone:'(?:cyan|amber|violet|green|muted)'/);
+  assert.ok(profile.includes("tone:'brand'"));
+});
