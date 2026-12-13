@@ -1,0 +1,32 @@
+name: Restore verified FORSA source files
+on:
+  push:
+    branches:
+      - transfer/profile-source-20261213
+    paths:
+      - .transfer/forsa-profile.tar.xz
+      - .transfer/forsa-rest.tar.xz
+permissions:
+  contents: write
+jobs:
+  restore:
+    runs-on: ubuntu-latest
+    steps:
+      - name: Checkout transfer commit
+        uses: actions/checkout@11bd71901bbe5b1630ceea73d27597364c9af683
+        with:
+          persist-credentials: true
+      - name: Verify and restore source files
+        shell: bash
+        run: |
+          set -euo pipefail
+          echo "edc6aab6ff78abd1b081c65b5ec090cd7749a98b24177ba6d5f2f282f6a0d9ba  .transfer/forsa-profile.tar.xz" | sha256sum --check -
+          echo "861bdc9b7fe2bad0474ebdcf3b8b094204342f232b893b143ffa91aa83524a14  .transfer/forsa-rest.tar.xz" | sha256sum --check -
+          tar -xJf .transfer/forsa-profile.tar.xz -C .
+          tar -xJf .transfer/forsa-rest.tar.xz -C .
+          rm -rf .transfer .github/workflows/restore-profile-source.yml
+          git config user.name "github-actions[bot]"
+          git config user.email "41898282+github-actions[bot]@users.noreply.github.com"
+          git add -A
+          git commit -m "Restore verified FORSA profile source files"
+          git push origin HEAD:transfer/profile-source-20261213
