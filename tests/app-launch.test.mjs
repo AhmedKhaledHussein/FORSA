@@ -54,7 +54,7 @@ test('standalone detection is bootstrapped before hydration and the launch layer
 test('animated logo geometry matches the official brand symbol paths exactly', () => {
   const official = read('public/brand/symbol.svg');
   const component = read('app/app-launch.jsx');
-  const paths = [...official.matchAll(/d="([^"]+)"/g)].map((match) => match[1]);
+  const paths = [...official.matchAll(/<path\b[^>]*\bd="([^"]+)"/g)].map((match) => match[1]);
   assert.equal(paths.length, 3);
   for (const path of paths) assert.ok(component.includes(path));
   assert.ok(component.includes('فرصة'));
