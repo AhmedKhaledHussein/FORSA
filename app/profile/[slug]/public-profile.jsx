@@ -13,7 +13,7 @@ const list=value=>Array.isArray(value)?value:[];
 export default function PublicProfile({slug}) {
   const [data,setData]=useState(null);
   const [loading,setLoading]=useState(true);
-  const [error,setError]=useState('');
+  const [error,setError]=useState('');\n  const [standalone,setStandalone]=useState(false);\n  const [standaloneChecked,setStandaloneChecked]=useState(false);\n  const [ar,setAr]=useState(false);\n  useEffect(()=>{try{const requested=new URLSearchParams(window.location.search).get('lang');setAr(requested==='ar'||(!requested&&localStorage.getItem('forsa-language')==='ar'))}catch{}},[]);
   useEffect(()=>{
     let active=true;
     setLoading(true);setError('');setData(null);
@@ -26,12 +26,12 @@ export default function PublicProfile({slug}) {
     }).catch(()=>{if(active){setError('This public profile is unavailable.');setLoading(false)}});
     return()=>{active=false};
   },[slug]);
-  if(loading)return <main className="forsa-public-profile"><div className="fpp-loading">Loading professional profile…</div></main>;
-  if(error||!data?.profile)return <main className="forsa-public-profile"><div className="fpp-empty"><img src="/brand/symbol.svg" alt=""/><h1>Profile unavailable</h1><p>{error||'This profile is private or the link is incorrect.'}</p><a href="/">Explore FORSA</a></div></main>;
+  useEffect(()=>{const check=()=>{setStandalone(window.matchMedia('(display-mode: standalone)').matches||window.navigator.standalone===true);setStandaloneChecked(true)};check();const media=window.matchMedia('(display-mode: standalone)');media.addEventListener?.('change',check);return()=>media.removeEventListener?.('change',check)},[]);\n  if(loading||!standaloneChecked)return <main className="forsa-public-profile" dir={ar?'rtl':'ltr'} lang={ar?'ar':'en'}><div className="fpp-loading">{ar?'جارٍ تحميل الملف المهني…':'Loading professional profile…'}</div></main>;
+  if(error||!data?.profile)return <main className="forsa-public-profile" dir={ar?'rtl':'ltr'} lang={ar?'ar':'en'}><div className="fpp-empty"><img src="/brand/symbol.svg" alt=""/><h1>{ar?'الملف الشخصي غير متاح':'Profile unavailable'}</h1><p>{ar?'هذا الملف خاص أو أن الرابط غير صحيح. إذا كنت صاحب الملف، اجعل ملفك عامًا حتى تتمكن من مشاركته.':(error||'This profile is private or the link is incorrect.')}</p><a href="/">{ar?'استكشف فرصة':'Explore FORSA'}</a></div></main>;
   const p=data.profile;
   const sections=data.sections||[];
   const visible=key=>sections.includes(key);
-  const displayName=p.full_name||'Professional Profile';
+  const displayName=p.full_name||'Professional Profile';\n  if(!standalone)return <main className="forsa-public-profile fpp-preview-page" dir={ar?'rtl':'ltr'} lang={ar?'ar':'en'}><header className="fpp-brand"><a href="/" aria-label="FORSA home"><img src="/brand/symbol.svg" alt="FORSA"/></a><span>{ar?'فرصة · الملف المهني':'FORSA · PROFESSIONAL PROFILE'}</span></header><section className="fpp-preview-card"><span className="fpp-preview-badge">{ar?'معاينة الملف العام':'PUBLIC PROFILE PREVIEW'}</span><div className="fpp-preview-avatar">{displayName.trim().charAt(0).toUpperCase()}</div><h1>{displayName}</h1>{visible('overview')&&p.headline&&<h2>{p.headline}</h2>}{(p.city||p.country)&&<p className="fpp-preview-location">{[p.city,p.country].filter(Boolean).join(' · ')}</p>}{visible('overview')&&p.summary&&<p className="fpp-preview-summary">{String(p.summary).slice(0,220)}{String(p.summary).length>220?'…':''}</p>}{visible('skills')&&list(data.skills).slice(0,4).length>0&&<div className="fpp-preview-skills">{list(data.skills).slice(0,4).map((item,index)=><span key={item.id||index}>{item.skill_name}</span>)}</div>}<div className="fpp-preview-lock"><span aria-hidden="true">✦</span><strong>{ar?'افتح الملف المهني بالكامل':'Unlock the complete professional profile'}</strong><p>{ar?'حمّل تطبيق فرصة وافتح هذا الملف من داخل التطبيق لمشاهدة الملف العام بالكامل والأقسام التي شاركها صاحبه.':'Install FORSA and open this profile in the app to explore the full public profile and its shared sections.'}</p><a href="/?install=1">{ar?'اكتشف تطبيق فرصة':'Discover the FORSA app'} <span aria-hidden="true">↗</span></a></div><small className="fpp-preview-note">{ar?'تظهر هنا فقط المعلومات التي اختار صاحب الملف مشاركتها، ولا يتم عرض بيانات الحساب الخاصة.':'Only information explicitly shared by the profile owner is shown here. Private account details are never exposed.'}</small></section></main>;
   return <main className="forsa-public-profile">
     <header className="fpp-brand"><a href="/" aria-label="FORSA home"><img src="/brand/symbol.svg" alt="FORSA"/></a><span>PROFESSIONAL PROFILE</span></header>
     <section className="fpp-hero">
