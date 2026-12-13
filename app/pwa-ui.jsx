@@ -33,7 +33,7 @@ export function MobileDock({pwa,t,user,page,adminArea,authArea,hidden,go,browse,
  const banner=pwa.mobile&&!pwa.installed&&!pwa.dismissed&&(pwa.canPrompt||pwa.ios)&&!authArea&&!adminArea&&!pwa.help;
  const visible=!authArea&&!hidden&&!pwa.keyboard&&!pwa.help&&(banner||!adminArea);
  const items=[['home','home',t('Home','الرئيسية')],['explore','search',t('Explore','استكشف')],['for-you','sparkles',t('For you','فرص لك')],['saved','bookmark',t('Saved','المحفوظات')],['profile','user',t('Profile','حسابي')]];
- const activeId=page==='workspace-explore'?'explore':items.some(([id])=>id===page)?page:'home';
+ const activeId=page==='workspace-explore'?'explore':items.some(([id])=>id===page)?page:null;
  useEffect(()=>{
   const node=ref.current;if(!node||!visible){document.documentElement.style.removeProperty('--forsa-dock-height');return}
   const sync=()=>document.documentElement.style.setProperty('--forsa-dock-height',node.getBoundingClientRect().height+'px');
@@ -43,7 +43,7 @@ export function MobileDock({pwa,t,user,page,adminArea,authArea,hidden,go,browse,
  useEffect(()=>{
   const nav=navRef.current;if(!nav||!visible)return;
   const measure=()=>{
-   const active=nav.querySelector('[data-nav-active="true"]');if(!active)return;
+   const active=nav.querySelector('[data-nav-active="true"]');if(!active){setIndicator(current=>({...current,width:0,ready:true}));return;}
    const navRect=nav.getBoundingClientRect(),itemRect=active.getBoundingClientRect();
    const next={x:Math.round(itemRect.left-navRect.left+5),width:Math.max(0,Math.round(itemRect.width-10))};
    if(!indicatorReady.current){
@@ -56,7 +56,8 @@ export function MobileDock({pwa,t,user,page,adminArea,authArea,hidden,go,browse,
   measure();
   const observer=typeof ResizeObserver!=='undefined'?new ResizeObserver(schedule):null;observer?.observe(nav);
   window.addEventListener('resize',schedule,{passive:true});window.addEventListener('orientationchange',schedule);
-  return()=>{observer?.disconnect();window.removeEventListener('resize',schedule);window.removeEventListener('orientationchange',schedule);if(frameRef.current)cancelAnimationFrame(frameRef.current)}
+  const directionObserver=typeof MutationObserver!=='undefined'?new MutationObserver(schedule):null;directionObserver?.observe(document.documentElement,{attributes:true,attributeFilter:['dir']});
+  return()=>{observer?.disconnect();directionObserver?.disconnect();window.removeEventListener('resize',schedule);window.removeEventListener('orientationchange',schedule);if(frameRef.current)cancelAnimationFrame(frameRef.current)}
  },[activeId,visible]);
  if(!visible)return null;
  const open=id=>id==='explore'?browse():['for-you','saved','profile'].includes(id)&&!user?signIn():go(id);

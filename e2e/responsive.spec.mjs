@@ -32,7 +32,7 @@ test('iOS-inspired floating glass dock hides labels visually and animates the ac
  const home=dock.getByRole('button',{name:'Home'});
  const explore=dock.getByRole('button',{name:'Explore'});
  await expect(home).toHaveAttribute('aria-current','page');
- await expect(home.locator('.sr-only')).not.toBeVisible();
+ await expect(home.locator('.sr-only')).toHaveCSS('clip','rect(0px, 0px, 0px, 0px)');
  const indicator=dock.locator('.mobile-nav-indicator');
  const before=await indicator.evaluate(node=>getComputedStyle(node).transform);
  await explore.click();
