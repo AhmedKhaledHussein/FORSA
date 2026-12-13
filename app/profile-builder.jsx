@@ -52,6 +52,7 @@ function InstitutionPicker({ value, countryCode, onSelect, ar, t, onSuggest }) {
   useEffect(()=>{setQuery(value?.name || value || '');},[value?.name,value]);
   useEffect(()=>{
     const search=query.trim();
+    if(!open){setResults([]);setLoading(false);setFetchError('');return undefined}
     if(search.length<2&&!filterCountry&&!filterType&&!filterOwnership){setResults([]);setLoading(false);setFetchError('');return undefined}
     let active=true;const controller=new AbortController();
     setLoading(true);setFetchError('');setResults([]);
@@ -72,7 +73,7 @@ function InstitutionPicker({ value, countryCode, onSelect, ar, t, onSuggest }) {
       }finally{if(active)setLoading(false)}
     },260);
     return()=>{active=false;clearTimeout(timer);controller.abort()};
-  },[query,filterCountry,filterType,filterOwnership,ar]);
+  },[open,query,filterCountry,filterType,filterOwnership,ar]);
   useEffect(()=>{
     if(!open)return;
     const outside=event=>{if(pickerRef.current?.contains(event.target)||resultsRef.current?.contains(event.target))return;setOpen(false)};
@@ -99,7 +100,7 @@ function InstitutionPicker({ value, countryCode, onSelect, ar, t, onSuggest }) {
     measure();const frame=window.requestAnimationFrame(measure);const viewport=window.visualViewport;
     window.addEventListener('resize',measure);window.addEventListener('scroll',measure,true);viewport?.addEventListener('resize',measure);viewport?.addEventListener('scroll',measure);
     return()=>{window.cancelAnimationFrame(frame);window.removeEventListener('resize',measure);window.removeEventListener('scroll',measure,true);viewport?.removeEventListener('resize',measure);viewport?.removeEventListener('scroll',measure)};
-  },[open,results.length,loading,fetchError,filterCountry,filterType,filterOwnership]);
+  },[open,query,results.length,loading,fetchError,filterCountry,filterType,filterOwnership]);
   const choose=item=>{setQuery(ar&&item.name_ar?item.name_ar:(item.name_en||item.name));setOpen(false);onSelect(item)};
   const label=item=>item.name_ar&&ar?item.name_ar:(item.name_en||item.name);
   const classificationLabel=item=>({public_university:t('Public university','جامعة حكومية'),national_university:t('National / Ahlia university','جامعة أهلية'),private_university:t('Private university','جامعة خاصة'),government_technological_university:t('Public technological university','جامعة تكنولوجية حكومية'),private_technological_university:t('Private technological university','جامعة تكنولوجية خاصة'),private_higher_institute:t('Private higher institute','معهد عالٍ خاص'),private_academy:t('Private academy','أكاديمية خاصة'),global_education_institution:t('Global education institution','مؤسسة تعليمية عالمية'),custom:t('Custom institution','مؤسسة مضافة يدويًا')})[item.classification]||t('Higher education institution','مؤسسة تعليم عالٍ');

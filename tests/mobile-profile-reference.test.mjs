@@ -102,3 +102,9 @@ test('institution picker uses a cancellable search and stays visible above the m
  assert.ok(styles.includes('html[data-theme] .pb-institution-results .pb-institution-result'));
  assert.ok(styles.includes('pb-result-recognition.officially_listed'));
 });
+
+test('institution lookup only queries while open and repositions after every query change',()=>{
+ assert.ok(profile.includes("if(!open){setResults([]);setLoading(false);setFetchError('');return undefined}"));
+ assert.ok(profile.includes('[open,query,filterCountry,filterType,filterOwnership,ar]'));
+ assert.ok(profile.includes('[open,query,results.length,loading,fetchError,filterCountry,filterType,filterOwnership]'));
+});
