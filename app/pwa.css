@@ -257,7 +257,7 @@ html[data-theme=light] .mobile-nav{
  .mobile-nav-indicator{top:4px;bottom:4px}
 }
 @media(min-width:901px){.mobile-dock{display:none!important}}
-@supports not (backdrop-filter:blur(1px)) and not (-webkit-backdrop-filter:blur(1px)){
+@supports not (backdrop-filter:blur(1px)){
  @media(max-width:900px){
   .mobile-nav{background:rgba(20,18,30,.94)}
   html[data-theme=light] .mobile-nav{background:rgba(255,255,255,.96)}
