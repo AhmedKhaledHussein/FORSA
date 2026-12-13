@@ -45,6 +45,17 @@ html[data-theme="light"] .forsa-launch-screen {
   color: #24164B;
 }
 
+/* If storage is unavailable before the theme bootstrap, match the device preference. */
+@media (prefers-color-scheme: light) {
+  html:not([data-theme]) .forsa-launch-screen {
+    --forsa-launch-star: #5630D5;
+    background:
+      radial-gradient(ellipse at 50% 48%, rgba(113, 60, 255, .14), transparent 46%),
+      linear-gradient(145deg, #FFFFFF 0%, #F5F2FF 100%);
+    color: #24164B;
+  }
+}
+
 .forsa-launch-glow {
   position: absolute;
   width: min(78vw, 420px);
