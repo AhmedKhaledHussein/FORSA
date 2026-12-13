@@ -29,16 +29,25 @@ const workspace = read('../app/home-client.jsx');
 const dock = read('../app/pwa-ui.jsx');
 const pwaStyles = read('../app/pwa.css');
 
-test('mobile workspace has no drawer and exposes the workspace hub directly', () => {
-  assert.ok(workspace.includes('mobile-workspace-home'));
-  assert.ok(workspace.includes("{shell&&!mobileViewport&&<aside className={'workspace-sidebar"));
-  assert.ok(workspace.includes('{shell&&!mobileViewport&&sideOpen&&<button className="ghost drawer-shade"'));
-  assert.ok(workspace.includes("mobileViewport&&shell&&!adminArea&&page==='dashboard'"));
+test('customer mobile account owns the workspace tools and the header launcher is notifications', () => {
+  assert.ok(workspace.includes('mobile-admin-home'));
+  assert.ok(workspace.includes('mobileViewport&&!adminArea&&user&&<NotificationBell'));
+  assert.ok(workspace.includes('items={inbox.items}'));
   assert.ok(workspace.includes("mobileViewport&&shell&&adminArea&&page==='admin'"));
+  assert.doesNotMatch(workspace, /mobile-workspace-home/);
+  assert.doesNotMatch(workspace, /mobileViewport&&shell&&!adminArea&&page==='dashboard'/);
+  assert.ok(workspace.includes('go={go}'));
   assert.ok(pwaStyles.includes('.workspace-shell .workspace-sidebar'));
   assert.ok(pwaStyles.includes('.workspace-shell .drawer-shade'));
 });
-
+test('mobile workspace layout is width-contained and profile editors use dock-safe sticky actions', () => {
+  assert.ok(pwaStyles.includes('overflow-x:clip'));
+  assert.ok(pwaStyles.includes('.workspace-shell>main'));
+  assert.ok(pwaStyles.includes('var(--forsa-dock-height,0px) + 8px'));
+  const profile = read('../app/profile-builder.jsx');
+  assert.ok(profile.includes('<section className="pb-main">'));
+  assert.doesNotMatch(profile, /<main className="pb-main">/);
+});
 test('mobile profile overview is a vertical profile and editor is a separate view', () => {
   const profile = read('../app/profile-builder.jsx');
   assert.ok(profile.includes('pb-mobile-overview'));

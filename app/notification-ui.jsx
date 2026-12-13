@@ -52,7 +52,62 @@ export function NotificationOnboarding({db,user,pwa,t}){
   </section>
  </div>
 }
-export function NotificationBell({t,count,go}){return <button type="button" className="ghost notification-bell" aria-label={t('Notifications','التنبيهات')+(count?' '+count:'')} onClick={()=>go('notifications')}><Icon name="bell" size={21}/>{count>0&&<span>{count>99?'99+':count}</span>}</button>}
+function notificationAge(value,arabic){
+ const stamp=Date.parse(value);if(!Number.isFinite(stamp))return showDate(value);
+ const minutes=Math.max(0,Math.floor((Date.now()-stamp)/60000));
+ if(minutes<1)return arabic?'الآن':'Just now';
+ if(minutes<60)return arabic?'منذ '+minutes+' دقيقة':minutes+'m ago';
+ const hours=Math.floor(minutes/60);
+ if(hours<24)return arabic?'منذ '+hours+' ساعة':hours+'h ago';
+ const days=Math.floor(hours/24);
+ if(days<7)return arabic?'منذ '+days+' يوم':days+'d ago';
+ return showDate(value);
+}
+export function NotificationBell({t,count,items=[],loading=false,error='',refresh,update,navigate,go}){
+ const [open,setOpen]=useState(false),[busyId,setBusyId]=useState(''),[localError,setLocalError]=useState('');
+ const ref=useRef(null),arabic=t('Notifications','الإشعارات')==='الإشعارات';
+ useEffect(()=>{
+  if(!open)return;
+  const outside=event=>{if(!ref.current?.contains(event.target))setOpen(false)};
+  const escape=event=>{if(event.key==='Escape')setOpen(false)};
+  document.addEventListener('pointerdown',outside);document.addEventListener('keydown',escape);
+  if(typeof refresh==='function')refresh();
+  return()=>{document.removeEventListener('pointerdown',outside);document.removeEventListener('keydown',escape)};
+ },[open]);
+ async function openNotification(item){
+  setBusyId(item.id);setLocalError('');
+  try{
+   if(typeof update==='function')await update(item.id,'click');
+   setOpen(false);
+   if(typeof navigate==='function')navigate(safeDestination(item.destination));
+  }catch(cause){setLocalError(cause?.message||t('Unable to open this notification.','تعذر فتح هذا الإشعار.'))}
+  finally{setBusyId('')}
+ }
+ return <div className="notification-popover" ref={ref}>
+  <button type="button" className="ghost notification-bell" aria-label={t('Notifications','الإشعارات')+(count?' '+count:'')} aria-expanded={open} aria-haspopup="dialog" onClick={()=>setOpen(value=>!value)}>
+   <Icon name="bell" size={21}/>{count>0&&<span>{count>99?'99+':count}</span>}
+  </button>
+  {open&&<section className="notification-preview" role="dialog" aria-label={t('Notifications','الإشعارات')}>
+   <div className="notification-preview-heading">
+    <div><strong>{t('Notifications','الإشعارات')}</strong><small>{t('Your latest updates','أحدث التحديثات')}</small></div>
+    <button type="button" className="ghost notification-preview-refresh" onClick={()=>typeof refresh==='function'&&refresh()}>{t('Refresh','تحديث')}</button>
+   </div>
+   {error&&<ErrorMessage error={error}/>}
+   {localError&&<ErrorMessage error={localError}/>}
+   {loading&&items.length===0?<p className="notification-preview-empty" role="status">{t('Loading notifications…','جارٍ تحميل الإشعارات…')}</p>
+    :items.length===0?<p className="notification-preview-empty">{t('No notifications yet.','لا توجد إشعارات حتى الآن.')}</p>
+    :<div className="notification-preview-list">{items.slice(0,3).map(item=><button type="button" key={item.id} className={'notification-preview-item '+(!item.read_at?'is-unread':'')} onClick={()=>openNotification(item)} disabled={busyId===item.id}>
+      <span className="notification-preview-icon"><Icon name={item.category==='opportunity'?'graduate':item.category==='application'?'briefcase':'bell'} size={19}/></span>
+      <span className="notification-preview-copy">
+       <span className="notification-preview-meta"><small>{categoryName(t,item.category)} · {notificationAge(item.created_at,arabic)}</small>{!item.read_at&&<i aria-label={t('Unread','غير مقروء')}/>}</span>
+       <strong dir={item.language==='ar'?'rtl':'ltr'}>{item.title}</strong>
+       <span dir={item.language==='ar'?'rtl':'ltr'}>{item.body}</span>
+      </span>
+     </button>)}</div>}
+   <button type="button" className="notification-preview-all" onClick={()=>{setOpen(false);if(typeof go==='function')go('notifications')}}>{t('View all notifications','عرض جميع الإشعارات')}</button>
+  </section>}
+ </div>
+}
 export function NotificationSettings({db,user,t,pwa}){const [data,D]=useState(null),[prefs,P]=useState(null),[busy,B]=useState(false),[error,E]=useState(''),[notice,N]=useState('');const uid=user.id;
  const update=v=>{D(v);P(v.prefs)};async function refresh(){B(true);E('');try{update(await notificationRequest(db,'status'))}catch(e){E(e.message)}finally{B(false)}}
  useEffect(()=>{refresh()},[uid]);

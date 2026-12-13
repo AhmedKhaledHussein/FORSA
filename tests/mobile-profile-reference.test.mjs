@@ -74,3 +74,13 @@ test('mobile profile uses the official FORSA violet palette consistently in both
   assert.doesNotMatch(profile, /tone:'(?:cyan|amber|violet|green|muted)'/);
   assert.ok(profile.includes("tone:'brand'"));
 });
+
+test('mobile account includes all workspace destinations in the profile overview', () => {
+  assert.ok(profile.includes('pb-ref-workspace'));
+  for (const destination of ['dashboard','applications','calendar','notifications','settings','help','home']) {
+    assert.ok(profile.includes("['"+destination+"'"), 'missing workspace destination: '+destination);
+  }
+  assert.ok(profile.includes('go?.(id)'));
+  assert.ok(profile.includes('forsa:profile-home'));
+  assert.ok(profile.includes('history.pushState'));
+});
