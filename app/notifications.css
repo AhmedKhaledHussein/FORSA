@@ -90,4 +90,4 @@ html[data-theme] .notification-filter-active{background:var(--soft)!important;co
 .notification-bell-panel__all{width:100%;display:flex;align-items:center;justify-content:center;gap:8px;min-height:40px!important;padding:10px!important;border:1px solid var(--line)!important;border-radius:12px!important;background:var(--soft)!important;color:var(--accent)!important;font-size:12px!important}
 .notification-bell-panel__all:hover{border-color:var(--accent)!important;background:var(--surface-2)!important}
 @media(max-width:767px){.notification-bell-panel{padding:12px;border-radius:17px}}
-@media(prefers-reduced-motion:reduce){.notification-bell-panel,.notification-bell-panel__item{transition:none!important;transform:none!important}}
+@media(prefers-reduced-motion:reduce){.notification-bell-panel,.notification-bell-panel__item{transition:none!important;transform:none!important}.notification-bell-panel-pointer{transition:none!important}}
