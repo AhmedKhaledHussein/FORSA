@@ -1,5 +1,6 @@
 import {readdir,stat,readFile,writeFile} from 'node:fs/promises';
 import {join,relative,sep} from 'node:path';
+import {createHash} from 'node:crypto';
 
 const staticRoot='.next/static';
 const assetPattern=/\.(?:js|css|woff2?|ttf|otf|png|svg|webp|avif|jpe?g)$/i;
@@ -21,11 +22,12 @@ for(const filePath of paths){
  const info=await stat(filePath);
  if(!info.isFile()||info.size<=0)continue;
  const relativePath=relative(staticRoot,filePath).split(sep).join('/');
- assets.push({url:'/_next/static/'+relativePath,size:info.size});
+ const content=await readFile(filePath);
+ assets.push({url:'/_next/static/'+relativePath,size:info.size,sha256:createHash('sha256').update(content).digest('hex')});
 }
 assets.sort((a,b)=>a.url.localeCompare(b.url));
 if(!assets.length)throw new Error('No production static assets were found for the update manifest');
 const totalBytes=assets.reduce((sum,asset)=>sum+asset.size,0);
-const manifest={schemaVersion:1,version:release.version,build:release.build,updatedAt:release.updatedAt,assetCount:assets.length,totalBytes,assets};
+const manifest={schemaVersion:2,version:release.version,build:release.build,updatedAt:release.updatedAt,assetCount:assets.length,totalBytes,assets};
 await writeFile('public/update-manifest.json',JSON.stringify(manifest,null,2)+'\n');
-console.log('FORSA update manifest: '+assets.length+' assets, '+totalBytes+' bytes');
+console.log('FORSA update manifest: '+assets.length+' SHA-256 verified assets, '+totalBytes+' bytes');

@@ -3,90 +3,175 @@ import {useEffect,useRef,useState} from 'react';
 import {createPortal} from 'react-dom';
 import {Icon} from './navigation-ui';
 import {detectInstalled} from '../lib/pwa.mjs';
-const MIN_UPDATE_SCREEN_MS = 6000;
-const UPDATE_SOURCE = 'FORSA_UPDATE';
-function requestWorkerVersion(worker){
+import {RELEASE_BUILD,RELEASE_VERSION} from '../lib/release.mjs';
+
+const MIN_UPDATE_SCREEN_MS=6000;
+const UPDATE_PROTOCOL_VERSION=2;
+const UPDATE_SOURCE='FORSA_UPDATE';
+const ACK_TIMEOUT_MS=12000;
+const IDLE_TIMEOUT_MS=100000;
+const HARD_TIMEOUT_MS=20*60*1000;
+const ACTIVATION_TIMEOUT_MS=20000;
+
+function requestWorkerVersion(worker,timeout=3000){
  return new Promise(resolve=>{
   if(!worker||typeof MessageChannel==='undefined'){resolve(null);return}
   const channel=new MessageChannel();
-  const timer=window.setTimeout(()=>{channel.port1.close();resolve(null)},1400);
-  channel.port1.onmessage=event=>{window.clearTimeout(timer);channel.port1.close();resolve(event.data?.type==='VERSION_INFO'?event.data:null)};
+  let settled=false;
+  const finish=value=>{if(settled)return;settled=true;window.clearTimeout(timer);channel.port1.close();resolve(value)};
+  const timer=window.setTimeout(()=>finish(null),timeout);
+  channel.port1.onmessage=event=>finish(event.data?.type==='VERSION_INFO'?event.data:null);
   try{worker.postMessage({type:'GET_VERSION'},[channel.port2])}
-  catch{window.clearTimeout(timer);channel.port1.close();resolve(null)}
+  catch{finish(null)}
  });
 }
-function formatUpdateBytes(value){return (Math.max(0,Number(value)||0)/1048576).toFixed(2)+' MB'}
+function formatUpdateBytes(value){
+ const bytes=Math.max(0,Number(value)||0);
+ if(bytes>=1048576)return (bytes/1048576).toFixed(2)+' MB';
+ if(bytes>=1024)return (bytes/1024).toFixed(1)+' KB';
+ return Math.round(bytes)+' B';
+}
+function hasFocusedEditor(){
+ const active=document.activeElement;
+ if(!active||active===document.body)return false;
+ if(active.isContentEditable)return true;
+ if(active.tagName==='TEXTAREA'||active.tagName==='SELECT')return true;
+ if(active.tagName==='INPUT')return !['hidden','button','submit','reset','checkbox','radio','image'].includes((active.type||'text').toLowerCase());
+ return false;
+}
+function validReleaseManifest(manifest,workerInfo){
+ if(!manifest||manifest.schemaVersion!==2||manifest.version!==workerInfo.version||manifest.build!==workerInfo.build)return false;
+ if(!Array.isArray(manifest.assets)||!manifest.assets.length||manifest.assetCount!==manifest.assets.length)return false;
+ let total=0;
+ const seen=new Set();
+ for(const asset of manifest.assets){
+  if(!asset||typeof asset.url!=='string'||!asset.url.startsWith('/_next/static/')||!Number.isSafeInteger(asset.size)||asset.size<=0||! /^[a-f0-9]{64}$/i.test(asset.sha256||''))return false;
+  if(seen.has(asset.url))return false;
+  seen.add(asset.url);total+=asset.size;
+ }
+ return Number.isSafeInteger(total)&&total===manifest.totalBytes;
+}
+
 export function usePwa(){
  const [prompt,P]=useState(null),[installed,I]=useState(false),[ios,J]=useState(false),[mobile,M]=useState(false),[offline,O]=useState(false),[waiting,W]=useState(null),[dismissed,D]=useState(true),[help,H]=useState(false),[message,S]=useState(''),[keyboard,K]=useState(false),[updating,U]=useState(false);
- const [updateInfo,setUpdateInfo]=useState({currentVersion:'0.1.1',newVersion:'—',totalBytes:0,downloadedBytes:0,phase:'ready'});
+ const [updateInfo,setUpdateInfo]=useState({currentVersion:RELEASE_VERSION,newVersion:'—',totalBytes:0,downloadedBytes:0,phase:'ready',assetIndex:0,assetCount:0});
  const [updateError,setUpdateError]=useState(false),[updateReady,setUpdateReady]=useState(false);
- const reload=useRef(false),registration=useRef(null),updateStartedAt=useRef(0),updateWorker=useRef(null),updateVersion=useRef('');
+ const reload=useRef(false),registration=useRef(null),updateStartedAt=useRef(0),updateWorker=useRef(null),updateVersion=useRef(''),updateBuild=useRef(''),updatePort=useRef(null),updateTimers=useRef({ack:null,idle:null,hard:null,activation:null}),standaloneRef=useRef(false),webCheckBusy=useRef(false);
+ function clearUpdateTimers(){
+  for(const key of Object.keys(updateTimers.current)){if(updateTimers.current[key])window.clearTimeout(updateTimers.current[key]);updateTimers.current[key]=null}
+ }
+ function closeUpdatePort(){try{updatePort.current?.close()}catch{}updatePort.current=null}
  useEffect(()=>{
-  let alive=true,updateFound;
+  let alive=true,updateFound,webInterval;
   const mq=matchMedia('(max-width: 767px)'),standalone=matchMedia('(display-mode: standalone)');
-  const sync=()=>{I(detectInstalled());M(mq.matches);O(!navigator.onLine);const vv=window.visualViewport;K(!!vv&&window.innerHeight-vv.height>140)};
+  const sync=()=>{const appMode=detectInstalled();standaloneRef.current=appMode;I(appMode);M(mq.matches);O(!navigator.onLine);const vv=window.visualViewport;K(!!vv&&window.innerHeight-vv.height>140)};
   const install=e=>{e.preventDefault();P(e)};
   const done=()=>{I(true);P(null);H(false)};
   const controller=()=>{
-   if(reload.current){try{if(updateVersion.current)localStorage.setItem('forsa-installed-version',updateVersion.current)}catch{}location.reload();return}
-   requestWorkerVersion(navigator.serviceWorker?.controller).then(info=>{if(alive&&info?.version){try{localStorage.setItem('forsa-installed-version',info.version)}catch{}}});
-  };
-  const onWorkerMessage=event=>{
-   const data=event.data;
-   if(data?.source!==UPDATE_SOURCE)return;
-   if(data.type==='UPDATE_DOWNLOAD_STARTED')setUpdateInfo(old=>({...old,totalBytes:Number(data.totalBytes)||old.totalBytes,downloadedBytes:Number(data.downloadedBytes)||0,phase:'downloading'}));
-   else if(data.type==='UPDATE_PROGRESS')setUpdateInfo(old=>({...old,totalBytes:Number(data.totalBytes)||old.totalBytes,downloadedBytes:Number(data.downloadedBytes)||0,phase:'downloading'}));
-   else if(data.type==='UPDATE_DOWNLOAD_COMPLETE'){setUpdateInfo(old=>({...old,totalBytes:Number(data.totalBytes)||old.totalBytes,downloadedBytes:Number(data.downloadedBytes)||Number(data.totalBytes)||old.totalBytes,phase:'verifying'}));setUpdateReady(true)}
-   else if(data.type==='UPDATE_DOWNLOAD_FAILED'||data.type==='UPDATE_ACTIVATION_FAILED'){reload.current=false;setUpdateReady(false);setUpdateError(true);U(false)}
+   if(reload.current){
+    try{if(updateVersion.current)localStorage.setItem('forsa-installed-version',updateVersion.current);if(updateBuild.current)localStorage.setItem('forsa-installed-build',updateBuild.current)}catch{}
+    clearUpdateTimers();closeUpdatePort();location.reload();return;
+   }
+   if(detectInstalled())requestWorkerVersion(navigator.serviceWorker?.controller).then(info=>{if(alive&&info?.version){try{localStorage.setItem('forsa-installed-version',info.version);localStorage.setItem('forsa-installed-build',info.build||'')}catch{}}});
   };
   const inspectWaiting=async worker=>{
-   if(!alive||!worker)return;
-   W(worker);updateWorker.current=worker;
+   if(!alive||!worker||!detectInstalled())return;
    const [currentInfo,newInfo,manifest]=await Promise.all([
-    requestWorkerVersion(navigator.serviceWorker.controller),requestWorkerVersion(worker),
+    requestWorkerVersion(navigator.serviceWorker?.controller),
+    requestWorkerVersion(worker),
     fetch('/update-manifest.json',{cache:'no-store',credentials:'same-origin'}).then(response=>response.ok?response.json():null).catch(()=>null)
    ]);
-   if(!alive)return;
-   let savedCurrent='';try{savedCurrent=localStorage.getItem('forsa-installed-version')||''}catch{}
-   const currentVersion=currentInfo?.version||savedCurrent||'0.1.1';
-   const newVersion=newInfo?.version||manifest?.version||'—';
-   const totalBytes=Number(manifest?.totalBytes)||Number(manifest?.assets?.reduce((sum,asset)=>sum+Number(asset.size||0),0))||0;
-   updateVersion.current=newVersion;
-   setUpdateInfo({currentVersion,newVersion,totalBytes,downloadedBytes:0,phase:'ready'});
+   if(!alive||!detectInstalled())return;
+   if(!newInfo||Number(newInfo.protocolVersion)<UPDATE_PROTOCOL_VERSION){
+    try{await registration.current?.update()}catch{}
+    return;
+   }
+   if(currentInfo?.build&&currentInfo.build===newInfo.build){W(null);return}
+   let savedCurrent='',savedBuild='';
+   try{savedCurrent=localStorage.getItem('forsa-installed-version')||'';savedBuild=localStorage.getItem('forsa-installed-build')||''}catch{}
+   const currentVersion=currentInfo?.version||savedCurrent||RELEASE_VERSION||'—';
+   const newVersion=newInfo.version||'—';
+   const manifestValid=validReleaseManifest(manifest,newInfo);
+   updateVersion.current=newVersion;updateBuild.current=newInfo.build||'';
+   updateWorker.current=worker;W(worker);
+   setUpdateInfo({currentVersion,newVersion,totalBytes:manifestValid?manifest.totalBytes:0,downloadedBytes:0,phase:'ready',assetIndex:0,assetCount:manifestValid?manifest.assets.length:0});
+   setUpdateError(!manifestValid);setUpdateReady(false);
+   if(savedBuild&&currentInfo?.build&&savedBuild!==currentInfo.build){try{localStorage.setItem('forsa-installed-build',currentInfo.build)}catch{}}
   };
   const tracked=new WeakSet();
-  const watch=worker=>{if(!worker||tracked.has(worker))return;tracked.add(worker);worker.addEventListener('statechange',()=>{if(alive&&worker.state==='installed'&&navigator.serviceWorker.controller)inspectWaiting(worker)})};
+  const watch=worker=>{
+   if(!worker||tracked.has(worker))return;
+   tracked.add(worker);
+   worker.addEventListener('statechange',()=>{
+    if(alive&&worker.state==='installed'&&navigator.serviceWorker.controller&&detectInstalled())inspectWaiting(registration.current?.waiting||worker);
+   });
+  };
+  const checkWebRelease=async()=>{
+   if(!alive||detectInstalled()||document.visibilityState!=='visible'||webCheckBusy.current)return;
+   webCheckBusy.current=true;
+   try{
+    const response=await fetch('/app-version.json',{cache:'no-store',credentials:'same-origin'});
+    if(!response.ok)return;
+    const release=await response.json();
+    if(!release?.build||release.build===RELEASE_BUILD||hasFocusedEditor())return;
+    let lastAttempt=0;
+    try{lastAttempt=Number(sessionStorage.getItem('forsa-web-refresh-'+release.build)||0)}catch{}
+    if(Date.now()-lastAttempt<15000)return;
+    try{sessionStorage.setItem('forsa-web-refresh-'+release.build,String(Date.now()))}catch{}
+    location.reload();
+   }catch{}finally{webCheckBusy.current=false}
+  };
   sync();J(/iPad|iPhone|iPod/.test(navigator.userAgent)||(navigator.platform==='MacIntel'&&navigator.maxTouchPoints>1));
   try{D(Date.now()<Number(localStorage.getItem('forsa-install-dismissed-until')||0))}catch{D(false)}
   for(const name of ['online','offline','resize'])window.addEventListener(name,sync);
   window.visualViewport?.addEventListener('resize',sync);mq.addEventListener('change',sync);standalone.addEventListener('change',sync);
   window.addEventListener('beforeinstallprompt',install);window.addEventListener('appinstalled',done);
   if('serviceWorker' in navigator&&window.isSecureContext){
-   navigator.serviceWorker.addEventListener('controllerchange',controller);navigator.serviceWorker.addEventListener('message',onWorkerMessage);
+   navigator.serviceWorker.addEventListener('controllerchange',controller);
    navigator.serviceWorker.register('/sw.js',{scope:'/',updateViaCache:'none'}).then(reg=>{
     if(!alive)return;registration.current=reg;
-    if(reg.active)requestWorkerVersion(reg.active).then(info=>{if(alive&&info?.version){try{localStorage.setItem('forsa-installed-version',info.version)}catch{}}});
-    if(reg.waiting&&navigator.serviceWorker.controller)inspectWaiting(reg.waiting);
+    if(reg.active&&detectInstalled())requestWorkerVersion(reg.active).then(info=>{if(alive&&info?.version){try{localStorage.setItem('forsa-installed-version',info.version);localStorage.setItem('forsa-installed-build',info.build||'')}catch{}}});
+    if(reg.waiting&&navigator.serviceWorker.controller&&detectInstalled())inspectWaiting(reg.waiting);
     updateFound=()=>watch(reg.installing);reg.addEventListener('updatefound',updateFound);watch(reg.installing);
+    reg.update().catch(()=>{});
    }).catch(()=>{if(alive)S('registration-error')});
   }
-  const visibility=()=>{if(document.visibilityState==='visible'){sync();registration.current?.update().catch(()=>{})}};
+  const visibility=()=>{if(document.visibilityState==='visible'){sync();registration.current?.update().catch(()=>{});checkWebRelease()}};
   document.addEventListener('visibilitychange',visibility);
+  webInterval=window.setInterval(checkWebRelease,180000);
+  checkWebRelease();
   return()=>{
-   alive=false;for(const name of ['online','offline','resize'])window.removeEventListener(name,sync);
+   alive=false;clearUpdateTimers();closeUpdatePort();if(webInterval)window.clearInterval(webInterval);
+   for(const name of ['online','offline','resize'])window.removeEventListener(name,sync);
    window.visualViewport?.removeEventListener('resize',sync);mq.removeEventListener('change',sync);standalone.removeEventListener('change',sync);
    window.removeEventListener('beforeinstallprompt',install);window.removeEventListener('appinstalled',done);
-   navigator.serviceWorker?.removeEventListener('controllerchange',controller);navigator.serviceWorker?.removeEventListener('message',onWorkerMessage);
-   if(updateFound)registration.current?.removeEventListener('updatefound',updateFound);document.removeEventListener('visibilitychange',visibility);
+   navigator.serviceWorker?.removeEventListener('controllerchange',controller);
+   if(updateFound)registration.current?.removeEventListener('updatefound',updateFound);
+   document.removeEventListener('visibilitychange',visibility);
   };
  },[]);
  useEffect(()=>{
   if(!updateReady||!updating)return;
   const delay=Math.max(0,MIN_UPDATE_SCREEN_MS-(performance.now()-updateStartedAt.current));
   const timer=window.setTimeout(()=>{
+   const worker=updateWorker.current;
+   if(!worker||typeof MessageChannel==='undefined'){setUpdateError(true);U(false);return}
+   const requestId='activate-'+Date.now().toString(36);
+   const channel=new MessageChannel();
+   updatePort.current=channel.port1;reload.current=true;
+   channel.port1.onmessage=event=>{
+    const data=event.data||{};if(data.requestId!==requestId)return;
+    if(data.type==='UPDATE_ACTIVATION_READY'||data.type==='UPDATE_ACTIVATION_ACCEPTED')setUpdateInfo(old=>({...old,phase:'installing'}));
+    else if(data.type==='UPDATE_ACTIVATION_FAILED'){
+     reload.current=false;clearUpdateTimers();closeUpdatePort();setUpdateError(true);U(false);setUpdateReady(false);
+    }
+   };
+   updateTimers.current.activation=window.setTimeout(()=>{
+    reload.current=false;clearUpdateTimers();closeUpdatePort();setUpdateError(true);U(false);setUpdateReady(false);
+   },ACTIVATION_TIMEOUT_MS);
    setUpdateInfo(old=>({...old,phase:'installing'}));
-   const worker=updateWorker.current;if(!worker){setUpdateError(true);U(false);return}
-   reload.current=true;try{worker.postMessage({type:'ACTIVATE_UPDATE'})}catch{reload.current=false;setUpdateError(true);U(false)}
+   try{worker.postMessage({type:'ACTIVATE_UPDATE',requestId},[channel.port2])}
+   catch{reload.current=false;clearUpdateTimers();closeUpdatePort();setUpdateError(true);U(false);setUpdateReady(false)}
   },delay);
   return()=>window.clearTimeout(timer);
  },[updateReady,updating]);
@@ -97,31 +182,64 @@ export function usePwa(){
  }
  function dismiss(){D(true);try{localStorage.setItem('forsa-install-dismissed-until',String(Date.now()+7*86400000))}catch{}}
  function update(){
-  const worker=updateWorker.current||waiting;if(!worker)return;
-  if(!navigator.onLine){setUpdateError(true);U(false);return}
-  updateWorker.current=worker;updateStartedAt.current=performance.now();reload.current=false;
-  setUpdateError(false);setUpdateReady(false);setUpdateInfo(old=>({...old,downloadedBytes:0,phase:'downloading'}));U(true);
-  try{worker.postMessage({type:'DOWNLOAD_UPDATE'})}catch{U(false);setUpdateError(true)}
+  const worker=updateWorker.current||waiting||registration.current?.waiting;
+  if(!worker||!detectInstalled())return;
+  if(!navigator.onLine||typeof MessageChannel==='undefined'){setUpdateError(true);U(false);return}
+  clearUpdateTimers();closeUpdatePort();
+  const requestId='download-'+Date.now().toString(36)+'-'+Math.random().toString(36).slice(2,8);
+  const channel=new MessageChannel();
+  updatePort.current=channel.port1;updateStartedAt.current=performance.now();reload.current=false;
+  setUpdateError(false);setUpdateReady(false);setUpdateInfo(old=>({...old,downloadedBytes:0,phase:'downloading',assetIndex:0}));U(true);
+  const fail=(cancel=true)=>{
+   if(cancel){try{worker.postMessage({type:'CANCEL_UPDATE',requestId})}catch{}}
+   clearUpdateTimers();closeUpdatePort();reload.current=false;setUpdateReady(false);setUpdateError(true);U(false);
+  };
+  const resetIdle=()=>{
+   if(updateTimers.current.idle)window.clearTimeout(updateTimers.current.idle);
+   updateTimers.current.idle=window.setTimeout(()=>fail(true),IDLE_TIMEOUT_MS);
+  };
+  channel.port1.onmessage=event=>{
+   const data=event.data||{};if(data.requestId!==requestId)return;
+   if(data.type==='UPDATE_ACK'){if(updateTimers.current.ack)window.clearTimeout(updateTimers.current.ack);updateTimers.current.ack=null;resetIdle();return}
+   if(data.type==='UPDATE_DOWNLOAD_STARTED'){
+    setUpdateInfo(old=>({...old,totalBytes:Number(data.totalBytes)||old.totalBytes,downloadedBytes:Number(data.downloadedBytes)||0,assetCount:Number(data.assetCount)||old.assetCount,phase:'downloading'}));resetIdle();return;
+   }
+   if(data.type==='UPDATE_PROGRESS'){
+    setUpdateInfo(old=>({...old,totalBytes:Number(data.totalBytes)||old.totalBytes,downloadedBytes:Math.max(0,Number(data.downloadedBytes)||0),assetIndex:Number(data.assetIndex)||old.assetIndex,assetCount:Number(data.assetCount)||old.assetCount,phase:'downloading'}));resetIdle();return;
+   }
+   if(data.type==='UPDATE_DOWNLOAD_COMPLETE'){
+    clearUpdateTimers();closeUpdatePort();
+    setUpdateInfo(old=>({...old,totalBytes:Number(data.totalBytes)||old.totalBytes,downloadedBytes:Number(data.downloadedBytes)||Number(data.totalBytes)||old.totalBytes,phase:'verifying',assetIndex:old.assetCount||old.assetIndex}));
+    setUpdateReady(true);return;
+   }
+   if(data.type==='UPDATE_DOWNLOAD_FAILED'||data.type==='UPDATE_BUSY'){fail(false)}
+  };
+  updateTimers.current.ack=window.setTimeout(()=>fail(true),ACK_TIMEOUT_MS);
+  updateTimers.current.hard=window.setTimeout(()=>fail(true),HARD_TIMEOUT_MS);
+  try{worker.postMessage({type:'DOWNLOAD_UPDATE',requestId},[channel.port2])}
+  catch{fail(false)}
  }
  return {installed,ios,mobile,offline,waiting,dismissed,help,message,keyboard,updating,updateInfo,updateError,canPrompt:!!prompt,install,dismiss,update,closeHelp:()=>H(false)};
 }
+
 export function InstallButton({pwa,t,desktop=false}){
  if(pwa.installed||desktop&&!pwa.canPrompt)return null;
  return <button className={'ghost install-trigger '+(desktop?'desktop-install':'')} onClick={pwa.install}><Icon name="download" size={18}/><span>{t('Install app','تثبيت التطبيق')}</span></button>;
 }
 export function PwaNotices({pwa,t}){
  const actionRef=useRef(null),dialogRef=useRef(null);
+ const showUpdate=!!pwa.installed&&!!pwa.waiting;
  useEffect(()=>{
-  if(!pwa.waiting)return;
+  if(!showUpdate)return;
   const app=document.querySelector('.app'),previousInert=app?.inert||false,previousAriaHidden=app?.getAttribute('aria-hidden'),previousOverflow=document.body.style.overflow;
   if(app){app.inert=true;app.setAttribute('aria-hidden','true')}document.body.style.overflow='hidden';
   const trap=event=>{if(event.key==='Escape'){event.preventDefault();event.stopPropagation()}if(event.key==='Tab'){event.preventDefault();(pwa.updating?dialogRef.current:actionRef.current)?.focus()}};
   document.addEventListener('keydown',trap,true);requestAnimationFrame(()=>{(pwa.updating?dialogRef.current:actionRef.current)?.focus()});
   return()=>{document.removeEventListener('keydown',trap,true);if(app){app.inert=previousInert;if(previousAriaHidden===null)app.removeAttribute('aria-hidden');else app.setAttribute('aria-hidden',previousAriaHidden)}document.body.style.overflow=previousOverflow};
- },[pwa.waiting,pwa.updating]);
+ },[showUpdate,pwa.updating]);
  const totalBytes=Number(pwa.updateInfo?.totalBytes)||0,downloadedBytes=Number(pwa.updateInfo?.downloadedBytes)||0;
  const percent=totalBytes>0?Math.max(0,Math.min(100,Math.floor(downloadedBytes/totalBytes*100))):0;
- const updateModal=pwa.waiting?(pwa.updating?(
+ const updateModal=showUpdate?(pwa.updating?(
   <div className="forsa-update-screen" dir={t('ltr','rtl')}><section className="forsa-update-card" role="dialog" aria-modal="true" aria-labelledby="forsa-update-title" tabIndex={-1} ref={dialogRef}>
    <img src="/brand/symbol.svg" alt="FORSA"/><span className="forsa-update-kicker">FORSA</span>
    <h2 id="forsa-update-title">{t('Updating FORSA','جاري تحديث فرصة')}</h2>
@@ -130,9 +248,9 @@ export function PwaNotices({pwa,t}){
    <div className="forsa-update-size-row"><span>{formatUpdateBytes(downloadedBytes)} / {formatUpdateBytes(totalBytes)}</span><strong>{percent}%</strong></div>
    <div className="forsa-update-track" role="progressbar" aria-label={t('Update download progress','نسبة تحميل التحديث')} aria-valuemin={0} aria-valuemax={100} aria-valuenow={percent} style={{'--update-progress':percent+'%'}}><span/></div>
    <strong className="forsa-update-phase">{pwa.updateInfo.phase==='downloading'?t('Downloading update files','جارٍ تنزيل ملفات التحديث'):pwa.updateInfo.phase==='verifying'?t('Verifying downloaded files','جارٍ التحقق من الملفات'):t('Installing the new version','جارٍ تثبيت الإصدار الجديد')}</strong>
-   <small>{t('Update size','حجم التحديث')}: {formatUpdateBytes(totalBytes)}</small>
+   <small>{t('Update size','حجم التحديث')}: {totalBytes?formatUpdateBytes(totalBytes):t('Calculating','جارٍ الحساب')}</small>
   </section></div>
- ):(
+ ):( 
   <div className="forsa-update-screen" dir={t('ltr','rtl')}><section className="forsa-update-card" role="dialog" aria-modal="true" aria-labelledby="forsa-update-title" tabIndex={-1}>
    <img src="/brand/symbol.svg" alt="FORSA"/><span className="forsa-update-kicker">FORSA</span>
    <h2 id="forsa-update-title">{t('A required update is available','يتوفر تحديث إلزامي')}</h2>
@@ -148,6 +266,7 @@ export function PwaNotices({pwa,t}){
  )):null;
  return <>{pwa.offline&&<div className="connection-notice" role="status">{t('Offline — online actions are unavailable.','غير متصل — العمليات التي تحتاج للإنترنت غير متاحة.')}</div>}{typeof document!=='undefined'&&updateModal&&createPortal(updateModal,document.body)}{pwa.message==='registration-error'&&<div className="connection-notice" role="status">{t('App installation service unavailable on this page.','خدمة تثبيت التطبيق غير متاحة في هذه الصفحة.')}</div>}{pwa.help&&<div className="pwa-modal-backdrop" onClick={pwa.closeHelp}><section role="dialog" aria-modal="true" aria-label={t('Install FORSA','تثبيت فرصة')} className="pwa-install-dialog" onClick={e=>e.stopPropagation()}><button className="ghost pwa-close" aria-label={t('Close','إغلاق')} onClick={pwa.closeHelp}>×</button><img src="/pwa/icon-dark-192.png" alt="FORSA"/><h2>{t('Install FORSA','تثبيت تطبيق فرصة')}</h2><p>{pwa.ios?t('Open the Share menu, choose Add to Home Screen, then Add. If unavailable, open this site in Safari.','افتح قائمة المشاركة، اختر إضافة إلى الشاشة الرئيسية ثم إضافة. إن لم يظهر الخيار، افتح الموقع في Safari.'):t('Use your browser menu to install this website as an app or add it to your home screen, if supported.','استخدم قائمة المتصفح لتثبيت الموقع كتطبيق أو إضافته إلى الشاشة الرئيسية، إذا كان الخيار مدعومًا.')}</p><button onClick={pwa.closeHelp}>{t('Close','إغلاق')}</button></section></div>}</>;
 }
+
 function MobileDockGlyph({name,active}) {
  if(name==='home'&&active)return <svg width="26" height="26" viewBox="0 0 24 24" aria-hidden="true"><path d="M3.25 10.55 12 3.35l8.75 7.2v8.4a1.35 1.35 0 0 1-1.35 1.35H4.6a1.35 1.35 0 0 1-1.35-1.35z" fill="currentColor"/><path d="M9.2 20.3v-6.4h5.6v6.4" fill="none" stroke="var(--mobile-glass-cutout)" strokeWidth="1.8" strokeLinejoin="round"/></svg>;
  if(name==='bookmark'&&active)return <svg width="26" height="26" viewBox="0 0 24 24" aria-hidden="true" fill="none" stroke="currentColor" strokeWidth="1.8" strokeLinecap="round" strokeLinejoin="round"><path d="M6 3.5h12v17L12 16l-6 4.5z" fill="currentColor" fillOpacity=".18"/></svg>;
