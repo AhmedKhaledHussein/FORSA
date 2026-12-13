@@ -53,4 +53,4 @@ const worker=sw.replaceAll('__BUILD_VERSION__',version).replaceAll('__APP_VERSIO
 await writeFile('public/sw.js',worker);
 console.log('FORSA PWA assets generated from official SVGs: '+version);
 await writeFile('public/app-version.json',JSON.stringify({version:releasePackage.version,build:version,updatedAt:new Date().toISOString()},null,2)+'\n');
-await writeFile('lib/release.mjs','export const RELEASE_VERSION = '+JSON.stringify(releasePackage.version)+';\\nexport const RELEASE_BUILD = '+JSON.stringify(version)+';\\n');
+await writeFile('lib/release.mjs','export const RELEASE_VERSION = '+JSON.stringify(releasePackage.version)+';\nexport const RELEASE_BUILD = '+JSON.stringify(version)+';\n');
