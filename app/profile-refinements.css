@@ -1,0 +1,79 @@
+/* Professional profile builder refinements */
+.pb-selected-skill-list,.pb-suggestion-cloud{display:flex;flex-wrap:wrap;gap:9px;align-items:center}
+.pb-selected-skill{display:inline-flex;align-items:center;gap:7px;min-height:42px;padding:5px 7px 5px 13px;border:1px solid var(--line);border-radius:999px;background:var(--surface-2);color:var(--fg)}
+.pb-selected-skill-copy{display:flex;flex-direction:column;gap:1px;min-width:0}
+.pb-selected-skill-copy strong{font-size:13px;font-weight:650;line-height:1.25}
+.pb-selected-skill-copy small{font-size:10px;color:var(--muted);line-height:1.2}
+.pb-suggested-skill{display:inline-flex;align-items:center;gap:7px;min-height:38px;padding:7px 13px;border:1px dashed var(--line);border-radius:999px;background:var(--surface);color:var(--fg);font-size:12px;font-weight:600;transition:background .18s,border-color .18s,transform .18s}
+.pb-suggested-skill:hover{background:var(--soft);border-color:var(--accent);transform:translateY(-1px)}
+.pb-suggested-skill svg{color:var(--accent)}
+.pb-chip-remove{display:inline-grid;place-items:center;width:25px;height:25px;border:0;border-radius:50%;background:rgba(120,110,140,.12);color:var(--muted);font-size:19px;line-height:1;cursor:pointer}
+.pb-chip-remove:hover{background:rgba(190,65,65,.12);color:#c44e55}
+.pb-icon-button{display:inline-grid;place-items:center;flex:0 0 auto;width:34px;height:34px;border:1px solid var(--line);border-radius:11px;background:var(--surface);color:var(--muted);cursor:pointer;transition:background .18s,border-color .18s,color .18s,transform .18s}
+.pb-icon-button:hover:not(:disabled){background:var(--soft);border-color:var(--accent);color:var(--accent);transform:translateY(-1px)}
+.pb-icon-button:disabled{opacity:.38;cursor:not-allowed}
+.pb-icon-button.danger{background:rgba(205,75,82,.07);border-color:rgba(205,75,82,.16);color:#c35a60}
+.pb-icon-button.danger:hover:not(:disabled){background:rgba(205,75,82,.14);border-color:rgba(205,75,82,.32);color:#b53f48}
+.pb-icon-button.active{background:var(--soft);border-color:var(--accent);color:var(--accent)}
+.pb-record-actions{display:flex;align-items:center;gap:7px;flex:0 0 auto}
+.pb-skill-search{display:grid;grid-template-columns:minmax(0,1fr) 190px;gap:13px;align-items:end}
+.pb-skill-no-results{margin:12px 0 0;padding:11px 13px;border-radius:12px;background:var(--surface-2);color:var(--muted);font-size:12px}
+.pb-custom-skill-row{display:flex;align-items:center;justify-content:space-between;gap:12px;margin-top:13px;padding:12px 14px;border:1px solid var(--line);border-radius:14px;background:var(--surface-2);color:var(--muted);font-size:12px}
+.pb-custom-skill-row strong{color:var(--fg)}
+.pb-custom-skill-row .pb-button{display:inline-flex;align-items:center;gap:7px;white-space:nowrap}
+.pb-country-picker{position:relative;width:100%}
+.pb-country-results{position:absolute;z-index:40;inset-inline:0;top:calc(100% + 6px);max-height:270px;overflow:auto;padding:6px;border:1px solid var(--line);border-radius:14px;background:var(--surface);box-shadow:0 16px 38px #00000020}
+.pb-country-results button{display:grid;grid-template-columns:28px minmax(0,1fr) auto;align-items:center;gap:9px;width:100%;padding:9px 10px;border:0;border-radius:9px;background:transparent;color:var(--fg);text-align:start;cursor:pointer}
+.pb-country-results button:hover,.pb-country-results button[aria-selected=true]{background:var(--soft)}
+.pb-country-results button>span:first-child{font-size:19px}
+.pb-country-results button small{color:var(--muted);font-size:10px}
+.pb-selected-country,.pb-selected-institution{display:flex;align-items:center;gap:9px;margin-top:9px;padding:9px 11px;border:1px solid var(--line);border-radius:12px;background:var(--surface-2);color:var(--fg);font-size:12px}
+.pb-selected-country{justify-content:space-between}
+.pb-selected-country button{border:0;background:transparent;color:var(--accent);font-size:11px;font-weight:700;cursor:pointer}
+.pb-selected-institution img,.pb-selected-institution>span{width:32px;height:32px;flex:0 0 32px;border-radius:9px;object-fit:contain;background:#fff}
+.pb-selected-institution>span{display:grid;place-items:center;color:#5630d5;font-weight:800}
+.pb-selected-institution strong{font-size:12px}
+.pb-institution-mark{display:grid;place-items:center;width:52px;height:52px;flex:0 0 52px;overflow:hidden;border:1px solid var(--line);border-radius:14px;background:var(--surface-2);color:var(--accent);font-size:19px;font-weight:750}
+.pb-institution-mark img{width:100%;height:100%;object-fit:contain;background:#fff}
+.pb-education-record{align-items:flex-start}
+.pb-education-record .pb-record-body{min-width:0}
+.pb-record-description{margin-top:7px!important;white-space:pre-wrap}
+.pb-public-link-box{display:flex;align-items:center;gap:8px;margin:14px 0;padding:13px;border:1px solid var(--line);border-radius:15px;background:var(--surface-2)}
+.pb-public-link-copy{display:flex;flex:1;flex-direction:column;gap:5px;min-width:0}
+.pb-public-link-copy small{color:var(--muted);font-size:10px;font-weight:650}
+.pb-public-link-copy a{overflow:hidden;color:var(--accent);font-size:12px;text-overflow:ellipsis;white-space:nowrap;direction:ltr;text-align:left}
+.pb-private-profile-note{display:flex;align-items:center;gap:12px;margin:14px 0;padding:14px;border:1px solid var(--line);border-radius:15px;background:var(--surface-2);color:var(--muted)}
+.pb-private-profile-note>svg{flex:0 0 auto;color:var(--accent)}
+.pb-private-profile-note>div{display:flex;flex:1;flex-direction:column;gap:4px;min-width:0}
+.pb-private-profile-note strong{color:var(--fg);font-size:13px}
+.pb-private-profile-note span{font-size:11px;line-height:1.6}
+.pb-private-profile-note .pb-button{white-space:nowrap}
+.pb-privacy-option{display:flex;align-items:center;gap:11px}
+.pb-privacy-option-icon{display:grid;place-items:center;width:40px;height:40px;flex:0 0 40px;border:1px solid var(--line);border-radius:12px;background:var(--surface-2);color:var(--accent)}
+.pb-social-icon{display:grid;place-items:center;width:42px;height:42px;flex:0 0 42px;border:1px solid var(--line);border-radius:13px;background:var(--surface-2);color:var(--accent);font-size:14px;font-weight:800;letter-spacing:-.5px}
+.pb-availability-record .pb-record-mark{display:grid;place-items:center;width:42px;height:42px;flex:0 0 42px;border-radius:13px;background:var(--soft);color:var(--accent)}
+.pb-inline-hint{padding:12px 14px;border:1px dashed var(--line);border-radius:12px;color:var(--muted);font-size:12px}
+@media(max-width:640px){
+ .pb-skill-search{grid-template-columns:1fr}
+ .pb-custom-skill-row{align-items:flex-start;flex-direction:column}
+ .pb-custom-skill-row .pb-button{width:100%;justify-content:center}
+ .pb-private-profile-note{align-items:flex-start;flex-wrap:wrap}
+ .pb-private-profile-note>div{flex-basis:calc(100% - 42px)}
+ .pb-private-profile-note .pb-button{width:100%;justify-content:center}
+ .pb-public-link-box{flex-wrap:wrap}
+ .pb-public-link-copy{flex-basis:100%}
+ .pb-education-record{gap:10px}
+ .pb-education-record .pb-record-actions{margin-inline-start:auto}
+}
+
+.fpp-education-record{display:flex;align-items:flex-start;gap:12px}
+.fpp-education-logo{width:44px;height:44px;flex:0 0 44px;object-fit:contain;border:1px solid var(--line);border-radius:12px;background:#fff;padding:4px}
+.fpp-education-record>div{min-width:0;flex:1}
+.fpp-social-icon{display:grid;place-items:center;width:30px;height:30px;flex:0 0 30px;border:1px solid var(--line);border-radius:9px;background:var(--surface-2);color:var(--accent);font-size:11px;font-weight:800}
+.fpp-links a{display:inline-flex;align-items:center;gap:8px}
+.pb-country-flag{width:22px;height:16px;flex:0 0 22px;object-fit:cover;border:1px solid var(--line);border-radius:3px;background:var(--surface-2)}
+.pb-country-results .pb-country-flag{width:24px;height:17px}
+.pb-selected-country .pb-country-flag{vertical-align:middle;margin-inline-end:5px}
+.pb-selected-institution small{display:block;margin-top:3px;color:var(--muted);font-size:10px}
+.pb-selected-institution a,.pb-record-link{display:inline-block;margin-top:4px;color:var(--accent);font-size:10px;text-decoration:none}
+.pb-record-link:hover,.pb-selected-institution a:hover{text-decoration:underline}

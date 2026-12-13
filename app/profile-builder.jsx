@@ -6,15 +6,49 @@ import countries from '../data/countries.json' with { type: 'json' };
 import taxonomy from '../data/profile-taxonomy.json' with { type: 'json' };
 import { AdminIcon } from './admin-console';
 
-const emptyEducation = { institution_name:'', institution_name_en:'', institution_country_code:'', institution_source_id:'', institution_classification:'', institution_ownership:'', degree_level:'', degree_other:'', field_of_study:'', start_year:'', end_year:'', is_current:false, grade:'', description:'' };
+const emptyEducation = { institution_name:'', institution_name_en:'', institution_country_code:'', institution_source_id:'', institution_logo_url:'', institution_website:'', institution_city:'', institution_classification:'', institution_ownership:'', degree_level:'', degree_other:'', field_of_study:'', start_year:'', end_year:'', is_current:false, gpa:'', grade:'', description:'' };
 const emptyExperience = { experience_type:'job', role_title:'', organization_name:'', location:'', employment_type:'', start_date:'', end_date:'', is_current:false, description:'', skills_used:[] };
 const emptyProject = { title:'', description:'', role:'', technologies:'', repository_url:'', live_url:'', cover_image_url:'', start_date:'', end_date:'', is_featured:false };
 const emptyCertification = { name:'', issuing_organization:'', credential_id:'', credential_url:'', issue_date:'', expiry_date:'', no_expiry:false, description:'' };
 const emptySocial = { platform:'linkedin', label:'', url:'' };
+const emptyAvailability = { day_of_week:'1', start_time:'09:00', end_time:'17:00', timezone:'UTC' };
 const emptySuggestion = { name:'', country_code:'EG', city:'', institution_type:'university', ownership:'unknown', website:'', notes:'' };
 const defaultSkills = ['Communication','Problem Solving','Teamwork','Leadership','Research','Python','JavaScript','SQL','Data Analysis','Project Management','Critical Thinking','Microsoft Excel'];
+const relatedSkillMap = Object.freeze({
+  'computer science':['Data Structures','Algorithms','Operating Systems','Database Systems','Computer Networks','Software Engineering','Computer Architecture','Artificial Intelligence'],
+  'computer science and engineering':['Data Structures','Algorithms','Operating Systems','Database Systems','Computer Networks','Software Engineering','Artificial Intelligence'],
+  'software engineering':['Git','GitHub','Testing','System Design','Agile','REST APIs','Clean Code'],
+  'python':['NumPy','Pandas','Matplotlib','Machine Learning','Data Analysis','Automation','FastAPI','PyTorch'],
+  'javascript':['TypeScript','React','Next.js','Node.js','HTML','CSS','Web Accessibility'],
+  'data science':['Python','SQL','Statistics','Pandas','Machine Learning','Data Visualization','Jupyter'],
+  'artificial intelligence':['Machine Learning','Deep Learning','Neural Networks','PyTorch','TensorFlow','Natural Language Processing'],
+  'business administration':['Project Management','Strategic Planning','Business Analysis','Leadership','Communication'],
+  'graphic design':['Figma','Adobe Photoshop','Adobe Illustrator','Typography','Brand Identity','UI Design']
+});
+function validGpa(value) {
+  if (value === '' || value === null || value === undefined) return true;
+  const number = Number(value);
+  return Number.isFinite(number) && number >= 0 && number <= 4;
+}
+const countryFlag = code => String(code || '').toUpperCase().length === 2
+  ? 'https://flagcdn.com/w40/'+String(code).toLowerCase()+'.png'
+  : 'https://flagcdn.com/w40/un.png';
+const socialMonogram = platform => ({linkedin:'in',github:'GH',behance:'Be',dribbble:'Dr',x:'𝕏',instagram:'◎',youtube:'▶',facebook:'f',portfolio:'↗',website:'↗',threads:'@',medium:'M',stackoverflow:'S',custom:'↗'}[String(platform||'').toLowerCase()] || '↗');
+function ProfileActionIcon({name,size=16}){
+  const paths={
+    edit:<><path d="M4 16.5V20h3.5L19 8.5 15.5 5 4 16.5Z"/><path d="m13.5 7 3.5 3.5"/></>,
+    plus:<path d="M12 5v14M5 12h14"/>,
+    copy:<><rect x="8" y="8" width="12" height="12" rx="2"/><path d="M16 8V5a2 2 0 0 0-2-2H5a2 2 0 0 0-2 2v9a2 2 0 0 0 2 2h3"/></>,
+    share:<><path d="M12 16V4m-4 4 4-4 4 4"/><path d="M5 13v6a2 2 0 0 0 2 2h10a2 2 0 0 0 2-2v-6"/></>,
+    lock:<><rect x="4" y="10" width="16" height="11" rx="2"/><path d="M8 10V7a4 4 0 0 1 8 0v3m-4 4v3"/></>,
+    info:<><circle cx="12" cy="12" r="9"/><path d="M12 11v5m0-8h.01"/></>,
+    calendar:<><rect x="3" y="5" width="18" height="16" rx="2"/><path d="M16 3v4M8 3v4M3 10h18M8 14h2m4 0h2m-8 3h2"/></>
+  };
+  return <svg viewBox="0 0 24 24" width={size} height={size} fill="none" stroke="currentColor" strokeWidth="1.8" strokeLinecap="round" strokeLinejoin="round" aria-hidden="true">{paths[name]||paths.info}</svg>;
+}
+
 const sectionDefinitions = [
-  ['overview','Overview','نظرة عامة','target'],['education','Education','التعليم','graduation'],['experience','Experience','الخبرات','briefcase'],['skills','Skills','المهارات','spark'],['projects','Projects','المشاريع','layers'],['certifications','Certificates','الشهادات','check-circle'],['languages','Languages','اللغات','language'],['links','Social links','الحسابات والروابط','external'],['preferences','Career goals','الأهداف المهنية','sliders'],['privacy','Privacy & sharing','الخصوصية والمشاركة','shield']
+  ['overview','Overview','نظرة عامة','target'],['education','Education','التعليم','graduation'],['experience','Experience','الخبرات','briefcase'],['skills','Skills','المهارات','spark'],['projects','Projects','المشاريع','layers'],['certifications','Certificates','الشهادات','check-circle'],['languages','Languages','اللغات','language'],['links','Social links','مواقع التواصل الاجتماعي','external'],['availability','Availability','أوقات التفرغ','calendar'],['preferences','Career goals','الأهداف المهنية','sliders'],['privacy','Privacy & sharing','الخصوصية والمشاركة','shield']
 ];
 const createProfileSlug = (name,userId) => { const base=String(name||'member').normalize('NFKD').replace(/[\u0300-\u036f]/g,'').toLowerCase().replace(/[^a-z0-9]+/g,'-').replace(/^-|-$/g,'')||'member'; return base+'-'+String(userId||'').replace(/-/g,'').slice(0,6); };
 const userTypeLabel = (value, ar) => taxonomy.userTypes.find(item=>item.value===value)?.[ar?'ar':'en'] || value || '';
@@ -50,6 +84,7 @@ function InstitutionPicker({ value, countryCode, onSelect, ar, t, onSuggest }) {
   const pickerRef=useRef(null),inputRef=useRef(null),resultsRef=useRef(null);
   const listId='pb-institution-results-'+useId();
   useEffect(()=>{setQuery(value?.name || value || '');},[value?.name,value]);
+  useEffect(()=>{setFilterCountry(countryCode||'');},[countryCode]);
   useEffect(()=>{
     const search=query.trim();
     if(!open){setResults([]);setLoading(false);setFetchError('');return undefined}
@@ -60,7 +95,7 @@ function InstitutionPicker({ value, countryCode, onSelect, ar, t, onSuggest }) {
       try{
         const params=new URLSearchParams();
         if(search.length>=2)params.set('q',search);
-        if(filterCountry)params.set('country',filterCountry);
+        if(countryCode||filterCountry)params.set('country',countryCode||filterCountry);
         if(filterType)params.set('type',filterType);
         if(filterOwnership)params.set('ownership',filterOwnership);
         params.set('limit','20');
@@ -115,7 +150,7 @@ function InstitutionPicker({ value, countryCode, onSelect, ar, t, onSuggest }) {
     <div id={listId} ref={resultsRef} className={'pb-institution-results '+(dropdownPosition.above?'is-above':'')} role="dialog" aria-label={t('Institution search results','نتائج البحث عن المؤسسات التعليمية')} dir={ar?'rtl':'ltr'}
      style={{position:'fixed',top:dropdownPosition.top+'px',left:dropdownPosition.left+'px',right:'auto',bottom:'auto',width:dropdownPosition.width+'px',maxHeight:dropdownPosition.maxHeight+'px',visibility:dropdownPosition.ready?'visible':'hidden'}}>
       <div className="pb-institution-filters">
-        <select aria-label={t('Filter by country','تصفية حسب الدولة')} value={filterCountry} onChange={event=>{setFilterCountry(event.target.value);setDropdownPosition(current=>({...current,ready:false}))}}><option value="">{t('All countries','كل الدول')}</option>{countries.map(item=><option key={item.code} value={item.code}>{item[ar?'name_ar':'name_en']}</option>)}</select>
+        <select aria-label={t('Filter by country','تصفية حسب الدولة')} value={filterCountry} disabled={Boolean(countryCode)} onChange={event=>{setFilterCountry(event.target.value);setDropdownPosition(current=>({...current,ready:false}))}}><option value="">{t('All countries','كل الدول')}</option>{countries.map(item=><option key={item.code} value={item.code}>{item[ar?'name_ar':'name_en']}</option>)}</select>
         <select aria-label={t('Filter by institution type','تصفية حسب نوع المؤسسة')} value={filterType} onChange={event=>{setFilterType(event.target.value);setDropdownPosition(current=>({...current,ready:false}))}}><option value="">{t('All institution types','كل أنواع المؤسسات')}</option><option value="university">{t('Universities','الجامعات')}</option><option value="college">{t('Colleges','الكليات')}</option><option value="institute">{t('Institutes','المعاهد')}</option><option value="academy">{t('Academies','الأكاديميات')}</option><option value="technical">{t('Technological institutions','المؤسسات التكنولوجية')}</option></select>
         <select aria-label={t('Filter by ownership','تصفية حسب الملكية')} value={filterOwnership} onChange={event=>{setFilterOwnership(event.target.value);setDropdownPosition(current=>({...current,ready:false}))}}><option value="">{t('Ownership (where available)','الملكية (عند توفرها)')}</option><option value="public">{t('Government / Public','حكومية')}</option><option value="private">{t('Private','خاصة')}</option><option value="national">{t('National / Ahlia','أهلية')}</option><option value="international">{t('International','دولية')}</option><option value="unknown">{t('Not specified','غير محدد')}</option></select>
       </div>
@@ -123,7 +158,7 @@ function InstitutionPicker({ value, countryCode, onSelect, ar, t, onSuggest }) {
       {loading&&<div className="pb-result-empty" role="status">{t('Searching institutions…','جاري البحث عن المؤسسات…')}</div>}
       {fetchError&&<div className="pb-result-error" role="alert">{fetchError}</div>}
       {!loading&&!fetchError&&results.length>0&&<div className="pb-institution-options" role="listbox">{results.map(item=><button type="button" role="option" aria-selected="false" data-institution-option key={item.id} className="pb-institution-result" onKeyDown={resultKeyboard} onClick={()=>choose(item)}>
-        <span className="pb-result-mark">{item.institution_type==='institute'?'I':item.institution_type==='academy'?'A':'U'}</span>
+        <span className="pb-result-mark">{item.institution_logo_url?<img src={item.institution_logo_url} alt="" loading="lazy" referrerPolicy="no-referrer"/>:<span>{item.institution_type==='institute'?'I':item.institution_type==='academy'?'A':'U'}</span>}</span>
         <span className="pb-result-copy"><strong>{label(item)}</strong><small>{[item.city,ar?(item.country_name_ar||item.country_name_en):item.country_name_en||item.country_code].filter(Boolean).join(' · ')}</small><span className="pb-result-badges"><small>{classificationLabel(item)}</small>{ownershipLabel(item)&&<small>{ownershipLabel(item)}</small>}</span><small className={'pb-result-recognition '+(item.recognition_status||'unknown')}>{item.recognition_status==='officially_listed'?(item.source?.includes('Supreme Council')?t('Listed by the Supreme Council of Universities','مدرجة لدى المجلس الأعلى للجامعات'):t('Listed in Egypt’s official higher-education directory','مدرجة في دليل التعليم العالي الرسمي في مصر')):item.recognition_status==='unverified'?t('Custom entry · not independently verified','إضافة يدوية · لم يتم التحقق منها'):t('Global directory record · accreditation not verified','سجل في دليل عالمي · الاعتماد غير متحقق')}</small></span>
         <span className="pb-result-arrow">↗</span>
       </button>)}</div>}
@@ -181,16 +216,21 @@ export default function ProfileBuilder({ db, user, profile, onProfileUpdate, onC
   },[]);
   const [editorOpen,setEditorOpen]=useState(onboarding);
   const [draft,setDraft]=useState(profile||{});
-  const [collections,setCollections]=useState({skills:[],education:[],experience:[],projects:[],certifications:[],languages:[],links:[]});
+  const [collections,setCollections]=useState({skills:[],education:[],experience:[],projects:[],certifications:[],languages:[],links:[],availability:[]});
   const [loading,setLoading]=useState(true);
   const [saving,setSaving]=useState(false);
   const [message,setMessage]=useState('');
   const [avatarUrl,setAvatarUrl]=useState('');
   const [resumeUrl,setResumeUrl]=useState('');
   const [skillForm,setSkillForm]=useState({skill_name:'',proficiency:'intermediate'});
+  const [skillQuery,setSkillQuery]=useState('');
   const [languageForm,setLanguageForm]=useState({language_name:'',language_other:'',proficiency:'conversational'});
   const [educationForm,setEducationForm]=useState(emptyEducation);
   const [educationEditId,setEducationEditId]=useState('');
+  const [educationCountryQuery,setEducationCountryQuery]=useState('');
+  const [educationCountryOpen,setEducationCountryOpen]=useState(false);
+  const [programOptions,setProgramOptions]=useState([]);
+  const [programLoading,setProgramLoading]=useState(false);
   const [experienceForm,setExperienceForm]=useState(emptyExperience);
   const [experienceEditId,setExperienceEditId]=useState('');
   const [projectForm,setProjectForm]=useState(emptyProject);
@@ -199,6 +239,9 @@ export default function ProfileBuilder({ db, user, profile, onProfileUpdate, onC
   const [certEditId,setCertEditId]=useState('');
   const [socialForm,setSocialForm]=useState(emptySocial);
   const [socialEditId,setSocialEditId]=useState('');
+  const [availabilityForm,setAvailabilityForm]=useState(emptyAvailability);
+  const [availabilityAvailable,setAvailabilityAvailable]=useState(true);
+  const [availabilityEditId,setAvailabilityEditId]=useState('');
   const [suggestionForm,setSuggestionForm]=useState(null);
   const [suggestionSaving,setSuggestionSaving]=useState(false);
   const [preview,setPreview]=useState(false);
@@ -224,20 +267,34 @@ export default function ProfileBuilder({ db, user, profile, onProfileUpdate, onC
 
   const refreshCollections=useCallback(async()=>{
     if(!db||!user?.id)return;
-    const [skills,education,experience,projects,certifications,languages,links]=await Promise.all([
+    const [skills,education,experience,projects,certifications,languages,links,availability]=await Promise.all([
       db.from('profile_skills').select('*').eq('user_id',user.id).order('is_featured',{ascending:false}).order('sort_order'),
       db.from('profile_education').select('*').eq('user_id',user.id).order('is_current',{ascending:false}).order('end_year',{ascending:false,nullsFirst:true}),
       db.from('profile_experiences').select('*').eq('user_id',user.id).order('is_current',{ascending:false}).order('start_date',{ascending:false,nullsFirst:true}),
       db.from('profile_projects').select('*').eq('user_id',user.id).order('is_featured',{ascending:false}).order('sort_order'),
       db.from('profile_certifications').select('*').eq('user_id',user.id).order('issue_date',{ascending:false,nullsFirst:true}),
       db.from('profile_languages').select('*').eq('user_id',user.id).order('language_name'),
-      db.from('profile_social_links').select('*').eq('user_id',user.id).order('sort_order')
+      db.from('profile_social_links').select('*').eq('user_id',user.id).order('sort_order'),
+      db.from('profile_availability').select('*').eq('user_id',user.id).order('day_of_week').order('start_time')
     ]);
     for(const result of [skills,education,experience,projects,certifications,languages,links])if(result.error)throw result.error;
-    const nextCollections={skills:skills.data||[],education:education.data||[],experience:experience.data||[],projects:projects.data||[],certifications:certifications.data||[],languages:languages.data||[],links:links.data||[]};
+    const availabilityMissing=Boolean(availability.error&&(/does not exist|schema cache|could not find the table/i.test(availability.error.message||'')));
+    if(availability.error&&!availabilityMissing)throw availability.error;
+    setAvailabilityAvailable(!availabilityMissing);
+    const nextCollections={skills:skills.data||[],education:education.data||[],experience:experience.data||[],projects:projects.data||[],certifications:certifications.data||[],languages:languages.data||[],links:links.data||[],availability:availability.data||[]};
     setCollections(nextCollections);
     return nextCollections;
   },[db,user?.id]);
+
+  useEffect(()=>{
+    if(!db||!user?.id||!educationForm.institution_source_id){setProgramOptions([]);setProgramLoading(false);return undefined;}
+    let active=true;
+    setProgramLoading(true);
+    db.from('institution_programs').select('program_name,program_name_ar').eq('institution_source_id',educationForm.institution_source_id).eq('verified',true).eq('enabled',true).order('program_name')
+      .then(({data,error})=>{if(!active)return;setProgramOptions(error?[]:(data||[]));setProgramLoading(false);})
+      .catch(()=>{if(active){setProgramOptions([]);setProgramLoading(false);}});
+    return()=>{active=false;};
+  },[db,user?.id,educationForm.institution_source_id]);
 
   useEffect(()=>{
     let active=true;
@@ -273,11 +330,22 @@ export default function ProfileBuilder({ db, user, profile, onProfileUpdate, onC
   useEffect(()=>{onCompletionChange?.(completion)},[completion,onCompletionChange]);
   const catalogOptions=kind=>catalog.filter(item=>item.kind===kind&&item.enabled).map(item=>item.name).filter(Boolean);
   const skillSuggestions=[...new Set([...catalogOptions('skill'),...defaultSkills])];
+  const normalizedSkill=value=>String(value||'').trim().toLowerCase();
+  const relatedSkillSuggestions=[
+    ...(relatedSkillMap[normalizedSkill(draft.major||'')]||[]),
+    ...collections.education.map(item=>relatedSkillMap[normalizedSkill(item.field_of_study)]||[]).flat(),
+    ...collections.skills.map(item=>relatedSkillMap[normalizedSkill(item.skill_name)]||[]).flat()
+  ];
+  const selectedSkillNames=collections.skills.map(item=>normalizedSkill(item.skill_name));
+  const visibleSkillSuggestions=[...new Set([...relatedSkillSuggestions,...skillSuggestions])]
+    .filter(value=>!selectedSkillNames.includes(normalizedSkill(value)))
+    .filter(value=>!skillQuery.trim()||normalizedSkill(value).includes(normalizedSkill(skillQuery)))
+    .slice(0,18);
   const majorOptions=[...new Set([...catalogOptions('major'),...taxonomy.majors])];
   const educationOptions=[...new Map([...catalogOptions('education_level').map(value=>[value,{value,label:value}]),...taxonomy.degreeLevels.map(item=>[item.en,{value:item.en,label:item[ar?'ar':'en']}])]).values()];
   const languageOptions=[...new Set([...catalogOptions('language'),...taxonomy.languages])];
   const displayCountry=code=>{const item=countryFor(code);return item?item[ar?'name_ar':'name_en']:code};
-  const sectionCounts={education:collections.education.length,experience:collections.experience.length,skills:collections.skills.length,projects:collections.projects.length,certifications:collections.certifications.length,languages:collections.languages.length,links:collections.links.length};
+  const sectionCounts={education:collections.education.length,experience:collections.experience.length,skills:collections.skills.length,projects:collections.projects.length,certifications:collections.certifications.length,languages:collections.languages.length,links:collections.links.length,availability:collections.availability.length};
 
   async function runSave(action,success){
     setSaving(true);setMessage('');
@@ -342,8 +410,9 @@ export default function ProfileBuilder({ db, user, profile, onProfileUpdate, onC
     if(collectionKey==='projects'){setProjectForm(emptyProject);setProjectEditId('')}
     if(collectionKey==='certifications'){setCertForm(emptyCertification);setCertEditId('')}
     if(collectionKey==='links'){setSocialForm(emptySocial);setSocialEditId('')}
-    if(collectionKey==='skills')setSkillForm({skill_name:'',proficiency:'intermediate'});
+    if(collectionKey==='skills'){setSkillForm({skill_name:'',proficiency:'intermediate'});setSkillQuery('');}
     if(collectionKey==='languages')setLanguageForm({language_name:'',language_other:'',proficiency:'conversational'});
+    if(collectionKey==='availability'){setAvailabilityForm(emptyAvailability);setAvailabilityEditId('');}
   }
 
   async function deleteCollection(table,id,key){
@@ -361,6 +430,7 @@ export default function ProfileBuilder({ db, user, profile, onProfileUpdate, onC
     if(key==='projects'){setProjectForm(emptyProject);setProjectEditId('')}
     if(key==='certifications'){setCertForm(emptyCertification);setCertEditId('')}
     if(key==='links'){setSocialForm(emptySocial);setSocialEditId('')}
+    if(key==='availability'){setAvailabilityForm(emptyAvailability);setAvailabilityEditId('')}
   }
 
   async function savePreferences(){
@@ -417,15 +487,17 @@ export default function ProfileBuilder({ db, user, profile, onProfileUpdate, onC
     if(target==='overview'){
       setDraft(current=>({...current,institution_name:item.name_en||item.name,institution_country_code:item.country_code||'',institution_classification:item.classification||'',institution_ownership:item.ownership||''}));
     }else{
-      setEducationForm(current=>({...current,institution_name:item.name_ar&&ar?item.name_ar:(item.name_en||item.name),institution_name_en:item.name_en||item.name,institution_country_code:item.country_code||'',institution_source_id:item.source_id||item.id||'',institution_classification:item.classification||'',institution_ownership:item.ownership||''}));
+      setEducationForm(current=>({...current,institution_name:item.name_ar&&ar?item.name_ar:(item.name_en||item.name),institution_name_en:item.name_en||item.name,institution_country_code:item.country_code||current.institution_country_code||'',institution_source_id:item.source_id||item.id||'',institution_logo_url:item.institution_logo_url||item.image_url||'',institution_website:item.website||'',institution_city:item.city||'',institution_classification:item.classification||'',institution_ownership:item.ownership||''}));
+      setEducationCountryQuery('');
     }
   }
 
-  function editEducation(item){setEducationEditId(item.id);setEducationForm({...item,start_year:formatYear(item.start_year),end_year:formatYear(item.end_year)});setActiveSection('education');}
+  function editEducation(item){setEducationEditId(item.id);setEducationForm({...emptyEducation,...item,gpa:item.gpa??'',start_year:formatYear(item.start_year),end_year:formatYear(item.end_year)});setEducationCountryQuery('');setActiveSection('education');}
   function editExperience(item){setExperienceEditId(item.id);setExperienceForm({...item,start_date:item.start_date||'',end_date:item.end_date||'',skills_used:safeArray(item.skills_used)});setActiveSection('experience');}
   function editProject(item){setProjectEditId(item.id);setProjectForm({...item,technologies:(item.technologies||[]).join(', '),start_date:item.start_date||'',end_date:item.end_date||''});setActiveSection('projects');}
   function editCertification(item){setCertEditId(item.id);setCertForm({...item,issue_date:item.issue_date||'',expiry_date:item.expiry_date||''});setActiveSection('certifications');}
   function editSocial(item){setSocialEditId(item.id);setSocialForm({...item});setActiveSection('links');}
+  function editAvailability(item){setAvailabilityEditId(item.id);setAvailabilityForm({...item,day_of_week:String(item.day_of_week),start_time:String(item.start_time||'').slice(0,5),end_time:String(item.end_time||'').slice(0,5)});setActiveSection('availability');}
   const sectionTitle=sectionDefinitions.find(item=>item[0]===activeSection)?.[ar?2:1]||t('My professional profile','ملفي المهني');
   const labelOption=(items,value)=>items.find(item=>item.value===value)?.[ar?'ar':'en']||value;
   const toggleValue=(field,value)=>updateDraft(field,safeArray(draft[field]).includes(value)?safeArray(draft[field]).filter(item=>item!==value):[...safeArray(draft[field]),value]);
@@ -442,7 +514,20 @@ export default function ProfileBuilder({ db, user, profile, onProfileUpdate, onC
     if(mobileViewport&&!onboarding&&editorHistoryRef.current&&window.location.hash.startsWith('#profile-editor/')){window.history.back();return;}
     setDraft(profile||{});setEditorOpen(false);setMessage('');window.scrollTo({top:profileScrollRef.current,behavior:'auto'});
   };
-  const copyPublicUsername=async()=>{const username=draft.public_profile_slug||user?.email?.split('@')[0]||'';if(!username)return;try{await navigator.clipboard.writeText(username);setMessage(t('Username copied.','تم نسخ اسم المستخدم.'))}catch{setMessage(t('Could not copy the username.','تعذر نسخ اسم المستخدم.'))}};
+  const publicProfileUrl=()=>(typeof window!=='undefined'?window.location.origin:'')+'/profile/'+encodeURIComponent(draft.public_profile_slug||createProfileSlug(draft.full_name,user?.id));
+  const copyPublicProfileLink=async()=>{
+    if(draft.profile_visibility!=='public'){setMessage(t('Your profile is private. Make it public to create a shareable link.','ملفك الشخصي خاص. اجعله عامًا لإنشاء رابط قابل للمشاركة.'));return;}
+    if(!draft.public_profile_slug){setMessage(t('Save your privacy settings to create the public profile link.','احفظ إعدادات الخصوصية لإنشاء رابط الملف العام.'));return;}
+    try{await navigator.clipboard.writeText(publicProfileUrl());setMessage(t('Profile link copied.','تم نسخ رابط الملف الشخصي.'));}
+    catch{setMessage(t('Could not copy the profile link.','تعذر نسخ رابط الملف الشخصي.'));}
+  };
+  const sharePublicProfileLink=async()=>{
+    if(draft.profile_visibility!=='public'){setMessage(t('Your profile is private. Make it public to create a shareable link.','ملفك الشخصي خاص. اجعله عامًا لإنشاء رابط قابل للمشاركة.'));return;}
+    if(!draft.public_profile_slug){setMessage(t('Save your privacy settings to create the public profile link.','احفظ إعدادات الخصوصية لإنشاء رابط الملف العام.'));return;}
+    const url=publicProfileUrl();
+    try{if(navigator.share)await navigator.share({title:draft.full_name||'FORSA Professional Profile',url});else await copyPublicProfileLink();}
+    catch(error){if(error?.name!=='AbortError')setMessage(t('Unable to share this profile right now.','تعذرت مشاركة الملف الشخصي حاليًا.'));}
+  };
   const preferenceTags=[
     ...safeArray(draft.target_opportunity_types),
     ...safeArray(draft.interest_areas),
@@ -474,11 +559,12 @@ export default function ProfileBuilder({ db, user, profile, onProfileUpdate, onC
   if(mobileViewport&&!editorOpen&&!onboarding){
     const accountHandle=draft.public_profile_slug||user?.email?.split('@')[0]||user?.id?.slice(0,8)||'—';
     const groupItems=[
-      {key:'skills-interests',icon:'spark',title:t('Skills & interests','المهارات والاهتمامات'),description:t('Skills, strengths and career interests','مهاراتك ونقاط قوتك واهتماماتك'),count:sectionCounts.skills+preferenceTags.length,section:'skills',tone:'brand'},
+      {key:'skills',icon:'spark',title:t('Skills','المهارات'),description:t('Your skills and strongest capabilities','مهاراتك وأبرز نقاط قوتك'),count:sectionCounts.skills,section:'skills',tone:'brand'},
       {key:'experience-projects',icon:'briefcase',title:t('Experience & projects','الخبرات والمشاريع'),description:t('Work, volunteering and projects','العمل والتطوع والمشاريع'),count:sectionCounts.experience+sectionCounts.projects,section:'experience',tone:'brand'},
       {key:'education-certifications',icon:'graduation',title:t('Education & certificates','التعليم والشهادات'),description:t('Degrees and professional credentials','المؤهلات والاعتمادات المهنية'),count:sectionCounts.education+sectionCounts.certifications,section:'education',tone:'brand'},
-      {key:'languages-links',icon:'external',title:t('Languages & professional links','اللغات والروابط المهنية'),description:t('Languages, LinkedIn, GitHub and portfolio','اللغات وروابط LinkedIn وGitHub ومعرض الأعمال'),count:sectionCounts.languages+sectionCounts.links,section:'languages',tone:'brand'},
-      {key:'availability',icon:'calendar',title:t('Availability','أوقات التفرغ'),description:t('Opportunity types and preferred work modes','أنواع الفرص وأنماط العمل المفضلة'),count:safeArray(draft.preferred_work_modes).length,section:'preferences',tone:'brand'},
+      {key:'languages',icon:'language',title:t('Languages','اللغات'),description:t('Languages and proficiency levels','اللغات ومستويات الإتقان'),count:sectionCounts.languages,section:'languages',tone:'brand'},
+      {key:'social-links',icon:'external',title:t('Social links','مواقع التواصل الاجتماعي'),description:t('LinkedIn, GitHub, portfolio and more','لينكدإن وGitHub ومعرض الأعمال وغيرها'),count:sectionCounts.links,section:'links',tone:'brand'},
+      {key:'availability',icon:'calendar',title:t('Availability','أوقات التفرغ'),description:t('Days and time windows when you are available','الأيام والفترات الزمنية المتاحة لك'),count:sectionCounts.availability,section:'availability',tone:'brand'},
       {key:'settings',icon:'settings',title:t('Settings','الإعدادات'),description:t('Privacy and profile visibility','الخصوصية وظهور الملف'),count:0,section:'privacy',tone:'brand'}
     ];
     const workspaceGroups=[
@@ -487,12 +573,6 @@ export default function ProfileBuilder({ db, user, profile, onProfileUpdate, onC
         ['applications','file',t('Applications','التقديمات'),t('Track your applications','تابع طلبات التقديم')],
         ['calendar','calendar',t('Calendar','التقويم'),t('Upcoming opportunity deadlines','مواعيد انتهاء الفرص')],
         ['notifications','bell',t('Notifications','التنبيهات'),t('Updates and reminders','التحديثات والتذكيرات')]
-      ]},
-      {key:'account-support',title:t('Account & support','الحساب والمساعدة'),items:[
-        ['settings','settings',t('Settings','الإعدادات'),t('Language, appearance and preferences','اللغة والمظهر والتفضيلات')],
-        ['help','headset',t('Help center','المساعدة'),t('Guidance and support','الإرشادات والدعم')],
-        ['home','external',t('Public website','الموقع العام'),t('Discover FORSA opportunities','اكتشف فرص فرصة')],
-        ['tools','grid',t('FORSA tools','أدوات فرصة'),t('Explore tools that help you move forward','اكتشف الأدوات التي تساعدك على التقدم')]
       ]}
     ];
     return <div className="profile-builder pb-mobile-overview" dir={ar?'rtl':'ltr'}>
@@ -502,7 +582,7 @@ export default function ProfileBuilder({ db, user, profile, onProfileUpdate, onC
             {avatarUrl?<img src={avatarUrl} alt={t('Profile picture','الصورة الشخصية')}/>:<span>{(draft.full_name||user?.email||'F').trim().charAt(0).toUpperCase()}</span>}
           </div>
           <label className="pb-ref-avatar-edit" title={t('Change profile picture','تغيير الصورة الشخصية')}>
-            <AdminIcon name="edit" size={15}/>
+            <ProfileActionIcon name="edit" size={15}/>
             <input type="file" accept="image/jpeg,image/png,image/webp" onChange={event=>runSave(()=>uploadAsset('avatar',event.target.files?.[0]),t('Profile picture updated.','تم تحديث الصورة الشخصية.'))}/>
           </label>
         </div>
@@ -521,10 +601,10 @@ export default function ProfileBuilder({ db, user, profile, onProfileUpdate, onC
       </section>
 
       <div className="pb-ref-username-row">
-        <span className="pb-ref-username-label">{draft.public_profile_slug?t('Username','اسم المستخدم'):t('Account username','معرّف الحساب')}</span>
+        <span className="pb-ref-username-label">{draft.public_profile_slug?t('Profile link','رابط الملف الشخصي'):t('Account username','معرّف الحساب')}</span>
         <b dir="ltr">@{accountHandle}</b>
-        <button type="button" onClick={copyPublicUsername} aria-label={t('Copy username','نسخ اسم المستخدم')}><AdminIcon name="copy" size={16}/></button>
-        {draft.public_profile_slug&&draft.profile_visibility==='public'&&<a href={'/profile/'+encodeURIComponent(draft.public_profile_slug)} target="_blank" rel="noreferrer">{t('View profile','عرض الملف')}<AdminIcon name="external" size={13}/></a>}
+        <button type="button" onClick={copyPublicProfileLink} aria-label={t('Copy profile link','نسخ رابط الملف الشخصي')}><ProfileActionIcon name="copy" size={16}/></button>
+        {draft.public_profile_slug&&<a href={'/profile/'+encodeURIComponent(draft.public_profile_slug)}>{t('View profile','عرض الملف')}<AdminIcon name="external" size={13}/></a>}
         {!draft.public_profile_slug&&<button type="button" className="pb-ref-username-setup" onClick={()=>openEditor('privacy')}>{t('Set up','إعداد')}</button>}
       </div>
 
@@ -563,7 +643,7 @@ export default function ProfileBuilder({ db, user, profile, onProfileUpdate, onC
         </div>
         {collections.skills.length>0
           ? <div className="pb-ref-skill-list">{collections.skills.slice(0,12).map(item=><span className="pb-ref-skill-chip" key={item.id||item.skill_name}>{item.skill_name}</span>)}{collections.skills.length>12&&<button type="button" className="pb-ref-more-skills" onClick={()=>openEditor('skills')}>+{collections.skills.length-12} {t('more','المزيد')}</button>}</div>
-          : <div className="pb-ref-empty"><span>{t('Add the skills that best describe your abilities.','أضف المهارات التي تعبّر عن قدراتك.')}</span><button type="button" onClick={()=>openEditor('skills')}><AdminIcon name="plus" size={15}/>{t('Add your first skill','أضف أول مهارة')}</button></div>}
+          : <div className="pb-ref-empty"><span>{t('Add the skills that best describe your abilities.','أضف المهارات التي تعبّر عن قدراتك.')}</span><button type="button" onClick={()=>openEditor('skills')}><ProfileActionIcon name="plus" size={15}/>{t('Add your first skill','أضف أول مهارة')}</button></div>}
       </section>
 
       <section className="pb-ref-card pb-ref-challenge">
@@ -610,7 +690,7 @@ export default function ProfileBuilder({ db, user, profile, onProfileUpdate, onC
       </section>
       <section className="pb-ref-card pb-ref-about-forrsa">
         <button type="button" className="pb-ref-workspace-link" onClick={()=>go?.('about')}>
-          <span className="pb-ref-workspace-icon"><AdminIcon name="info" size={18}/></span>
+          <span className="pb-ref-workspace-icon"><ProfileActionIcon name="info" size={18}/></span>
           <span className="pb-ref-workspace-copy"><strong>{t('About FORSA','عن فرصة')}</strong><small>{t('Learn about the platform, its mission and how it works','تعرف على المنصة ورسالتها وكيف تعمل')}</small></span>
           <span className="pb-ref-workspace-arrow"><AdminIcon name="arrow" size={15}/></span>
         </button>
@@ -672,18 +752,38 @@ export default function ProfileBuilder({ db, user, profile, onProfileUpdate, onC
         </>}
 
         {activeSection==='education'&&<>
-          <section className="pb-card"><div className="pb-card-heading"><div><h3>{t('Education history','المؤهلات التعليمية')}</h3><p>{t('Add every degree, diploma or program you are studying or have completed.','أضف كل درجة علمية أو دبلوم أو برنامج تدرسه أو أنهيته.')}</p></div><span className="pb-step-tag">{collections.education.length}</span></div>
-            {collections.education.length?collections.education.map(item=><article className="pb-record" key={item.id}><div className="pb-record-mark">▤</div><div className="pb-record-body"><strong>{item.degree_level||t('Education','التعليم')} {item.field_of_study&&`· ${item.field_of_study}`}</strong><p>{item.institution_name||t('Institution not specified','لم تحدد المؤسسة')}</p><small>{[item.start_year,item.is_current?t('Present','حتى الآن'):item.end_year].filter(Boolean).join(' – ')}{item.grade?` · ${item.grade}`:''}</small>{item.description&&<p className="pb-record-description">{item.description}</p>}</div><div className="pb-record-actions"><button type="button" onClick={()=>editEducation(item)}>{t('Edit','تعديل')}</button><button type="button" onClick={()=>deleteCollection('profile_education',item.id,'education')}>{t('Delete','حذف')}</button></div></article>):<EmptyState title={t('Add your education','أضف مؤهلاتك التعليمية')} description={t('Start with your current or most recent qualification.','ابدأ بمؤهلك الحالي أو الأحدث.')} />}
+          <section className="pb-card">
+            <div className="pb-card-heading"><div><h3>{t('Education history','المؤهلات التعليمية')}</h3><p>{t('Your university and academic qualifications.','جامعتك ومؤهلاتك الأكاديمية.')}</p></div><span className="pb-step-tag">{collections.education.length}</span></div>
+            {collections.education.length?collections.education.map(item=><article className="pb-record pb-education-record" key={item.id}>
+              <div className="pb-institution-mark">{item.institution_logo_url?<img src={item.institution_logo_url} alt="" loading="lazy" referrerPolicy="no-referrer"/>:<span>{(item.institution_name_en||item.institution_name||'U').trim().charAt(0).toUpperCase()}</span>}</div>
+              <div className="pb-record-body"><strong>{item.degree_level||t('Education','التعليم')} {item.field_of_study&&'· '+item.field_of_study}</strong><p>{item.institution_name||t('Institution not specified','لم تحدد المؤسسة')}</p>{(item.institution_city||item.institution_country_code)&&<small>{[item.institution_city,displayCountry(item.institution_country_code)].filter(Boolean).join(' · ')}</small>}{item.institution_website&&<a className="pb-record-link" href={item.institution_website} target="_blank" rel="noreferrer">{t('Official website','الموقع الرسمي')}</a>}<small>{[item.start_year,item.is_current?t('Present','حتى الآن'):item.end_year].filter(Boolean).join(' – ')}{(item.gpa??item.grade)!==''&&(item.gpa??item.grade)!=null?' · '+t('GPA','المعدل')+': '+(item.gpa??item.grade)+'/4':''}</small>{item.description&&<p className="pb-record-description">{item.description}</p>}</div>
+              <div className="pb-record-actions"><button type="button" className="pb-icon-button" aria-label={t('Edit education','تعديل المؤهل')} title={t('Edit','تعديل')} onClick={()=>editEducation(item)}><ProfileActionIcon name="edit" size={15}/></button><button type="button" className="pb-icon-button danger" aria-label={t('Delete education','حذف المؤهل')} title={t('Delete','حذف')} onClick={()=>deleteCollection('profile_education',item.id,'education')}><AdminIcon name="trash" size={15}/></button></div>
+            </article>):<EmptyState title={t('Add your education','أضف مؤهلاتك التعليمية')} description={t('Start with your current or most recent qualification.','ابدأ بمؤهلك الحالي أو الأحدث.')} />}
           </section>
-          <section className="pb-card"><div className="pb-card-heading"><div><h3>{educationEditId?t('Edit education','تعديل المؤهل'):t('Add education','إضافة مؤهل تعليمي')}</h3><p>{t('Select your institution from the directory, or suggest it if it is missing.','اختر مؤسستك من الدليل أو اقترح إضافتها إذا لم تكن موجودة.')}</p></div></div>
-            <form className="pb-form-grid" onSubmit={event=>{event.preventDefault();(()=>{const {degree_other,...educationData}=educationForm;return saveCollection('profile_education',{...educationData,degree_level:educationForm.degree_level==='Other'?educationForm.degree_other.trim():educationForm.degree_level,start_year:educationForm.start_year?Number(educationForm.start_year):null,end_year:educationForm.end_year?Number(educationForm.end_year):null},educationEditId,'education')})()}}>
-              <Field label={t('Institution','المؤسسة التعليمية')} className="pb-field-wide"><InstitutionPicker value={educationForm.institution_name} countryCode={educationForm.institution_country_code||draft.country_code} onSelect={item=>selectInstitution('education',item)} ar={ar} t={t} onSuggest={(name,country)=>setSuggestionForm({...emptySuggestion,name,country_code:country||educationForm.institution_country_code||draft.country_code||'EG'})}/></Field>
+          <section className="pb-card">
+            <div className="pb-card-heading"><div><h3>{educationEditId?t('Edit education','تعديل المؤهل'):t('Add education','إضافة مؤهل تعليمي')}</h3><p>{t('Choose your country first, then select your university and available major. You can always enter a custom value.','اختر الدولة أولًا، ثم الجامعة والتخصص المتاح. ويمكنك إدخال قيمة مخصصة عند الحاجة.')}</p></div></div>
+            <form className="pb-form-grid" onSubmit={event=>{event.preventDefault();const {degree_other,...educationData}=educationForm;const degreeLevel=educationForm.degree_level==='Other'?degree_other:educationForm.degree_level;if(!validGpa(educationData.gpa)){setMessage(t('GPA must be between 0 and 4.','يجب أن يكون المعدل بين 0 و4.'));return;}if(!educationForm.institution_country_code){setMessage(t('Choose the country of study first.','اختر دولة الدراسة أولًا.'));return;}if(!educationForm.institution_name?.trim()){setMessage(t('Choose or enter your university.','اختر الجامعة أو اكتب اسمها.'));return;}return saveCollection('profile_education',{...educationData,degree_level:degreeLevel||'',gpa:educationData.gpa===''?null:Number(educationData.gpa),grade:educationData.gpa===''?(educationData.grade||''):String(educationData.gpa),start_year:educationData.start_year?Number(educationData.start_year):null,end_year:educationData.is_current?null:(educationData.end_year?Number(educationData.end_year):null)},educationEditId,'education')}}>
+              <Field label={t('Country of study','دولة الدراسة')} className="pb-field-wide">
+                <div className="pb-country-picker">
+                  <input value={educationCountryQuery} onFocus={()=>setEducationCountryOpen(true)} onChange={event=>{setEducationCountryQuery(event.target.value);setEducationCountryOpen(true)}} placeholder={t('Search for a country…','ابحث عن دولة…')} aria-label={t('Search for a country','ابحث عن دولة')} autoComplete="off"/>
+                  {educationCountryOpen&&<div className="pb-country-results" role="listbox">{countries.filter(item=>!educationCountryQuery.trim()||(String(item.name_en||'')+' '+String(item.name_ar||'')+' '+String(item.code||'')).toLowerCase().includes(educationCountryQuery.toLowerCase())).slice(0,12).map(item=><button type="button" key={item.code} role="option" aria-selected={educationForm.institution_country_code===item.code} onClick={()=>{setEducationForm(current=>({...current,institution_country_code:item.code,institution_name:'',institution_name_en:'',institution_source_id:'',institution_logo_url:'',institution_website:'',institution_city:'',institution_classification:'',institution_ownership:'',field_of_study:''}));setEducationCountryQuery('');setEducationCountryOpen(false);setProgramOptions([])}}><img className="pb-country-flag" src={countryFlag(item.code)} alt="" loading="lazy"/><span>{item[ar?'name_ar':'name_en']}</span><small>{item.code}</small></button>)}</div>}
+                </div>
+                {educationForm.institution_country_code&&<div className="pb-selected-country"><span><img className="pb-country-flag" src={countryFlag(educationForm.institution_country_code)} alt="" loading="lazy"/> {displayCountry(educationForm.institution_country_code)}</span><button type="button" onClick={()=>{setEducationForm(current=>({...current,institution_country_code:'',institution_name:'',institution_name_en:'',institution_source_id:'',institution_logo_url:'',institution_website:'',institution_city:'',field_of_study:''}));setProgramOptions([])}}>{t('Change','تغيير')}</button></div>}
+              </Field>
+              <Field label={t('University / Institution','الجامعة أو المؤسسة التعليمية')} className="pb-field-wide">
+                {educationForm.institution_country_code?<InstitutionPicker value={educationForm.institution_name} countryCode={educationForm.institution_country_code} onSelect={item=>selectInstitution('education',item)} ar={ar} t={t} onSuggest={(name,country)=>setSuggestionForm({...emptySuggestion,name,country_code:country||educationForm.institution_country_code})}/>:<div className="pb-inline-hint">{t('Select a country to search its universities.','اختر الدولة أولًا للبحث عن جامعاتها.')}</div>}
+                {educationForm.institution_name&&<div className="pb-selected-institution">{educationForm.institution_logo_url?<img src={educationForm.institution_logo_url} alt="" loading="lazy" referrerPolicy="no-referrer"/>:<span>{(educationForm.institution_name_en||educationForm.institution_name).charAt(0).toUpperCase()}</span>}<div><strong>{educationForm.institution_name_en||educationForm.institution_name}</strong><small>{[educationForm.institution_city,displayCountry(educationForm.institution_country_code)].filter(Boolean).join(' · ')}</small>{educationForm.institution_website&&<a href={educationForm.institution_website} target="_blank" rel="noreferrer">{t('Official website','الموقع الرسمي')}</a>}</div></div>}
+              </Field>
+              <Field label={t('Major / Field of study','التخصص')} className="pb-field-wide">
+                <input required list="pb-verified-program-options" value={educationForm.field_of_study} onChange={event=>setEducationForm(current=>({...current,field_of_study:event.target.value}))} placeholder={t('Search a university major or enter it manually','ابحث عن تخصص أو اكتبه بنفسك')}/>
+                <datalist id="pb-verified-program-options">{programOptions.map((item,index)=><option key={item.program_name+index} value={item.program_name}>{item.program_name_ar||item.program_name}</option>)}</datalist>
+                {programLoading?<small role="status">{t('Loading verified university majors…','جارٍ تحميل التخصصات المعتمدة…')}</small>:programOptions.length===0&&educationForm.institution_source_id?<small>{t('No verified major is listed for this university yet. You can enter your major manually.','لا توجد تخصصات معتمدة مسجلة لهذه الجامعة حاليًا. يمكنك كتابة تخصصك يدويًا.')}</small>:null}
+              </Field>
               <Field label={t('Degree / Qualification','الدرجة العلمية')}><select required value={educationForm.degree_level} onChange={event=>setEducationForm(current=>({...current,degree_level:event.target.value}))}><option value="">{t('Choose degree','اختر الدرجة')}</option>{taxonomy.degreeLevels.map(item=><option key={item.value} value={item.value}>{item[ar?'ar':'en']}</option>)}</select></Field>
               {educationForm.degree_level==='Other'&&<Field label={t('Specify qualification','حدد الدرجة العلمية')}><input required value={educationForm.degree_other} onChange={event=>setEducationForm(current=>({...current,degree_other:event.target.value}))} placeholder={t('Write your qualification','اكتب مؤهلك العلمي')}/></Field>}
-              <Field label={t('Major / Field of study','التخصص')}><input required list="pb-major-options-education" value={educationForm.field_of_study} onChange={event=>setEducationForm(current=>({...current,field_of_study:event.target.value}))} placeholder={t('Your major','تخصصك')}/><datalist id="pb-major-options-education">{majorOptions.map(value=><option key={value} value={value}/>)}</datalist></Field>
               <Field label={t('Start year','سنة البداية')}><input type="number" min="1950" max="2200" value={educationForm.start_year} onChange={event=>setEducationForm(current=>({...current,start_year:event.target.value}))} placeholder="2022"/></Field>
               <Field label={t('End year / Expected graduation','سنة التخرج / المتوقعة')}><input type="number" min="1950" max="2200" value={educationForm.end_year} disabled={educationForm.is_current} onChange={event=>setEducationForm(current=>({...current,end_year:event.target.value}))} placeholder="2026"/></Field>
-              <Field label={t('Grade / GPA (optional)','التقدير / المعدل (اختياري)')}><input value={educationForm.grade} onChange={event=>setEducationForm(current=>({...current,grade:event.target.value}))} placeholder={t('e.g. 3.5 / 4.0','مثال: 3.5 / 4.0')}/></Field>
+              <Field label={t('GPA (0–4)','المعدل (من 0 إلى 4)')} hint={t('Enter a value from 0 to 4. Decimal values are supported.','أدخل قيمة من 0 إلى 4، مع دعم الكسور العشرية.')}><input type="number" min="0" max="4" step="0.01" inputMode="decimal" value={educationForm.gpa} onChange={event=>{const value=event.target.value;if(validGpa(value))setEducationForm(current=>({...current,gpa:value}));}} placeholder="3.75"/></Field>
               <Field label={t('Additional details','تفاصيل إضافية')} className="pb-field-wide"><textarea rows="3" value={educationForm.description} onChange={event=>setEducationForm(current=>({...current,description:event.target.value}))} placeholder={t('Activities, achievements or relevant coursework…','أنشطة أو إنجازات أو مواد دراسية ذات صلة…')}/></Field>
               <label className="pb-check pb-field-wide"><input type="checkbox" checked={educationForm.is_current} onChange={event=>setEducationForm(current=>({...current,is_current:event.target.checked,end_year:event.target.checked?'':current.end_year}))}/><span>{t('I am currently studying here','ما زلت أدرس في هذه المؤسسة')}</span></label>
               <div className="pb-form-actions pb-field-wide"><button className="pb-button" disabled={saving}>{educationEditId?t('Update education','تحديث المؤهل'):t('Add education','إضافة المؤهل')}</button>{educationEditId&&<button type="button" className="pb-button pb-button-ghost" onClick={()=>{setEducationForm(emptyEducation);setEducationEditId('')}}>{t('Cancel','إلغاء')}</button>}</div>
@@ -693,7 +793,7 @@ export default function ProfileBuilder({ db, user, profile, onProfileUpdate, onC
 
         {activeSection==='experience'&&<>
           <section className="pb-card"><div className="pb-card-heading"><div><h3>{t('Experience','الخبرات العملية')}</h3><p>{t('Include jobs, internships, freelance work, volunteering and research.','أضف الوظائف والتدريبات والعمل الحر والتطوع والبحث العلمي.')}</p></div><span className="pb-step-tag">{collections.experience.length}</span></div>
-            {collections.experience.length?collections.experience.map(item=><article className="pb-record" key={item.id}><div className="pb-record-mark">▣</div><div className="pb-record-body"><strong>{item.role_title}</strong><p>{item.organization_name||labelOption([{value:'job',en:'Work',ar:'عمل'},{value:'internship',en:'Internship',ar:'تدريب'}],item.experience_type)}</p><small>{[item.start_date,item.is_current?t('Present','حتى الآن'):item.end_date].filter(Boolean).join(' – ')}{item.location?` · ${item.location}`:''}</small>{item.description&&<p className="pb-record-description">{item.description}</p>}{safeArray(item.skills_used).length>0&&<div className="pb-record-tags">{item.skills_used.map(skill=><span key={skill}>{skill}</span>)}</div>}</div><div className="pb-record-actions"><button type="button" onClick={()=>editExperience(item)}>{t('Edit','تعديل')}</button><button type="button" onClick={()=>deleteCollection('profile_experiences',item.id,'experience')}>{t('Delete','حذف')}</button></div></article>):<EmptyState title={t('Add your first experience','أضف أول خبرة لك')} description={t('Experience can include internships, volunteering and student activities.','الخبرة تشمل التدريبات والتطوع والأنشطة الطلابية أيضًا.')} />}
+            {collections.experience.length?collections.experience.map(item=><article className="pb-record" key={item.id}><div className="pb-record-mark">▣</div><div className="pb-record-body"><strong>{item.role_title}</strong><p>{item.organization_name||labelOption([{value:'job',en:'Work',ar:'عمل'},{value:'internship',en:'Internship',ar:'تدريب'}],item.experience_type)}</p><small>{[item.start_date,item.is_current?t('Present','حتى الآن'):item.end_date].filter(Boolean).join(' – ')}{item.location?` · ${item.location}`:''}</small>{item.description&&<p className="pb-record-description">{item.description}</p>}{safeArray(item.skills_used).length>0&&<div className="pb-record-tags">{item.skills_used.map(skill=><span key={skill}>{skill}</span>)}</div>}</div><div className="pb-record-actions"><button type="button" className="pb-icon-button" aria-label={t('Edit experience','تعديل الخبرة')} onClick={()=>editExperience(item)}><ProfileActionIcon name="edit" size={15}/></button><button type="button" className="pb-icon-button danger" aria-label={t('Delete experience','حذف الخبرة')} onClick={()=>deleteCollection('profile_experiences',item.id,'experience')}><AdminIcon name="trash" size={15}/></button></div></article>):<EmptyState title={t('Add your first experience','أضف أول خبرة لك')} description={t('Experience can include internships, volunteering and student activities.','الخبرة تشمل التدريبات والتطوع والأنشطة الطلابية أيضًا.')} />}
           </section>
           <section className="pb-card"><div className="pb-card-heading"><div><h3>{experienceEditId?t('Edit experience','تعديل الخبرة'):t('Add experience','إضافة خبرة')}</h3></div></div>
             <form className="pb-form-grid" onSubmit={event=>{event.preventDefault();saveCollection('profile_experiences',{...experienceForm,end_date:experienceForm.is_current?null:experienceForm.end_date||null,start_date:experienceForm.start_date||null},experienceEditId,'experience')}}>
@@ -713,22 +813,29 @@ export default function ProfileBuilder({ db, user, profile, onProfileUpdate, onC
         </>}
 
         {activeSection==='skills'&&<>
-          <section className="pb-card"><div className="pb-card-heading"><div><h3>{t('Your skills','مهاراتك')}</h3><p>{t('Add skills individually, choose your proficiency and pin your strongest three.','أضف كل مهارة بشكل مستقل، وحدد مستوى إتقانك وثبّت أهم ثلاث مهارات.')}</p></div><span className="pb-step-tag">{collections.skills.length}</span></div>
-            {collections.skills.length?<div className="pb-skill-list">{collections.skills.map(item=><div className="pb-skill-row" key={item.id}><div className="pb-skill-name"><strong>{item.skill_name}</strong>{item.is_featured&&<span>{t('Featured','مثبتة')}</span>}</div><small>{labelOption(taxonomy.proficiency,item.proficiency)}</small><div className="pb-skill-actions"><button type="button" disabled={!item.is_featured&&collections.skills.filter(skill=>skill.is_featured).length>=3} onClick={()=>saveCollection('profile_skills',{skill_name:item.skill_name,proficiency:item.proficiency,is_featured:!item.is_featured,sort_order:item.sort_order},item.id,'skills')}>{item.is_featured?t('Unpin','إلغاء التثبيت'):t('Pin','تثبيت')}</button><button type="button" onClick={()=>deleteCollection('profile_skills',item.id,'skills')}>{t('Remove','إزالة')}</button></div></div>)}</div>:<EmptyState title={t('No skills added yet','لم تضف مهارات بعد')} description={t('Add skills you can demonstrate through your study, work or projects.','أضف المهارات التي تستطيع إثباتها من خلال الدراسة أو العمل أو المشاريع.')}/>} 
+          <section className="pb-card">
+            <div className="pb-card-heading"><div><h3>{t('Your skills','مهاراتك')}</h3><p>{t('Keep your skills in one consistent list. Pin up to three strengths and remove the rest with one tap.','احتفظ بمهاراتك في قائمة موحدة، وثبّت أهم ثلاث مهارات واحذف أي مهارة بضغطة واحدة.')}</p></div><span className="pb-step-tag">{collections.skills.length}</span></div>
+            {collections.skills.length?<div className="pb-selected-skill-list">{collections.skills.map(item=><div className="pb-selected-skill" key={item.id}>
+              <span className="pb-selected-skill-copy"><strong>{item.skill_name}</strong><small>{labelOption(taxonomy.proficiency,item.proficiency)}</small></span>
+              <button type="button" className={'pb-icon-button '+(item.is_featured?'active':'')} disabled={!item.is_featured&&collections.skills.filter(skill=>skill.is_featured).length>=3} aria-label={item.is_featured?t('Unpin skill','إلغاء تثبيت المهارة'):t('Pin skill','تثبيت المهارة')} title={item.is_featured?t('Featured skill','مهارة مثبتة'):t('Pin in top skills','تثبيت ضمن أهم المهارات')} onClick={()=>saveCollection('profile_skills',{skill_name:item.skill_name,proficiency:item.proficiency,is_featured:!item.is_featured,sort_order:item.sort_order},item.id,'skills')}><AdminIcon name="bookmark" size={14}/></button>
+              <button type="button" className="pb-chip-remove" aria-label={t('Remove skill','حذف المهارة')} title={t('Remove','حذف')} onClick={()=>deleteCollection('profile_skills',item.id,'skills')}>×</button>
+            </div>)}</div>:<EmptyState title={t('No skills added yet','لم تضف مهارات بعد')} description={t('Add skills you can demonstrate through your study, work or projects.','أضف المهارات التي تستطيع إثباتها من خلال الدراسة أو العمل أو المشاريع.')}/>}
           </section>
-          <section className="pb-card"><div className="pb-card-heading"><div><h3>{t('Add a skill','إضافة مهارة')}</h3><p>{t('Choose a suggestion or write a custom skill.','اختر مهارة مقترحة أو اكتب مهارة جديدة.')}</p></div></div>
-            <form className="pb-form-grid" onSubmit={event=>{event.preventDefault();if(skillForm.skill_name.trim())saveCollection('profile_skills',{...skillForm,skill_name:skillForm.skill_name.trim(),is_featured:false,sort_order:collections.skills.length},'','skills')}}>
-              <Field label={t('Skill name','اسم المهارة')} className="pb-field-wide"><input required maxLength={100} list="pb-skill-options" value={skillForm.skill_name} onChange={event=>setSkillForm(current=>({...current,skill_name:event.target.value}))} placeholder={t('Search or add a skill…','ابحث عن مهارة أو أضف مهارة…')}/><datalist id="pb-skill-options">{skillSuggestions.map(value=><option key={value} value={value}/>)}</datalist></Field>
+          <section className="pb-card">
+            <div className="pb-card-heading"><div><h3>{t('Discover skills','اكتشف المهارات')}</h3><p>{t('Search the catalog, explore related suggestions, or add a skill that is not listed.','ابحث في قائمة المهارات، واستكشف الاقتراحات المرتبطة، أو أضف مهارة غير موجودة.')}</p></div></div>
+            <div className="pb-skill-search">
+              <Field label={t('Search skills','ابحث عن مهارة')}><input type="search" value={skillQuery} onChange={event=>setSkillQuery(event.target.value)} placeholder={t('e.g. Computer Science, Python, Data Analysis…','مثال: علوم الحاسب، Python، تحليل البيانات…')} autoComplete="off"/></Field>
               <Field label={t('Proficiency','مستوى الإتقان')}><select value={skillForm.proficiency} onChange={event=>setSkillForm(current=>({...current,proficiency:event.target.value}))}>{taxonomy.proficiency.map(item=><option key={item.value} value={item.value}>{item[ar?'ar':'en']}</option>)}</select></Field>
-              <div className="pb-form-actions"><button className="pb-button" disabled={saving||!skillForm.skill_name.trim()}>{t('Add skill','إضافة المهارة')}</button></div>
-            </form>
-            <div className="pb-suggestion-cloud">{skillSuggestions.filter(value=>!collections.skills.some(item=>item.skill_name.toLowerCase()===value.toLowerCase())).slice(0,18).map(value=><button type="button" key={value} onClick={()=>setSkillForm(current=>({...current,skill_name:value}))}>＋ {value}</button>)}</div>
+            </div>
+            {visibleSkillSuggestions.length>0&&<div className="pb-suggestion-cloud">{visibleSkillSuggestions.map(value=><button type="button" className="pb-suggested-skill" key={value} onClick={()=>saveCollection('profile_skills',{skill_name:value,proficiency:skillForm.proficiency,is_featured:false,sort_order:collections.skills.length},null,'skills')}><ProfileActionIcon name="plus" size={14}/>{value}</button>)}</div>}
+            {skillQuery.trim()&&visibleSkillSuggestions.length===0&&<p className="pb-skill-no-results">{t('No matching skill in the catalog. You can add it as a custom skill.','لا توجد مهارة مطابقة في القائمة. يمكنك إضافتها كمهارة مخصصة.')}</p>}
+            {skillQuery.trim()&&!collections.skills.some(item=>normalizedSkill(item.skill_name)===normalizedSkill(skillQuery))&&<div className="pb-custom-skill-row"><span>{t('Custom skill','مهارة مخصصة')}: <strong>{skillQuery.trim()}</strong></span><button type="button" className="pb-button" disabled={saving} onClick={()=>saveCollection('profile_skills',{skill_name:skillQuery.trim(),proficiency:skillForm.proficiency,is_featured:false,sort_order:collections.skills.length},null,'skills')}><ProfileActionIcon name="plus" size={15}/>{t('Add skill','إضافة المهارة')}</button></div>}
           </section>
         </>}
 
         {activeSection==='projects'&&<>
           <section className="pb-card"><div className="pb-card-heading"><div><h3>{t('Projects portfolio','معرض المشاريع')}</h3><p>{t('Show what you have built, your contribution and the tools you used.','اعرض ما أنجزته ودورك والتقنيات التي استخدمتها.')}</p></div><span className="pb-step-tag">{collections.projects.length}</span></div>
-            {collections.projects.length?<div className="pb-project-grid">{collections.projects.map(item=><article className="pb-project-card" key={item.id}>{item.cover_image_url?<img src={item.cover_image_url} alt=""/>:<div className="pb-project-cover">{(item.title||'P').charAt(0)}</div>}<div className="pb-project-body"><div className="pb-project-title"><strong>{item.title}</strong>{item.is_featured&&<span>{t('Featured','مميز')}</span>}</div>{item.role&&<small>{item.role}</small>}<p>{item.description||t('No description added.','لم تتم إضافة وصف.')}</p><div className="pb-project-tech">{(item.technologies||[]).slice(0,6).map(value=><span key={value}>{value}</span>)}</div><div className="pb-project-links">{item.repository_url&&<a href={item.repository_url} target="_blank" rel="noreferrer">GitHub ↗</a>}{item.live_url&&<a href={item.live_url} target="_blank" rel="noreferrer">{t('Live demo','معاينة مباشرة')} ↗</a>}</div><div className="pb-record-actions"><button type="button" onClick={()=>editProject(item)}>{t('Edit','تعديل')}</button><button type="button" onClick={()=>deleteCollection('profile_projects',item.id,'projects')}>{t('Delete','حذف')}</button></div></div></article>)}</div>:<EmptyState title={t('Showcase your work','اعرض أعمالك')} description={t('Personal, academic, freelance and team projects all count.','المشاريع الشخصية والأكاديمية والعمل الحر ومشاريع الفرق كلها مهمة.')}/>} 
+            {collections.projects.length?<div className="pb-project-grid">{collections.projects.map(item=><article className="pb-project-card" key={item.id}>{item.cover_image_url?<img src={item.cover_image_url} alt=""/>:<div className="pb-project-cover">{(item.title||'P').charAt(0)}</div>}<div className="pb-project-body"><div className="pb-project-title"><strong>{item.title}</strong>{item.is_featured&&<span>{t('Featured','مميز')}</span>}</div>{item.role&&<small>{item.role}</small>}<p>{item.description||t('No description added.','لم تتم إضافة وصف.')}</p><div className="pb-project-tech">{(item.technologies||[]).slice(0,6).map(value=><span key={value}>{value}</span>)}</div><div className="pb-project-links">{item.repository_url&&<a href={item.repository_url} target="_blank" rel="noreferrer">GitHub ↗</a>}{item.live_url&&<a href={item.live_url} target="_blank" rel="noreferrer">{t('Live demo','معاينة مباشرة')} ↗</a>}</div><div className="pb-record-actions"><button type="button" onClick={()=>editProject(item)}>{t('Edit','تعديل')}</button><button type="button" onClick={()=>deleteCollection('profile_projects',item.id,'projects')}>{t('Delete','حذف')}</button></div></div></article>)}</div>:<EmptyState title={t('Showcase your work','اعرض أعمالك')} description={t('Personal, academic, freelance and team projects all count.','المشاريع الشخصية والأكاديمية والعمل الحر ومشاريع الفرق كلها مهمة.')}/>}
           </section>
           <section className="pb-card"><div className="pb-card-heading"><div><h3>{projectEditId?t('Edit project','تعديل المشروع'):t('Add project','إضافة مشروع')}</h3></div></div>
             <form className="pb-form-grid" onSubmit={event=>{event.preventDefault();saveCollection('profile_projects',{...projectForm,technologies:projectForm.technologies.split(/[,،]/).map(value=>value.trim()).filter(Boolean),repository_url:normalizeUrl(projectForm.repository_url),live_url:normalizeUrl(projectForm.live_url),cover_image_url:normalizeUrl(projectForm.cover_image_url),start_date:projectForm.start_date||null,end_date:projectForm.end_date||null},projectEditId,'projects')}}>
@@ -749,7 +856,7 @@ export default function ProfileBuilder({ db, user, profile, onProfileUpdate, onC
 
         {activeSection==='certifications'&&<>
           <section className="pb-card"><div className="pb-card-heading"><div><h3>{t('Certificates and courses','الشهادات والكورسات')}</h3><p>{t('Add professional certificates, training programs and verified achievements.','أضف الشهادات المهنية والبرامج التدريبية والإنجازات.')}</p></div><span className="pb-step-tag">{collections.certifications.length}</span></div>
-            {collections.certifications.length?collections.certifications.map(item=><article className="pb-record" key={item.id}><div className="pb-record-mark">◇</div><div className="pb-record-body"><strong>{item.name}</strong><p>{item.issuing_organization}</p><small>{item.issue_date||''}{item.no_expiry?' · '+t('No expiry','بدون انتهاء'):item.expiry_date?' – '+item.expiry_date:''}</small>{item.credential_url&&<a href={item.credential_url} target="_blank" rel="noreferrer">{t('View credential','عرض الشهادة')} ↗</a>}</div><div className="pb-record-actions"><button type="button" onClick={()=>editCertification(item)}>{t('Edit','تعديل')}</button><button type="button" onClick={()=>deleteCollection('profile_certifications',item.id,'certifications')}>{t('Delete','حذف')}</button></div></article>):<EmptyState title={t('Add a certificate','أضف شهادة')} description={t('Certificates help show your commitment to learning and development.','الشهادات تساعد في إبراز اهتمامك بالتعلم والتطوير.')}/>} 
+            {collections.certifications.length?collections.certifications.map(item=><article className="pb-record" key={item.id}><div className="pb-record-mark">◇</div><div className="pb-record-body"><strong>{item.name}</strong><p>{item.issuing_organization}</p><small>{item.issue_date||''}{item.no_expiry?' · '+t('No expiry','بدون انتهاء'):item.expiry_date?' – '+item.expiry_date:''}</small>{item.credential_url&&<a href={item.credential_url} target="_blank" rel="noreferrer">{t('View credential','عرض الشهادة')} ↗</a>}</div><div className="pb-record-actions"><button type="button" className="pb-icon-button" aria-label={t('Edit certificate','تعديل الشهادة')} onClick={()=>editCertification(item)}><ProfileActionIcon name="edit" size={15}/></button><button type="button" className="pb-icon-button danger" aria-label={t('Delete certificate','حذف الشهادة')} onClick={()=>deleteCollection('profile_certifications',item.id,'certifications')}><AdminIcon name="trash" size={15}/></button></div></article>):<EmptyState title={t('Add a certificate','أضف شهادة')} description={t('Certificates help show your commitment to learning and development.','الشهادات تساعد في إبراز اهتمامك بالتعلم والتطوير.')}/>}
           </section>
           <section className="pb-card"><div className="pb-card-heading"><div><h3>{certEditId?t('Edit certificate','تعديل الشهادة'):t('Add certificate','إضافة شهادة')}</h3></div></div>
             <form className="pb-form-grid" onSubmit={event=>{event.preventDefault();saveCollection('profile_certifications',{...certForm,issue_date:certForm.issue_date||null,expiry_date:certForm.no_expiry?null:certForm.expiry_date||null,credential_url:certForm.credential_url?normalizeUrl(certForm.credential_url):''},certEditId,'certifications')}}>
@@ -768,7 +875,7 @@ export default function ProfileBuilder({ db, user, profile, onProfileUpdate, onC
 
         {activeSection==='languages'&&<>
           <section className="pb-card"><div className="pb-card-heading"><div><h3>{t('Languages','اللغات')}</h3><p>{t('Choose the languages you can use and your proficiency level.','حدد اللغات التي تتقنها ومستوى إتقانك لكل لغة.')}</p></div><span className="pb-step-tag">{collections.languages.length}</span></div>
-            {collections.languages.length?<div className="pb-language-list">{collections.languages.map(item=><div className="pb-language-row" key={item.id}><strong>{item.language_name}</strong><span>{labelOption(taxonomy.languageProficiency,item.proficiency)}</span><button type="button" onClick={()=>deleteCollection('profile_languages',item.id,'languages')}>{t('Remove','إزالة')}</button></div>)}</div>:<EmptyState title={t('Add your languages','أضف اللغات التي تتقنها')} description={t('Language information can help identify opportunities with language requirements.','معلومات اللغات تساعد في تحديد الفرص التي تتطلب مستوى لغويًا معينًا.')}/>} 
+            {collections.languages.length?<div className="pb-language-list">{collections.languages.map(item=><div className="pb-language-row" key={item.id}><strong>{item.language_name}</strong><span>{labelOption(taxonomy.languageProficiency,item.proficiency)}</span><button type="button" onClick={()=>deleteCollection('profile_languages',item.id,'languages')}>{t('Remove','إزالة')}</button></div>)}</div>:<EmptyState title={t('Add your languages','أضف اللغات التي تتقنها')} description={t('Language information can help identify opportunities with language requirements.','معلومات اللغات تساعد في تحديد الفرص التي تتطلب مستوى لغويًا معينًا.')}/>}
           </section>
           <section className="pb-card"><div className="pb-card-heading"><div><h3>{t('Add a language','إضافة لغة')}</h3></div></div><form className="pb-form-grid" onSubmit={event=>{event.preventDefault();saveCollection('profile_languages',{language_name:languageForm.language_name==='Other'?languageForm.language_other.trim():languageForm.language_name,proficiency:languageForm.proficiency},'','languages')}}>
             <Field label={t('Language','اللغة')}><select required value={languageForm.language_name} onChange={event=>setLanguageForm(current=>({...current,language_name:event.target.value}))}><option value="">{t('Choose language','اختر اللغة')}</option>{languageOptions.map(value=><option key={value}>{value}</option>)}</select></Field>
@@ -780,16 +887,31 @@ export default function ProfileBuilder({ db, user, profile, onProfileUpdate, onC
 
         {activeSection==='links'&&<>
           <section className="pb-card"><div className="pb-card-heading"><div><h3>{t('Social and professional links','حسابات التواصل والروابط المهنية')}</h3><p>{t('Connect your professional presence and work samples. Use secure HTTPS links.','أضف روابط حضورك المهني وأعمالك. استخدم روابط HTTPS آمنة.')}</p></div><span className="pb-step-tag">{collections.links.length}</span></div>
-            {collections.links.length?collections.links.map(item=><article className="pb-record" key={item.id}><div className="pb-record-mark">↗</div><div className="pb-record-body"><strong>{item.label||item.platform}</strong><p>{item.platform}</p><a href={item.url} target="_blank" rel="noreferrer">{item.url} ↗</a></div><div className="pb-record-actions"><button type="button" onClick={()=>editSocial(item)}>{t('Edit','تعديل')}</button><button type="button" onClick={()=>deleteCollection('profile_social_links',item.id,'links')}>{t('Delete','حذف')}</button></div></article>):<EmptyState title={t('Connect your online presence','اربط حساباتك المهنية')} description={t('Add LinkedIn, GitHub, portfolio, Behance, YouTube and other links.','أضف LinkedIn وGitHub ومعرض أعمالك وBehance وYouTube وغيرها.')}/>} 
+            {collections.links.length?collections.links.map(item=><article className="pb-record" key={item.id}><div className="pb-social-icon" data-platform={item.platform}>{socialMonogram(item.platform)}</div><div className="pb-record-body"><strong>{item.label||item.platform}</strong><p>{item.platform}</p><a href={item.url} target="_blank" rel="noreferrer">{item.url} ↗</a></div><div className="pb-record-actions"><button type="button" className="pb-icon-button" aria-label={t('Edit link','تعديل الرابط')} onClick={()=>editSocial(item)}><ProfileActionIcon name="edit" size={15}/></button><button type="button" className="pb-icon-button danger" aria-label={t('Delete link','حذف الرابط')} onClick={()=>deleteCollection('profile_social_links',item.id,'links')}><AdminIcon name="trash" size={15}/></button></div></article>):<EmptyState title={t('Connect your online presence','اربط حساباتك المهنية')} description={t('Add LinkedIn, GitHub, portfolio, Behance, YouTube and other links.','أضف LinkedIn وGitHub ومعرض أعمالك وBehance وYouTube وغيرها.')}/>}
           </section>
           <section className="pb-card"><div className="pb-card-heading"><div><h3>{socialEditId?t('Edit link','تعديل الرابط'):t('Add a link','إضافة رابط')}</h3></div></div><form className="pb-form-grid" onSubmit={event=>{event.preventDefault();saveCollection('profile_social_links',{...socialForm,url:normalizeUrl(socialForm.url),sort_order:collections.links.length},socialEditId,'links')}}>
-            <Field label={t('Platform','المنصة')}><select value={socialForm.platform} onChange={event=>setSocialForm(current=>({...current,platform:event.target.value}))}>{[['linkedin','LinkedIn'],['github','GitHub'],['portfolio','Portfolio'],['behance','Behance'],['dribbble','Dribbble'],['x','X'],['instagram','Instagram'],['youtube','YouTube'],['website','Website'],['other','Other']].map(([value,label])=><option key={value} value={value}>{label}</option>)}</select></Field>
+            <Field label={t('Platform','المنصة')}><select value={socialForm.platform} onChange={event=>setSocialForm(current=>({...current,platform:event.target.value}))}>{[['linkedin','LinkedIn'],['github','GitHub'],['portfolio','Portfolio'],['behance','Behance'],['dribbble','Dribbble'],['x','X'],['instagram','Instagram'],['facebook','Facebook'],['threads','Threads'],['youtube','YouTube'],['medium','Medium'],['stackoverflow','Stack Overflow'],['website','Website'],['other','Other']].map(([value,label])=><option key={value} value={value}>{label}</option>)}</select></Field>
             <Field label={t('Display label (optional)','اسم العرض (اختياري)')}><input value={socialForm.label} onChange={event=>setSocialForm(current=>({...current,label:event.target.value}))} placeholder={t('Personal website','موقعي الشخصي')}/></Field>
             <Field label={t('Profile URL','رابط الحساب')} className="pb-field-wide"><input required value={socialForm.url} onChange={event=>setSocialForm(current=>({...current,url:event.target.value}))} placeholder="https://"/></Field>
             <div className="pb-form-actions pb-field-wide"><button className="pb-button" disabled={saving}>{socialEditId?t('Update link','تحديث الرابط'):t('Add link','إضافة الرابط')}</button>{socialEditId&&<button type="button" className="pb-button pb-button-ghost" onClick={()=>{setSocialForm(emptySocial);setSocialEditId('')}}>{t('Cancel','إلغاء')}</button>}</div>
           </form></section>
         </>}
 
+        {activeSection==='availability'&&<>
+          <section className="pb-card">
+            <div className="pb-card-heading"><div><h3>{t('Your availability','أوقات التفرغ')}</h3><p>{t('Set the days and time windows when employers can reach you. Add more than one window on a day if needed.','حدد الأيام والفترات التي تكون متاحًا فيها للتواصل. يمكنك إضافة أكثر من فترة في اليوم الواحد.')}</p></div><span className="pb-step-tag">{collections.availability.length}</span></div>
+            {!availabilityAvailable?<div className="pb-private-profile-note"><ProfileActionIcon name="info" size={17}/><div><strong>{t('Availability scheduling needs a database update','جدولة أوقات التفرغ تحتاج إلى تحديث قاعدة البيانات')}</strong><span>{t('The profile availability migration must be applied before this section can save time windows.','يجب تطبيق تحديث أوقات التفرغ على قاعدة البيانات قبل حفظ الفترات الزمنية.')}</span></div></div>:collections.availability.length?collections.availability.map(item=><article className="pb-record pb-availability-record" key={item.id}><div className="pb-record-mark"><ProfileActionIcon name="calendar" size={17}/></div><div className="pb-record-body"><strong>{t(['Sunday','Monday','Tuesday','Wednesday','Thursday','Friday','Saturday'][Number(item.day_of_week)]||'Day','اليوم '+(Number(item.day_of_week)+1))}</strong><p>{String(item.start_time||'').slice(0,5)} – {String(item.end_time||'').slice(0,5)}</p><small>{item.timezone||'UTC'}</small></div><div className="pb-record-actions"><button type="button" className="pb-icon-button" aria-label={t('Edit availability','تعديل وقت التفرغ')} onClick={()=>editAvailability(item)}><ProfileActionIcon name="edit" size={15}/></button><button type="button" className="pb-icon-button danger" aria-label={t('Delete availability','حذف وقت التفرغ')} onClick={()=>deleteCollection('profile_availability',item.id,'availability')}><AdminIcon name="trash" size={15}/></button></div></article>):<EmptyState title={t('No availability added','لم تضف أوقات تفرغ بعد')} description={t('Add the days and hours when you are available for work or interviews.','أضف الأيام والساعات التي تكون متاحًا فيها للعمل أو المقابلات.')}/>}
+          </section>
+          {availabilityAvailable&&<section className="pb-card"><div className="pb-card-heading"><div><h3>{availabilityEditId?t('Edit time window','تعديل فترة التفرغ'):t('Add time window','إضافة فترة تفرغ')}</h3><p>{t('You can add multiple time windows for the same day.','يمكنك إضافة أكثر من فترة زمنية لليوم نفسه.')}</p></div></div>
+            <form className="pb-form-grid" onSubmit={event=>{event.preventDefault();if(!availabilityForm.start_time||!availabilityForm.end_time||availabilityForm.end_time<=availabilityForm.start_time){setMessage(t('End time must be later than start time','يجب أن يكون وقت النهاية بعد وقت البداية'));return;}return saveCollection('profile_availability',{day_of_week:Number(availabilityForm.day_of_week),start_time:availabilityForm.start_time,end_time:availabilityForm.end_time,timezone:availabilityForm.timezone||'UTC'},availabilityEditId,'availability')}}>
+              <Field label={t('Day of week','اليوم')}><select value={availabilityForm.day_of_week} onChange={event=>setAvailabilityForm(current=>({...current,day_of_week:event.target.value}))}>{[['0','Sunday','الأحد'],['1','Monday','الإثنين'],['2','Tuesday','الثلاثاء'],['3','Wednesday','الأربعاء'],['4','Thursday','الخميس'],['5','Friday','الجمعة'],['6','Saturday','السبت']].map(([value,en,arLabel])=><option key={value} value={value}>{t(en,arLabel)}</option>)}</select></Field>
+              <Field label={t('Start time','وقت البداية')}><input required type="time" value={availabilityForm.start_time} onChange={event=>setAvailabilityForm(current=>({...current,start_time:event.target.value}))}/></Field>
+              <Field label={t('End time','وقت النهاية')}><input required type="time" value={availabilityForm.end_time} onChange={event=>setAvailabilityForm(current=>({...current,end_time:event.target.value}))}/></Field>
+              <Field label={t('Time zone (IANA)','المنطقة الزمنية')}><input required maxLength={80} value={availabilityForm.timezone} onChange={event=>setAvailabilityForm(current=>({...current,timezone:event.target.value}))}/></Field>
+              <div className="pb-form-actions pb-field-wide"><button type="button" className="pb-button pb-button-ghost" onClick={()=>setAvailabilityForm(current=>({...current,timezone:Intl.DateTimeFormat().resolvedOptions().timeZone||'UTC'}))}>{t('Use device time zone','استخدم توقيت الجهاز')}</button><button className="pb-button" disabled={saving}>{availabilityEditId?t('Update availability','تحديث التفرغ'):t('Add availability','إضافة التفرغ')}</button>{availabilityEditId&&<button type="button" className="pb-button pb-button-ghost" onClick={()=>{setAvailabilityForm(emptyAvailability);setAvailabilityEditId('')}}>{t('Cancel','إلغاء')}</button>}</div>
+            </form>
+          </section>}
+        </>}
         {activeSection==='preferences'&&<section className="pb-card"><div className="pb-card-heading"><div><h3>{t('Career goals and preferences','الأهداف والتفضيلات المهنية')}</h3><p>{t('Tell FORSA what you are looking for. Select more than one option.','حدد لفرصة نوع الفرص والمجالات التي تبحث عنها. يمكنك اختيار أكثر من خيار.')}</p></div><span className="pb-step-tag">09</span></div>
           <div className="pb-preference-group"><h4>{t('Opportunity types','أنواع الفرص')}</h4><ChipPicker options={taxonomy.opportunityTypes} values={draft.target_opportunity_types} onChange={value=>updateDraft('target_opportunity_types',value)} ar={ar} t={t}/></div>
           <div className="pb-preference-group"><h4>{t('Areas of interest','مجالات الاهتمام')}</h4><ChipPicker options={taxonomy.interestAreas} values={draft.interest_areas} onChange={value=>updateDraft('interest_areas',value)} ar={ar} t={t} allowCustom/></div>
@@ -801,10 +923,11 @@ export default function ProfileBuilder({ db, user, profile, onProfileUpdate, onC
         {activeSection==='privacy'&&<section className="pb-card pb-privacy-card">
           <div className="pb-card-heading"><div><h3>{t('Privacy & public profile','الخصوصية والملف العام')}</h3><p>{t('Choose what other people can see. Your email, account data and uploaded CV always stay private.','حدد ما يمكن للآخرين رؤيته. بريدك وبيانات حسابك والسيرة الذاتية المرفوعة تظل خاصة دائمًا.')}</p></div><span className="pb-step-tag">10</span></div>
           <div className="pb-privacy-options">
-            <label className="pb-privacy-option"><input type="radio" name="profile-visibility" checked={(draft.profile_visibility||'private')==='private'} onChange={()=>updateDraft('profile_visibility','private')}/><span><strong>{t('Private profile','ملف خاص')}</strong><small>{t('Only you and authorized FORSA administrators can view your profile details.','أنت وإدارة FORSA المصرح لها فقط يمكنكم رؤية تفاصيل ملفك.')}</small></span></label>
-            <label className="pb-privacy-option"><input type="radio" name="profile-visibility" checked={draft.profile_visibility==='public'} onChange={()=>updateDraft('profile_visibility','public')}/><span><strong>{t('Public profile','ملف عام')}</strong><small>{t('Anyone with your profile link can view only the sections you choose below.','يمكن لأي شخص لديه رابط ملفك رؤية الأقسام التي تختارها فقط.')}</small></span></label>
+            <label className="pb-privacy-option"><input type="radio" name="profile-visibility" checked={(draft.profile_visibility||'private')==='private'} onChange={()=>updateDraft('profile_visibility','private')}/><span className="pb-privacy-option-icon"><ProfileActionIcon name="lock" size={19}/></span><span><strong>{t('Private profile','ملف خاص')}</strong><small>{t('Only you and authorized FORSA administrators can view your profile details.','أنت وإدارة FORSA المصرح لها فقط يمكنكم رؤية تفاصيل ملفك.')}</small></span></label>
+            <label className="pb-privacy-option"><input type="radio" name="profile-visibility" checked={draft.profile_visibility==='public'} onChange={()=>updateDraft('profile_visibility','public')}/><span className="pb-privacy-option-icon"><AdminIcon name="globe" size={19}/></span><span><strong>{t('Public profile','ملف عام')}</strong><small>{t('Anyone with your profile link can view only the sections you choose below.','يمكن لأي شخص لديه رابط ملفك رؤية الأقسام التي تختارها فقط.')}</small></span></label>
           </div>
           <Field label={t('Public profile link','رابط الملف العام')} className="pb-field-wide"><div className="pb-public-slug"><span>{typeof window!=='undefined'?window.location.origin:''}/profile/</span><input value={draft.public_profile_slug||''} maxLength={90} onChange={event=>updateDraft('public_profile_slug',event.target.value.toLowerCase().replace(/[^a-z0-9-]/g,'-').replace(/-+/g,'-'))} placeholder={createProfileSlug(draft.full_name,user?.id)}/></div></Field>
+          {draft.profile_visibility==='public'?<div className="pb-public-link-box"><div className="pb-public-link-copy"><small>{t('Your shareable profile URL','رابط ملفك القابل للمشاركة')}</small><a href={draft.public_profile_slug?publicProfileUrl():'#'} onClick={event=>{if(!draft.public_profile_slug)event.preventDefault()}}>{draft.public_profile_slug?publicProfileUrl():t('Save settings to generate your link','احفظ الإعدادات لإنشاء الرابط')}</a></div><button type="button" className="pb-icon-button" disabled={!draft.public_profile_slug} onClick={copyPublicProfileLink} aria-label={t('Copy link','نسخ الرابط')} title={t('Copy link','نسخ الرابط')}><ProfileActionIcon name="copy" size={15}/></button><button type="button" className="pb-icon-button" disabled={!draft.public_profile_slug} onClick={sharePublicProfileLink} aria-label={t('Share profile','مشاركة الملف')} title={t('Share profile','مشاركة الملف')}><ProfileActionIcon name="share" size={15}/></button></div>:<div className="pb-private-profile-note"><ProfileActionIcon name="lock" size={17}/><div><strong>{t('This profile is private','هذا الملف الشخصي خاص')}</strong><span>{t('Make it public to create a shareable link and let friends preview the sections you choose.','اجعل الملف عامًا لإنشاء رابط قابل للمشاركة والسماح لأصدقائك بمعاينة الأقسام التي تختارها.')}</span></div><button type="button" className="pb-button pb-button-ghost" onClick={()=>updateDraft('profile_visibility','public')}>{t('Make profile public','اجعل الملف عامًا')}</button></div>}
           <div className="pb-privacy-sections"><h4>{t('Sections visible on your public profile','الأقسام الظاهرة في ملفك العام')}</h4><p>{t('Select only the sections you are comfortable sharing.','اختر فقط الأقسام التي ترغب في مشاركتها.')}</p>
             <div className="pb-option-grid">{[['overview','Profile overview','النبذة الأساسية'],['education','Education','التعليم'],['experience','Experience','الخبرات'],['skills','Skills','المهارات'],['projects','Projects','المشاريع'],['certifications','Certificates','الشهادات'],['languages','Languages','اللغات'],['links','Professional links','الروابط المهنية']].map(([value,en,arLabel])=><label className="pb-check" key={value}><input type="checkbox" checked={safeArray(draft.public_profile_sections).includes(value)} onChange={()=>toggleValue('public_profile_sections',value)}/><span>{t(en,arLabel)}</span></label>)}</div>
           </div>

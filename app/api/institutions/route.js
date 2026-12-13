@@ -42,7 +42,7 @@ export async function GET(request) {
       const api = new URL('https://api.openalex.org/institutions');
       api.searchParams.set('filter', `type:education${countryCode ? `,country_code:${countryCode}` : ''}`);
       api.searchParams.set('per_page', String(Math.min(limit, 25)));
-      api.searchParams.set('select', 'id,display_name,display_name_alternatives,display_name_acronyms,country_code,type,homepage_url,geo,ror,updated_date');
+      api.searchParams.set('select', 'id,display_name,display_name_alternatives,display_name_acronyms,country_code,type,homepage_url,image_url,image_thumbnail_url,geo,ror,updated_date');
       if (searchTerm.length >= 2) api.searchParams.set('search', searchTerm);
       else api.searchParams.set('sort', 'works_count:desc');
       const response = await fetch(api, {

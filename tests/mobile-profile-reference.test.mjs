@@ -20,7 +20,7 @@ test('mobile profile follows the centered reference hierarchy without replacing 
 });
 
 test('all existing profile collections remain reachable through grouped mobile sections', () => {
-  for (const group of ['skills-interests','experience-projects','education-certifications','languages-links','availability','settings']) {
+  for (const group of ['skills','experience-projects','education-certifications','languages','social-links','availability','settings']) {
     assert.ok(profile.includes("key:'"+group+"'"), 'missing profile group: '+group);
   }
   for (const section of ['projects','certifications','privacy']) {
@@ -28,7 +28,8 @@ test('all existing profile collections remain reachable through grouped mobile s
   }
   assert.ok(profile.includes("sectionCounts.education+sectionCounts.certifications"));
   assert.ok(profile.includes("sectionCounts.experience+sectionCounts.projects"));
-  assert.ok(profile.includes("sectionCounts.languages+sectionCounts.links"));
+  assert.ok(profile.includes("sectionCounts.languages"));
+  assert.ok(profile.includes("sectionCounts.links"));
 });
 
 test('quick information is based on profile and collection data, not placeholder records', () => {
@@ -77,9 +78,10 @@ test('mobile profile uses the official FORSA violet palette consistently in both
 
 test('mobile account includes all workspace destinations in the profile overview', () => {
   assert.ok(profile.includes('pb-ref-workspace'));
-  for (const destination of ['dashboard','applications','calendar','notifications','settings','help','home']) {
+  for (const destination of ['dashboard','applications','calendar','notifications']) {
     assert.ok(profile.includes("['"+destination+"'"), 'missing workspace destination: '+destination);
   }
+  for (const removed of ['settings','help','home','site','tools']) assert.ok(!profile.includes("['"+removed+"'"), 'removed workspace shortcut is still present: '+removed);
   assert.ok(profile.includes('go?.(id)'));
   assert.ok(profile.includes('forsa:profile-home'));
   assert.ok(profile.includes('history.pushState'));
