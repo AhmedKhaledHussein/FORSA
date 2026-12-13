@@ -1,0 +1,54 @@
+{
+  "confirmation": [
+    "رمز التحقق من حساب فرصة",
+    "Your FORSA verification code"
+  ],
+  "invite": [
+    "دعوتك للانضمام إلى فرصة",
+    "You’re invited to join FORSA"
+  ],
+  "magic_link": [
+    "رمز تسجيل الدخول إلى فرصة",
+    "Your FORSA sign-in code"
+  ],
+  "email_change": [
+    "تأكيد البريد الإلكتروني الجديد",
+    "Confirm your new email address"
+  ],
+  "recovery": [
+    "إعادة تعيين كلمة المرور لحسابك في فرصة",
+    "Reset your FORSA password"
+  ],
+  "reauthentication": [
+    "رمز تأكيد هويتك في فرصة",
+    "Your FORSA identity verification code"
+  ],
+  "password_changed_notification": [
+    "تم تغيير كلمة المرور لحسابك في فرصة",
+    "Your FORSA password was changed"
+  ],
+  "email_changed_notification": [
+    "تم تغيير البريد الإلكتروني لحسابك في فرصة",
+    "Your FORSA email address was changed"
+  ],
+  "phone_changed_notification": [
+    "تم تغيير رقم الهاتف لحسابك في فرصة",
+    "Your FORSA phone number was changed"
+  ],
+  "identity_linked_notification": [
+    "تم ربط طريقة تسجيل دخول جديدة بحسابك",
+    "A sign-in method was linked to your FORSA account"
+  ],
+  "identity_unlinked_notification": [
+    "تمت إزالة طريقة تسجيل دخول من حسابك",
+    "A sign-in method was removed from your FORSA account"
+  ],
+  "mfa_factor_enrolled_notification": [
+    "تمت إضافة وسيلة تحقق جديدة لحسابك",
+    "A new verification method was added to FORSA"
+  ],
+  "mfa_factor_unenrolled_notification": [
+    "تمت إزالة وسيلة تحقق من حسابك",
+    "A verification method was removed from FORSA"
+  ]
+}

@@ -1,0 +1,3 @@
+import test from 'node:test';import assert from 'node:assert/strict';import {readFileSync} from 'node:fs';const read=p=>readFileSync(new URL('../'+p,import.meta.url),'utf8');
+test('production notification origin explicitly approved',()=>assert.ok(read('supabase/functions/forsa-notifications/index.ts').includes('https://forrsa.vercel.app')));
+test('browser matrix covers every requested width',()=>{const s=read('e2e/responsive.spec.mjs');assert.ok(s.includes('320,360,375,390,393,414,430,480,768,1024,1280,1440,1920'));assert.ok(s.includes("setOffline(true)"));assert.ok(s.includes("navigator.serviceWorker.ready"));});

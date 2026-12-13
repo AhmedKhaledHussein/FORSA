@@ -1,0 +1,11 @@
+node_modules/
+.next/
+.env*
+!.env.example
+.vercel/
+coverage/
+
+.env.forsa-push
+/public/sw.js
+/public/pwa/
+.vercel

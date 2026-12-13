@@ -1,0 +1,87 @@
+import test from 'node:test';
+import assert from 'node:assert/strict';
+import { readFileSync } from 'node:fs';
+
+const read = path => readFileSync(new URL(path, import.meta.url), 'utf8');
+const layout = read('../app/layout.jsx');
+const profileStyles = read('../app/experience.css');
+
+test('the floating share control is not mounted globally', () => {
+  assert.doesNotMatch(layout, /import ShareButton from ['"]\.\/share-button['"]/);
+  assert.doesNotMatch(layout, /<ShareButton\s*\/>/);
+});
+
+test('mobile profile navigation uses compact content-sized rounded pills', () => {
+  assert.match(profileStyles, /Mobile profile navigation: compact content-sized pills/);
+  assert.match(profileStyles, /\.profile-builder \.pb-nav-item\s*\{[^}]*width:max-content/s);
+  assert.match(profileStyles, /\.profile-builder \.pb-nav-item\s*\{[^}]*border-radius:999px/s);
+  assert.match(profileStyles, /\.profile-builder \.pb-nav-icon svg\{width:18px!important;height:18px!important\}/);
+});
+
+test('Arabic homepage search preserves RTL alignment and shifts the action inward', () => {
+  assert.match(profileStyles, /html\[lang=ar\] \.hero-search\s*\{[^}]*direction:rtl/s);
+  assert.match(profileStyles, /html\[lang=ar\] \.hero-search input\s*\{[^}]*text-align:right/s);
+  assert.match(profileStyles, /@media\(max-width:650px\)\s*\{\s*html\[lang=ar\] \.hero-search\{padding-left:4px;padding-right:10px\}/s);
+});
+
+
+const workspace = read('../app/home-client.jsx');
+const dock = read('../app/pwa-ui.jsx');
+const pwaStyles = read('../app/pwa.css');
+
+test('customer mobile account owns the workspace tools and the header launcher is notifications', () => {
+  assert.ok(workspace.includes('mobile-admin-home'));
+  assert.ok(workspace.includes('mobileViewport&&!adminArea&&user&&<NotificationBell'));
+  assert.ok(workspace.includes('items={inbox.items}'));
+  assert.ok(workspace.includes("mobileViewport&&shell&&adminArea&&page==='admin'"));
+  assert.doesNotMatch(workspace, /mobile-workspace-home/);
+  assert.doesNotMatch(workspace, /mobileViewport&&shell&&!adminArea&&page==='dashboard'/);
+  assert.ok(workspace.includes('go={go}'));
+  assert.ok(pwaStyles.includes('.workspace-shell .workspace-sidebar'));
+  assert.ok(pwaStyles.includes('.workspace-shell .drawer-shade'));
+});
+test('mobile workspace layout is width-contained and profile editors use dock-safe sticky actions', () => {
+  assert.ok(pwaStyles.includes('overflow-x:clip'));
+  assert.ok(pwaStyles.includes('.workspace-shell>main'));
+  assert.ok(pwaStyles.includes('var(--forsa-dock-height,0px) + 8px'));
+  const profile = read('../app/profile-builder.jsx');
+  assert.ok(profile.includes('<section className="pb-main">'));
+  assert.doesNotMatch(profile, /<main className="pb-main">/);
+});
+test('mobile profile overview is a vertical profile and editor is a separate view', () => {
+  const profile = read('../app/profile-builder.jsx');
+  assert.ok(profile.includes('pb-mobile-overview'));
+  assert.ok(profile.includes('pb-mobile-editor-mode'));
+  assert.ok(profile.includes("const openEditor=(section='overview')"));
+  assert.ok(profile.includes('Back to profile'));
+  assert.ok(profile.includes("key:'skills-interests'"));
+  assert.ok(profile.includes("key:'experience-projects'"));
+  assert.ok(profile.includes("key:'education-certifications'"));
+  assert.ok(profile.includes("key:'languages-links'"));
+  assert.ok(profile.includes("key:'availability'"));
+  assert.ok(profile.includes("key:'settings'"));
+  for (const section of ['education','experience','projects','certifications','languages','links','preferences','privacy']) {
+    assert.ok(profile.includes("['"+section+"'") || profile.includes("openEditor('"+section+"')") || profile.includes("section:'"+section+"'"));
+  }
+});
+
+test('mobile dock is a single translucent glass surface with a moving spring lens and scroll compaction',()=>{
+  assert.ok(dock.includes('mobile-nav-indicator'));
+  assert.ok(dock.includes("data-nav-active={active?'true':'false'}"));
+  assert.ok(dock.includes("data-compact={compact?'true':'false'}"));
+  assert.ok(dock.includes("window.addEventListener('scroll',handleScroll,{passive:true})"));
+  assert.ok(dock.includes('downDistance>=30'));
+  assert.ok(dock.includes('upDistance>=18'));
+  assert.ok(dock.includes('aria-label={label}'));
+  assert.ok(dock.includes('<span className="sr-only">{label}</span>'));
+  assert.ok(pwaStyles.includes('backdrop-filter:blur(32px) saturate(190%) contrast(108%)'));
+  assert.ok(pwaStyles.includes('mobile-glass-indicator-stretch'));
+  assert.ok(pwaStyles.includes('transform:scale(.86)'));
+  assert.ok(pwaStyles.includes('.mobile-nav-item.mobile-active .mobile-nav-icon{'));
+  assert.ok(pwaStyles.includes('background:transparent!important;box-shadow:none!important;'));
+  assert.ok(pwaStyles.includes('cubic-bezier(.22,1,.36,1)'));
+  assert.ok(pwaStyles.includes('env(safe-area-inset-bottom)'));
+  assert.ok(pwaStyles.includes('prefers-reduced-motion:reduce'));
+  assert.ok(pwaStyles.includes('prefers-reduced-transparency:reduce'));
+  assert.doesNotMatch(pwaStyles, /\.mobile-nav \.mobile-active \.mobile-nav-icon\{background:var\(--primary\)/);
+});

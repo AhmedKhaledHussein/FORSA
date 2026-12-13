@@ -1,0 +1,18 @@
+name: Apply FORSA Supabase email templates
+on:
+  workflow_dispatch:
+permissions:
+  contents: read
+jobs:
+  apply-email-templates:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-node@v4
+        with:
+          node-version: 22
+      - name: Apply Auth templates and security notifications
+        env:
+          SUPABASE_ACCESS_TOKEN: ${{ secrets.SUPABASE_ACCESS_TOKEN }}
+          SUPABASE_PROJECT_REF: izxzpkfofblhghcmmnau
+        run: node scripts/apply-supabase-auth-email-templates.mjs
