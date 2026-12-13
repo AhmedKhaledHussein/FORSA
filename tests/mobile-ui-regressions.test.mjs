@@ -31,7 +31,12 @@ const pwaStyles = read('../app/pwa.css');
 
 test('customer mobile account owns the workspace tools and the header launcher is notifications', () => {
   assert.ok(workspace.includes('mobile-admin-home'));
-  assert.ok(workspace.includes('mobileViewport&&!adminArea&&user&&<NotificationBell'));
+  const headerStart=workspace.indexOf('<header className='),headerEnd=workspace.indexOf('</header>',headerStart);
+  const header=workspace.slice(headerStart,headerEnd),actionsStart=header.indexOf('<div className="headerActions">'),bellIndex=header.indexOf('<NotificationBell');
+  assert.ok(actionsStart>=0&&bellIndex>actionsStart);
+  assert.equal((header.match(/<NotificationBell/g)||[]).length,1);
+  assert.ok(header.indexOf('<AppearanceMenu')>actionsStart);
+  assert.ok(header.indexOf('language-trigger')<bellIndex);
   assert.ok(workspace.includes('items={inbox.items}'));
   assert.ok(workspace.includes("mobileViewport&&shell&&adminArea&&page==='admin'"));
   assert.doesNotMatch(workspace, /mobile-workspace-home/);
