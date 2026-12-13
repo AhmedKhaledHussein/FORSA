@@ -391,8 +391,8 @@ export default function ProfileBuilder({ db, user, profile, onProfileUpdate, onC
       {key:'experience-projects',icon:'briefcase',title:t('Experience & projects','الخبرات والمشاريع'),description:t('Work, volunteering and projects','العمل والتطوع والمشاريع'),count:sectionCounts.experience+sectionCounts.projects,section:'experience',tone:'brand'},
       {key:'education-certifications',icon:'graduation',title:t('Education & certificates','التعليم والشهادات'),description:t('Degrees and professional credentials','المؤهلات والاعتمادات المهنية'),count:sectionCounts.education+sectionCounts.certifications,section:'education',tone:'brand'},
       {key:'languages-links',icon:'external',title:t('Languages & professional links','اللغات والروابط المهنية'),description:t('Languages, LinkedIn, GitHub and portfolio','اللغات وروابط LinkedIn وGitHub ومعرض الأعمال'),count:sectionCounts.languages+sectionCounts.links,section:'languages',tone:'brand'},
-      {key:'availability',icon:'calendar',title:t('Availability','أوقات التفرغ'),description:t('Opportunity types and preferred work modes','أنواع الفرص وأنماط العمل المفضلة'),count:safeArray(draft.preferred_work_modes).length,section:'preferences',tone:'green'},
-      {key:'settings',icon:'settings',title:t('Settings','الإعدادات'),description:t('Privacy and profile visibility','الخصوصية وظهور الملف'),count:0,section:'privacy',tone:'muted'}
+      {key:'availability',icon:'calendar',title:t('Availability','أوقات التفرغ'),description:t('Opportunity types and preferred work modes','أنواع الفرص وأنماط العمل المفضلة'),count:safeArray(draft.preferred_work_modes).length,section:'preferences',tone:'brand'},
+      {key:'settings',icon:'settings',title:t('Settings','الإعدادات'),description:t('Privacy and profile visibility','الخصوصية وظهور الملف'),count:0,section:'privacy',tone:'brand'}
     ];
     return <div className="profile-builder pb-mobile-overview" dir={ar?'rtl':'ltr'}>
       <section className="pb-ref-hero">
