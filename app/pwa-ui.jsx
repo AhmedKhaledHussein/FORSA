@@ -28,43 +28,133 @@ function MobileDockGlyph({name,active}) {
  return <Icon name={name} size={26}/>;
 }
 export function MobileDock({pwa,t,user,page,adminArea,authArea,hidden,go,browse,signIn}){
- const ref=useRef(null),navRef=useRef(null),indicatorReady=useRef(false),frameRef=useRef(0);
- const [indicator,setIndicator]=useState({x:0,width:0,ready:false});
+ const ref=useRef(null),navRef=useRef(null),frameRef=useRef(0),settleTimerRef=useRef(0);
+ const lastActiveIdRef=useRef(undefined),lastIndicatorXRef=useRef(null);
+ const [indicator,setIndicator]=useState({x:0,width:0,ready:false,moving:false});
+ const [compact,setCompact]=useState(false);
  const banner=pwa.mobile&&!pwa.installed&&!pwa.dismissed&&(pwa.canPrompt||pwa.ios)&&!authArea&&!adminArea&&!pwa.help;
  const visible=!authArea&&!hidden&&!pwa.keyboard&&!pwa.help&&(banner||!adminArea);
  const items=[['home','home',t('Home','الرئيسية')],['explore','search',t('Explore','استكشف')],['for-you','sparkles',t('For you','فرص لك')],['saved','bookmark',t('Saved','المحفوظات')],['profile','user',t('Profile','حسابي')]];
  const activeId=page==='workspace-explore'?'explore':items.some(([id])=>id===page)?page:null;
+
  useEffect(()=>{
-  const node=ref.current;if(!node||!visible){document.documentElement.style.removeProperty('--forsa-dock-height');return}
+  const node=ref.current;
+  if(!node||!visible){
+   document.documentElement.style.removeProperty('--forsa-dock-height');
+   return;
+  }
   const sync=()=>document.documentElement.style.setProperty('--forsa-dock-height',node.getBoundingClientRect().height+'px');
-  sync();const observer=typeof ResizeObserver!=='undefined'?new ResizeObserver(sync):null;observer?.observe(node);
-  return()=>{observer?.disconnect();document.documentElement.style.removeProperty('--forsa-dock-height')}
- },[visible,banner]);
- useEffect(()=>{
-  const nav=navRef.current;if(!nav||!visible)return;
-  const measure=()=>{
-   const active=nav.querySelector('[data-nav-active="true"]');if(!active){setIndicator(current=>({...current,width:0,ready:true}));return;}
-   const navRect=nav.getBoundingClientRect(),itemRect=active.getBoundingClientRect();
-   const next={x:Math.round(itemRect.left-navRect.left+5),width:Math.max(0,Math.round(itemRect.width-10))};
-   if(!indicatorReady.current){
-    setIndicator({...next,ready:false});
-    if(frameRef.current)cancelAnimationFrame(frameRef.current);
-    frameRef.current=requestAnimationFrame(()=>{indicatorReady.current=true;setIndicator({...next,ready:true})});
-   }else setIndicator({...next,ready:true});
+  sync();
+  const observer=typeof ResizeObserver!=='undefined'?new ResizeObserver(sync):null;
+  observer?.observe(node);
+  return()=>{
+   observer?.disconnect();
+   document.documentElement.style.removeProperty('--forsa-dock-height');
   };
-  const schedule=()=>{if(frameRef.current)cancelAnimationFrame(frameRef.current);frameRef.current=requestAnimationFrame(measure)};
-  measure();
-  const observer=typeof ResizeObserver!=='undefined'?new ResizeObserver(schedule):null;observer?.observe(nav);
-  window.addEventListener('resize',schedule,{passive:true});window.addEventListener('orientationchange',schedule);
-  const directionObserver=typeof MutationObserver!=='undefined'?new MutationObserver(schedule):null;directionObserver?.observe(document.documentElement,{attributes:true,attributeFilter:['dir']});
-  return()=>{observer?.disconnect();directionObserver?.disconnect();window.removeEventListener('resize',schedule);window.removeEventListener('orientationchange',schedule);if(frameRef.current)cancelAnimationFrame(frameRef.current)}
+ },[visible,banner]);
+
+ useEffect(()=>{
+  if(!visible){
+   setCompact(false);
+   return;
+  }
+  const motionQuery=window.matchMedia?.('(prefers-reduced-motion: reduce)');
+  if(motionQuery?.matches){
+   setCompact(false);
+   return;
+  }
+  let lastY=Math.max(0,window.scrollY||window.pageYOffset||0);
+  let pendingY=lastY,downDistance=0,upDistance=0,raf=0;
+  const handleScroll=()=>{
+   pendingY=Math.max(0,window.scrollY||window.pageYOffset||0);
+   if(raf)return;
+   raf=requestAnimationFrame(()=>{
+    raf=0;
+    const y=pendingY,delta=y-lastY;
+    lastY=y;
+    if(y<=24){
+     downDistance=0;
+     upDistance=0;
+     setCompact(false);
+     return;
+    }
+    if(delta>0.5){
+     downDistance+=delta;
+     upDistance=0;
+     if(y>=80&&downDistance>=30)setCompact(true);
+    }else if(delta<-.5){
+     upDistance+=-delta;
+     downDistance=0;
+     if(upDistance>=18)setCompact(false);
+    }
+   });
+  };
+  window.addEventListener('scroll',handleScroll,{passive:true});
+  return()=>{
+   window.removeEventListener('scroll',handleScroll);
+   if(raf)cancelAnimationFrame(raf);
+  };
+ },[visible,page]);
+
+ useEffect(()=>{
+  const nav=navRef.current;
+  if(!nav||!visible)return;
+  const measure=(animate=false)=>{
+   const active=nav.querySelector('[data-nav-active="true"]');
+   if(!active){
+    lastIndicatorXRef.current=null;
+    setIndicator({x:0,width:0,ready:true,moving:false});
+    return;
+   }
+   const navRect=nav.getBoundingClientRect();
+   const scale=nav.offsetWidth>0?navRect.width/nav.offsetWidth:1;
+   const itemRect=active.getBoundingClientRect();
+   const borderInset=nav.clientLeft||0;
+   const next={
+    x:Math.max(0,Math.round((itemRect.left-navRect.left)/scale-borderInset+5)),
+    width:Math.max(0,Math.round(itemRect.width/scale-10))
+   };
+   const previousX=lastIndicatorXRef.current;
+   const moving=animate&&previousX!==null&&Math.abs(next.x-previousX)>1;
+   setIndicator({...next,ready:true,moving});
+   lastIndicatorXRef.current=next.x;
+   if(settleTimerRef.current)window.clearTimeout(settleTimerRef.current);
+   if(moving){
+    settleTimerRef.current=window.setTimeout(()=>{
+     setIndicator(current=>current.moving?{...current,moving:false}:current);
+    },580);
+   }
+  };
+  const previousActiveId=lastActiveIdRef.current;
+  const shouldAnimate=previousActiveId!==undefined&&previousActiveId!==activeId;
+  lastActiveIdRef.current=activeId;
+  measure(shouldAnimate);
+  const schedule=()=>{
+   if(frameRef.current)cancelAnimationFrame(frameRef.current);
+   frameRef.current=requestAnimationFrame(()=>measure(false));
+  };
+  const observer=typeof ResizeObserver!=='undefined'?new ResizeObserver(schedule):null;
+  observer?.observe(nav);
+  window.addEventListener('resize',schedule,{passive:true});
+  window.addEventListener('orientationchange',schedule);
+  const directionObserver=typeof MutationObserver!=='undefined'?new MutationObserver(schedule):null;
+  directionObserver?.observe(document.documentElement,{attributes:true,attributeFilter:['dir']});
+  return()=>{
+   observer?.disconnect();
+   directionObserver?.disconnect();
+   window.removeEventListener('resize',schedule);
+   window.removeEventListener('orientationchange',schedule);
+   if(frameRef.current)cancelAnimationFrame(frameRef.current);
+   if(settleTimerRef.current)window.clearTimeout(settleTimerRef.current);
+  };
  },[activeId,visible]);
+
  if(!visible)return null;
  const open=id=>id==='explore'?browse():['for-you','saved','profile'].includes(id)&&!user?signIn():go(id);
  return <div className="mobile-dock" ref={ref}>
   {banner&&<section className="install-banner"><img src="/pwa/icon-dark-192.png" alt="FORSA"/><div><strong>{t('Stay closer to your next opportunity.','خليك أقرب لفرصتك')}</strong><small>{t('Install FORSA for quicker access.','ثبّت فرصة للوصول السريع إلى فرصك.')}</small><button className="install-action" onClick={pwa.install}><Icon name="download" size={16}/><span>{t('Install app','تثبيت التطبيق')}</span></button></div><button className="ghost pwa-close" aria-label={t('Dismiss','إغلاق')} onClick={pwa.dismiss}>×</button></section>}
-  {!adminArea&&<nav ref={navRef} className="mobile-nav" aria-label={t('Mobile navigation','التنقل على الهاتف')}>
-   <span className="mobile-nav-indicator" aria-hidden="true" data-ready={indicator.ready?'true':'false'} style={{width:indicator.width?indicator.width+'px':undefined,transform:'translate3d('+indicator.x+'px,0,0)'}}/>
+  {!adminArea&&<nav ref={navRef} className="mobile-nav" data-compact={compact?'true':'false'} aria-label={t('Mobile navigation','التنقل على الهاتف')}>
+   <span className="mobile-nav-indicator" aria-hidden="true" data-ready={indicator.ready?'true':'false'} data-moving={indicator.moving?'true':'false'} style={{left:indicator.x+'px',width:indicator.width+'px'}}/>
    {items.map(([id,icon,label])=>{const active=activeId===id;return <button type="button" key={id} className={'ghost mobile-nav-item '+(active?'mobile-active':'')} data-nav-id={id} data-nav-active={active?'true':'false'} aria-label={label} title={label} aria-current={active?'page':undefined} onClick={()=>open(id)}><span className="mobile-nav-icon"><MobileDockGlyph name={icon} active={active}/></span><span className="sr-only">{label}</span></button>})}
   </nav>}
  </div>

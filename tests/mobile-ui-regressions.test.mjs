@@ -65,15 +65,23 @@ test('mobile profile overview is a vertical profile and editor is a separate vie
   }
 });
 
-test('mobile dock uses an iOS-inspired floating glass capsule with a moving active indicator',()=>{
+test('mobile dock is a single translucent glass surface with a moving spring lens and scroll compaction',()=>{
   assert.ok(dock.includes('mobile-nav-indicator'));
   assert.ok(dock.includes("data-nav-active={active?'true':'false'}"));
+  assert.ok(dock.includes("data-compact={compact?'true':'false'}"));
+  assert.ok(dock.includes("window.addEventListener('scroll',handleScroll,{passive:true})"));
+  assert.ok(dock.includes('downDistance>=30'));
+  assert.ok(dock.includes('upDistance>=18'));
   assert.ok(dock.includes('aria-label={label}'));
   assert.ok(dock.includes('<span className="sr-only">{label}</span>'));
-  assert.ok(pwaStyles.includes('backdrop-filter:blur(26px) saturate(185%)'));
-  assert.ok(pwaStyles.includes('.mobile-nav-indicator'));
-  assert.ok(pwaStyles.includes('cubic-bezier(.2,1,.25,1)'));
+  assert.ok(pwaStyles.includes('backdrop-filter:blur(32px) saturate(190%) contrast(108%)'));
+  assert.ok(pwaStyles.includes('mobile-glass-indicator-stretch'));
+  assert.ok(pwaStyles.includes('transform:scale(.86)'));
+  assert.ok(pwaStyles.includes('.mobile-nav-item.mobile-active .mobile-nav-icon{'));
+  assert.ok(pwaStyles.includes('background:transparent!important;box-shadow:none!important;'));
+  assert.ok(pwaStyles.includes('cubic-bezier(.22,1,.36,1)'));
   assert.ok(pwaStyles.includes('env(safe-area-inset-bottom)'));
   assert.ok(pwaStyles.includes('prefers-reduced-motion:reduce'));
   assert.ok(pwaStyles.includes('prefers-reduced-transparency:reduce'));
+  assert.doesNotMatch(pwaStyles, /\.mobile-nav \.mobile-active \.mobile-nav-icon\{background:var\(--primary\)/);
 });
