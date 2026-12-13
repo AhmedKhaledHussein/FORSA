@@ -1,27 +1,153 @@
 'use client';
 import {useEffect,useRef,useState} from 'react';
+import {createPortal} from 'react-dom';
 import {Icon} from './navigation-ui';
 import {detectInstalled} from '../lib/pwa.mjs';
+const MIN_UPDATE_SCREEN_MS = 6000;
+const UPDATE_SOURCE = 'FORSA_UPDATE';
+function requestWorkerVersion(worker){
+ return new Promise(resolve=>{
+  if(!worker||typeof MessageChannel==='undefined'){resolve(null);return}
+  const channel=new MessageChannel();
+  const timer=window.setTimeout(()=>{channel.port1.close();resolve(null)},1400);
+  channel.port1.onmessage=event=>{window.clearTimeout(timer);channel.port1.close();resolve(event.data?.type==='VERSION_INFO'?event.data:null)};
+  try{worker.postMessage({type:'GET_VERSION'},[channel.port2])}
+  catch{window.clearTimeout(timer);channel.port1.close();resolve(null)}
+ });
+}
+function formatUpdateBytes(value){return (Math.max(0,Number(value)||0)/1048576).toFixed(2)+' MB'}
 export function usePwa(){
  const [prompt,P]=useState(null),[installed,I]=useState(false),[ios,J]=useState(false),[mobile,M]=useState(false),[offline,O]=useState(false),[waiting,W]=useState(null),[dismissed,D]=useState(true),[help,H]=useState(false),[message,S]=useState(''),[keyboard,K]=useState(false),[updating,U]=useState(false);
- const reload=useRef(false),registration=useRef(null);
- useEffect(()=>{let alive=true;const mq=matchMedia('(max-width: 767px)'),standalone=matchMedia('(display-mode: standalone)');
- const sync=()=>{I(detectInstalled());M(mq.matches);O(!navigator.onLine);const vv=window.visualViewport;K(!!vv&&window.innerHeight-vv.height>140)};
- const install=e=>{e.preventDefault();P(e)};const done=()=>{I(true);P(null);H(false)};const controller=()=>{if(reload.current)location.reload()};
- sync();J(/iPad|iPhone|iPod/.test(navigator.userAgent)||(navigator.platform==='MacIntel'&&navigator.maxTouchPoints>1));try{D(Date.now()<Number(localStorage.getItem('forsa-install-dismissed-until')||0))}catch{D(false)}
- for(const name of ['online','offline','resize'])window.addEventListener(name,sync);window.visualViewport?.addEventListener('resize',sync);mq.addEventListener('change',sync);standalone.addEventListener('change',sync);window.addEventListener('beforeinstallprompt',install);window.addEventListener('appinstalled',done);
- let updateFound;const tracked=new Set();const watch=worker=>{if(!worker||tracked.has(worker))return;tracked.add(worker);worker.addEventListener('statechange',()=>{if(alive&&worker.state==='installed'&&navigator.serviceWorker.controller)W(worker)})};
- if('serviceWorker' in navigator&&window.isSecureContext){navigator.serviceWorker.addEventListener('controllerchange',controller);navigator.serviceWorker.register('/sw.js',{scope:'/',updateViaCache:'none'}).then(reg=>{if(!alive)return;registration.current=reg;if(reg.waiting&&navigator.serviceWorker.controller)W(reg.waiting);updateFound=()=>watch(reg.installing);reg.addEventListener('updatefound',updateFound);watch(reg.installing)}).catch(()=>{if(alive)S('registration-error')})}
- const visibility=()=>{if(document.visibilityState==='visible'){sync();registration.current?.update().catch(()=>{})}};document.addEventListener('visibilitychange',visibility);
- return()=>{alive=false;for(const name of ['online','offline','resize'])window.removeEventListener(name,sync);window.visualViewport?.removeEventListener('resize',sync);mq.removeEventListener('change',sync);standalone.removeEventListener('change',sync);window.removeEventListener('beforeinstallprompt',install);window.removeEventListener('appinstalled',done);navigator.serviceWorker?.removeEventListener('controllerchange',controller);if(updateFound)registration.current?.removeEventListener('updatefound',updateFound);document.removeEventListener('visibilitychange',visibility)}
+ const [updateInfo,setUpdateInfo]=useState({currentVersion:'0.1.1',newVersion:'—',totalBytes:0,downloadedBytes:0,phase:'ready'});
+ const [updateError,setUpdateError]=useState(false),[updateReady,setUpdateReady]=useState(false);
+ const reload=useRef(false),registration=useRef(null),updateStartedAt=useRef(0),updateWorker=useRef(null),updateVersion=useRef('');
+ useEffect(()=>{
+  let alive=true,updateFound;
+  const mq=matchMedia('(max-width: 767px)'),standalone=matchMedia('(display-mode: standalone)');
+  const sync=()=>{I(detectInstalled());M(mq.matches);O(!navigator.onLine);const vv=window.visualViewport;K(!!vv&&window.innerHeight-vv.height>140)};
+  const install=e=>{e.preventDefault();P(e)};
+  const done=()=>{I(true);P(null);H(false)};
+  const controller=()=>{
+   if(reload.current){try{if(updateVersion.current)localStorage.setItem('forsa-installed-version',updateVersion.current)}catch{}location.reload();return}
+   requestWorkerVersion(navigator.serviceWorker?.controller).then(info=>{if(alive&&info?.version){try{localStorage.setItem('forsa-installed-version',info.version)}catch{}}});
+  };
+  const onWorkerMessage=event=>{
+   const data=event.data;
+   if(data?.source!==UPDATE_SOURCE)return;
+   if(data.type==='UPDATE_DOWNLOAD_STARTED')setUpdateInfo(old=>({...old,totalBytes:Number(data.totalBytes)||old.totalBytes,downloadedBytes:Number(data.downloadedBytes)||0,phase:'downloading'}));
+   else if(data.type==='UPDATE_PROGRESS')setUpdateInfo(old=>({...old,totalBytes:Number(data.totalBytes)||old.totalBytes,downloadedBytes:Number(data.downloadedBytes)||0,phase:'downloading'}));
+   else if(data.type==='UPDATE_DOWNLOAD_COMPLETE'){setUpdateInfo(old=>({...old,totalBytes:Number(data.totalBytes)||old.totalBytes,downloadedBytes:Number(data.downloadedBytes)||Number(data.totalBytes)||old.totalBytes,phase:'verifying'}));setUpdateReady(true)}
+   else if(data.type==='UPDATE_DOWNLOAD_FAILED'||data.type==='UPDATE_ACTIVATION_FAILED'){reload.current=false;setUpdateReady(false);setUpdateError(true);U(false)}
+  };
+  const inspectWaiting=async worker=>{
+   if(!alive||!worker)return;
+   W(worker);updateWorker.current=worker;
+   const [currentInfo,newInfo,manifest]=await Promise.all([
+    requestWorkerVersion(navigator.serviceWorker.controller),requestWorkerVersion(worker),
+    fetch('/update-manifest.json',{cache:'no-store',credentials:'same-origin'}).then(response=>response.ok?response.json():null).catch(()=>null)
+   ]);
+   if(!alive)return;
+   let savedCurrent='';try{savedCurrent=localStorage.getItem('forsa-installed-version')||''}catch{}
+   const currentVersion=currentInfo?.version||savedCurrent||'0.1.1';
+   const newVersion=newInfo?.version||manifest?.version||'—';
+   const totalBytes=Number(manifest?.totalBytes)||Number(manifest?.assets?.reduce((sum,asset)=>sum+Number(asset.size||0),0))||0;
+   updateVersion.current=newVersion;
+   setUpdateInfo({currentVersion,newVersion,totalBytes,downloadedBytes:0,phase:'ready'});
+  };
+  const tracked=new WeakSet();
+  const watch=worker=>{if(!worker||tracked.has(worker))return;tracked.add(worker);worker.addEventListener('statechange',()=>{if(alive&&worker.state==='installed'&&navigator.serviceWorker.controller)inspectWaiting(worker)})};
+  sync();J(/iPad|iPhone|iPod/.test(navigator.userAgent)||(navigator.platform==='MacIntel'&&navigator.maxTouchPoints>1));
+  try{D(Date.now()<Number(localStorage.getItem('forsa-install-dismissed-until')||0))}catch{D(false)}
+  for(const name of ['online','offline','resize'])window.addEventListener(name,sync);
+  window.visualViewport?.addEventListener('resize',sync);mq.addEventListener('change',sync);standalone.addEventListener('change',sync);
+  window.addEventListener('beforeinstallprompt',install);window.addEventListener('appinstalled',done);
+  if('serviceWorker' in navigator&&window.isSecureContext){
+   navigator.serviceWorker.addEventListener('controllerchange',controller);navigator.serviceWorker.addEventListener('message',onWorkerMessage);
+   navigator.serviceWorker.register('/sw.js',{scope:'/',updateViaCache:'none'}).then(reg=>{
+    if(!alive)return;registration.current=reg;
+    if(reg.active)requestWorkerVersion(reg.active).then(info=>{if(alive&&info?.version){try{localStorage.setItem('forsa-installed-version',info.version)}catch{}}});
+    if(reg.waiting&&navigator.serviceWorker.controller)inspectWaiting(reg.waiting);
+    updateFound=()=>watch(reg.installing);reg.addEventListener('updatefound',updateFound);watch(reg.installing);
+   }).catch(()=>{if(alive)S('registration-error')});
+  }
+  const visibility=()=>{if(document.visibilityState==='visible'){sync();registration.current?.update().catch(()=>{})}};
+  document.addEventListener('visibilitychange',visibility);
+  return()=>{
+   alive=false;for(const name of ['online','offline','resize'])window.removeEventListener(name,sync);
+   window.visualViewport?.removeEventListener('resize',sync);mq.removeEventListener('change',sync);standalone.removeEventListener('change',sync);
+   window.removeEventListener('beforeinstallprompt',install);window.removeEventListener('appinstalled',done);
+   navigator.serviceWorker?.removeEventListener('controllerchange',controller);navigator.serviceWorker?.removeEventListener('message',onWorkerMessage);
+   if(updateFound)registration.current?.removeEventListener('updatefound',updateFound);document.removeEventListener('visibilitychange',visibility);
+  };
  },[]);
- async function install(){S('');if(!prompt){H(true);return}try{await prompt.prompt();const choice=await prompt.userChoice;if(choice.outcome==='accepted')S('accepted');else S('dismissed')}catch{H(true)}finally{P(null)}}
+ useEffect(()=>{
+  if(!updateReady||!updating)return;
+  const delay=Math.max(0,MIN_UPDATE_SCREEN_MS-(performance.now()-updateStartedAt.current));
+  const timer=window.setTimeout(()=>{
+   setUpdateInfo(old=>({...old,phase:'installing'}));
+   const worker=updateWorker.current;if(!worker){setUpdateError(true);U(false);return}
+   reload.current=true;try{worker.postMessage({type:'ACTIVATE_UPDATE'})}catch{reload.current=false;setUpdateError(true);U(false)}
+  },delay);
+  return()=>window.clearTimeout(timer);
+ },[updateReady,updating]);
+ async function install(){
+  S('');if(!prompt){H(true);return}
+  try{await prompt.prompt();const choice=await prompt.userChoice;if(choice.outcome==='accepted')S('accepted');else S('dismissed')}
+  catch{H(true)}finally{P(null)}
+ }
  function dismiss(){D(true);try{localStorage.setItem('forsa-install-dismissed-until',String(Date.now()+7*86400000))}catch{}}
- function update(t){if(waiting&&window.confirm(t('Start installing the update now?','هل تريد بدء تثبيت التحديث الآن؟'))){U(true);reload.current=true;waiting.postMessage({type:'ACTIVATE_UPDATE'})}}
- return {installed,ios,mobile,offline,waiting,dismissed,help,message,keyboard,updating,canPrompt:!!prompt,install,dismiss,update,closeHelp:()=>H(false)}
+ function update(){
+  const worker=updateWorker.current||waiting;if(!worker)return;
+  if(!navigator.onLine){setUpdateError(true);U(false);return}
+  updateWorker.current=worker;updateStartedAt.current=performance.now();reload.current=false;
+  setUpdateError(false);setUpdateReady(false);setUpdateInfo(old=>({...old,downloadedBytes:0,phase:'downloading'}));U(true);
+  try{worker.postMessage({type:'DOWNLOAD_UPDATE'})}catch{U(false);setUpdateError(true)}
+ }
+ return {installed,ios,mobile,offline,waiting,dismissed,help,message,keyboard,updating,updateInfo,updateError,canPrompt:!!prompt,install,dismiss,update,closeHelp:()=>H(false)};
 }
-export function InstallButton({pwa,t,desktop=false}){if(pwa.installed||desktop&&!pwa.canPrompt)return null;return <button className={'ghost install-trigger '+(desktop?'desktop-install':'')} onClick={pwa.install}><Icon name="download" size={18}/><span>{t('Install app','تثبيت التطبيق')}</span></button>}
-export function PwaNotices({pwa,t}){return <>{pwa.offline&&<div className="connection-notice" role="status">{t('Offline — online actions are unavailable.','غير متصل — العمليات التي تحتاج للإنترنت غير متاحة.')}</div>}{pwa.waiting&&<div className="update-notice" role="status"><span>{t('A FORSA update is available.','يتوفر تحديث جديد لتطبيق فرصة.')}</span><button className="secondary" onClick={()=>pwa.update(t)}>{t('Update app','تحديث التطبيق')}</button></div>}{pwa.updating&&<div className="forsa-update-screen" role="dialog" aria-modal="true"><div className="forsa-update-card"><img src="/pwa/icon-dark-192.png" alt="FORSA"/><span className="forsa-update-kicker">FORSA</span><h2>{t('Updating your app','جاري تحديث التطبيق')}</h2><p>{t('Applying the latest version. Keep the app open for a moment.','يتم تطبيق أحدث إصدار. اترك التطبيق مفتوحًا للحظات.')}</p><div className="forsa-update-track"><span/></div><strong>{t('Installing update…','جاري تثبيت التحديث…')}</strong><small>{t('Your account and saved data stay safe.','حسابك وبياناتك المحفوظة بأمان.')}</small></div></div>}{pwa.message==='registration-error'&&<div className="connection-notice" role="status">{t('App installation service unavailable on this page.','خدمة تثبيت التطبيق غير متاحة في هذه الصفحة.')}</div>}{pwa.help&&<div className="pwa-modal-backdrop" onClick={pwa.closeHelp}><section role="dialog" aria-modal="true" aria-label={t('Install FORSA','تثبيت فرصة')} className="pwa-install-dialog" onClick={e=>e.stopPropagation()}><button className="ghost pwa-close" aria-label={t('Close','إغلاق')} onClick={pwa.closeHelp}>×</button><img src="/pwa/icon-dark-192.png" alt="FORSA"/><h2>{t('Install FORSA','تثبيت تطبيق فرصة')}</h2><p>{pwa.ios?t('Open the Share menu, choose Add to Home Screen, then Add. If unavailable, open this site in Safari.','افتح قائمة المشاركة، اختر إضافة إلى الشاشة الرئيسية ثم إضافة. إن لم يظهر الخيار، افتح الموقع في Safari.'):t('Use your browser menu to install this website as an app or add it to your home screen, if supported.','استخدم قائمة المتصفح لتثبيت الموقع كتطبيق أو إضافته إلى الشاشة الرئيسية، إذا كان الخيار مدعومًا.')}</p><button onClick={pwa.closeHelp}>{t('Close','إغلاق')}</button></section></div>}</>}
+export function InstallButton({pwa,t,desktop=false}){
+ if(pwa.installed||desktop&&!pwa.canPrompt)return null;
+ return <button className={'ghost install-trigger '+(desktop?'desktop-install':'')} onClick={pwa.install}><Icon name="download" size={18}/><span>{t('Install app','تثبيت التطبيق')}</span></button>;
+}
+export function PwaNotices({pwa,t}){
+ const actionRef=useRef(null),dialogRef=useRef(null);
+ useEffect(()=>{
+  if(!pwa.waiting)return;
+  const app=document.querySelector('.app'),previousInert=app?.inert||false,previousAriaHidden=app?.getAttribute('aria-hidden'),previousOverflow=document.body.style.overflow;
+  if(app){app.inert=true;app.setAttribute('aria-hidden','true')}document.body.style.overflow='hidden';
+  const trap=event=>{if(event.key==='Escape'){event.preventDefault();event.stopPropagation()}if(event.key==='Tab'){event.preventDefault();(pwa.updating?dialogRef.current:actionRef.current)?.focus()}};
+  document.addEventListener('keydown',trap,true);requestAnimationFrame(()=>{(pwa.updating?dialogRef.current:actionRef.current)?.focus()});
+  return()=>{document.removeEventListener('keydown',trap,true);if(app){app.inert=previousInert;if(previousAriaHidden===null)app.removeAttribute('aria-hidden');else app.setAttribute('aria-hidden',previousAriaHidden)}document.body.style.overflow=previousOverflow};
+ },[pwa.waiting,pwa.updating]);
+ const totalBytes=Number(pwa.updateInfo?.totalBytes)||0,downloadedBytes=Number(pwa.updateInfo?.downloadedBytes)||0;
+ const percent=totalBytes>0?Math.max(0,Math.min(100,Math.floor(downloadedBytes/totalBytes*100))):0;
+ const updateModal=pwa.waiting?(pwa.updating?(
+  <div className="forsa-update-screen" dir={t('ltr','rtl')}><section className="forsa-update-card" role="dialog" aria-modal="true" aria-labelledby="forsa-update-title" tabIndex={-1} ref={dialogRef}>
+   <img src="/brand/symbol.svg" alt="FORSA"/><span className="forsa-update-kicker">FORSA</span>
+   <h2 id="forsa-update-title">{t('Updating FORSA','جاري تحديث فرصة')}</h2>
+   <p>{t('Keep FORSA open while the new version is downloaded and verified.','اترك فرصة مفتوحة أثناء تنزيل الإصدار الجديد والتحقق من ملفاته.')}</p>
+   <div className="forsa-update-version-line"><span>v{pwa.updateInfo.currentVersion}</span><i aria-hidden="true">→</i><strong>v{pwa.updateInfo.newVersion}</strong></div>
+   <div className="forsa-update-size-row"><span>{formatUpdateBytes(downloadedBytes)} / {formatUpdateBytes(totalBytes)}</span><strong>{percent}%</strong></div>
+   <div className="forsa-update-track" role="progressbar" aria-label={t('Update download progress','نسبة تحميل التحديث')} aria-valuemin={0} aria-valuemax={100} aria-valuenow={percent} style={{'--update-progress':percent+'%'}}><span/></div>
+   <strong className="forsa-update-phase">{pwa.updateInfo.phase==='downloading'?t('Downloading update files','جارٍ تنزيل ملفات التحديث'):pwa.updateInfo.phase==='verifying'?t('Verifying downloaded files','جارٍ التحقق من الملفات'):t('Installing the new version','جارٍ تثبيت الإصدار الجديد')}</strong>
+   <small>{t('Update size','حجم التحديث')}: {formatUpdateBytes(totalBytes)}</small>
+  </section></div>
+ ):(
+  <div className="forsa-update-screen" dir={t('ltr','rtl')}><section className="forsa-update-card" role="dialog" aria-modal="true" aria-labelledby="forsa-update-title" tabIndex={-1}>
+   <img src="/brand/symbol.svg" alt="FORSA"/><span className="forsa-update-kicker">FORSA</span>
+   <h2 id="forsa-update-title">{t('A required update is available','يتوفر تحديث إلزامي')}</h2>
+   <p>{t('Install the latest version to continue using FORSA.','يجب تثبيت أحدث إصدار لمتابعة استخدام فرصة.')}</p>
+   <div className="forsa-update-version-grid">
+    <div><small>{t('Current version','الإصدار الحالي')}</small><strong>v{pwa.updateInfo.currentVersion}</strong></div>
+    <div><small>{t('New version','الإصدار الجديد')}</small><strong>v{pwa.updateInfo.newVersion}</strong></div>
+    <div><small>{t('Update size','حجم التحديث')}</small><strong>{totalBytes?formatUpdateBytes(totalBytes):t('Calculating','جارٍ الحساب')}</strong></div>
+   </div>
+   {pwa.updateError&&<p className="forsa-update-error" role="alert">{t('The update could not be completed. Check your connection and try again.','تعذر إكمال التحديث. تحقق من اتصال الإنترنت وحاول مرة أخرى.')}</p>}
+   <button ref={actionRef} type="button" className="forsa-update-action" onClick={pwa.update}>{pwa.updateError?t('Retry update','إعادة المحاولة'):t('Update now','تحديث الآن')}</button>
+  </section></div>
+ )):null;
+ return <>{pwa.offline&&<div className="connection-notice" role="status">{t('Offline — online actions are unavailable.','غير متصل — العمليات التي تحتاج للإنترنت غير متاحة.')}</div>}{typeof document!=='undefined'&&updateModal&&createPortal(updateModal,document.body)}{pwa.message==='registration-error'&&<div className="connection-notice" role="status">{t('App installation service unavailable on this page.','خدمة تثبيت التطبيق غير متاحة في هذه الصفحة.')}</div>}{pwa.help&&<div className="pwa-modal-backdrop" onClick={pwa.closeHelp}><section role="dialog" aria-modal="true" aria-label={t('Install FORSA','تثبيت فرصة')} className="pwa-install-dialog" onClick={e=>e.stopPropagation()}><button className="ghost pwa-close" aria-label={t('Close','إغلاق')} onClick={pwa.closeHelp}>×</button><img src="/pwa/icon-dark-192.png" alt="FORSA"/><h2>{t('Install FORSA','تثبيت تطبيق فرصة')}</h2><p>{pwa.ios?t('Open the Share menu, choose Add to Home Screen, then Add. If unavailable, open this site in Safari.','افتح قائمة المشاركة، اختر إضافة إلى الشاشة الرئيسية ثم إضافة. إن لم يظهر الخيار، افتح الموقع في Safari.'):t('Use your browser menu to install this website as an app or add it to your home screen, if supported.','استخدم قائمة المتصفح لتثبيت الموقع كتطبيق أو إضافته إلى الشاشة الرئيسية، إذا كان الخيار مدعومًا.')}</p><button onClick={pwa.closeHelp}>{t('Close','إغلاق')}</button></section></div>}</>;
+}
 function MobileDockGlyph({name,active}) {
  if(name==='home'&&active)return <svg width="26" height="26" viewBox="0 0 24 24" aria-hidden="true"><path d="M3.25 10.55 12 3.35l8.75 7.2v8.4a1.35 1.35 0 0 1-1.35 1.35H4.6a1.35 1.35 0 0 1-1.35-1.35z" fill="currentColor"/><path d="M9.2 20.3v-6.4h5.6v6.4" fill="none" stroke="var(--mobile-glass-cutout)" strokeWidth="1.8" strokeLinejoin="round"/></svg>;
  if(name==='bookmark'&&active)return <svg width="26" height="26" viewBox="0 0 24 24" aria-hidden="true" fill="none" stroke="currentColor" strokeWidth="1.8" strokeLinecap="round" strokeLinejoin="round"><path d="M6 3.5h12v17L12 16l-6 4.5z" fill="currentColor" fillOpacity=".18"/></svg>;

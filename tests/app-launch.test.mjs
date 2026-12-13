@@ -75,4 +75,8 @@ test('launch is hidden on the website, follows both themes and respects language
   assert.ok(css.includes('-webkit-text-fill-color: transparent;'));
   assert.ok(css.includes('forsa-launch-wordmark-en'));
   assert.ok(css.includes('forsa-launch-wordmark-ar'));
+  assert.ok(css.includes('font-family: Outfit,sans-serif;'));
+  assert.ok(css.includes('font-family: Tajawal,"Noto Sans Arabic",Tahoma,sans-serif;'));
+  assert.ok(!css.includes('font-family: var(--font-en'));
+  assert.ok(!css.includes('font-family: var(--font-ar'));
 });

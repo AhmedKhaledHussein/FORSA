@@ -169,6 +169,16 @@ function EmptyState({ title, description, action, onClick }) {
 export default function ProfileBuilder({ db, user, profile, onProfileUpdate, onCompletionChange, catalog=[], go, ar=false, t=(en)=>en, onboarding=false }) {
   const [activeSection,setActiveSection]=useState('overview');
   const [mobileViewport,setMobileViewport]=useState(false);
+  const [appVersion,setAppVersion]=useState('—');
+  useEffect(()=>{
+    let active=true;
+    fetch('/app-version.json',{cache:'no-store'}).then(response=>{if(!response.ok)throw new Error('Version metadata unavailable');return response.json()}).then(payload=>{
+      let installedVersion='';
+      try{if(navigator.serviceWorker?.controller)installedVersion=localStorage.getItem('forsa-installed-version')||''}catch{}
+      if(active)setAppVersion(installedVersion||payload.version||'—');
+    }).catch(()=>{});
+    return()=>{active=false};
+  },[]);
   const [editorOpen,setEditorOpen]=useState(onboarding);
   const [draft,setDraft]=useState(profile||{});
   const [collections,setCollections]=useState({skills:[],education:[],experience:[],projects:[],certifications:[],languages:[],links:[]});
@@ -605,7 +615,7 @@ export default function ProfileBuilder({ db, user, profile, onProfileUpdate, onC
           <span className="pb-ref-workspace-arrow"><AdminIcon name="arrow" size={15}/></span>
         </button>
       </section>
-      <section className="pb-ref-card pb-ref-app-version"><div className="pb-ref-workspace-link"><span className="pb-ref-workspace-icon"><AdminIcon name="download" size={18}/></span><span className="pb-ref-workspace-copy"><strong>{t('App version','إصدار التطبيق')}</strong><small>FORSA v0.1.1</small></span></div></section>
+      <section className="pb-ref-card pb-ref-app-version"><div className="pb-ref-workspace-link"><span className="pb-ref-workspace-icon"><AdminIcon name="download" size={18}/></span><span className="pb-ref-workspace-copy"><strong>{t('App version','إصدار التطبيق')}</strong><small>FORSA v{appVersion}</small></span></div></section>
     </div>;
   }
 

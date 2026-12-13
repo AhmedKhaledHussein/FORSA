@@ -152,9 +152,10 @@ html[lang="ar"] .forsa-launch-lockup {
   opacity: 0;
   white-space: nowrap;
   text-align: start;
-  font-family: var(--font-en, "IBM Plex Sans Arabic", sans-serif);
+  font-family: Outfit,sans-serif;
   font-size: 36px;
-  font-weight: 750;
+  font-weight: 700;
+  letter-spacing: 2px;
   line-height: 1.25;
   color: #24164B;
   transform: translateX(var(--forsa-launch-wordmark-offset));
@@ -178,18 +179,18 @@ html[dir="rtl"] .forsa-launch-wordmark {
 
 html[lang="ar"] .forsa-launch-wordmark-ar {
   display: inline;
-  font-family: var(--font-ar, "IBM Plex Sans Arabic", sans-serif);
+  font-family: Tajawal,"Noto Sans Arabic",Tahoma,sans-serif;
   font-size: 39px;
-  font-weight: 750;
-  letter-spacing: 0;
+  font-weight: 700;
+  letter-spacing: normal;
 }
 
 html[lang="en"] .forsa-launch-wordmark-en {
   display: inline;
-  font-family: var(--font-en, "IBM Plex Sans Arabic", sans-serif);
+  font-family: Outfit,sans-serif;
   font-size: 35px;
-  font-weight: 800;
-  letter-spacing: .075em;
+  font-weight: 700;
+  letter-spacing: 2px;
 }
 
 @keyframes forsa-launch-draw {
