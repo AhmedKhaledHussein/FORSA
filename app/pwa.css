@@ -273,3 +273,6 @@ html[data-theme=light] .mobile-nav{
  .mobile-nav{transition:none!important}
  .mobile-nav-indicator,.mobile-nav-icon{transition:none!important;animation:none!important}
 }
+
+/* Finger-driven glass dock selection. */
+@media(max-width:900px){.mobile-nav{touch-action:none;overscroll-behavior:contain;-webkit-user-select:none;user-select:none}.mobile-nav-item{touch-action:none;-webkit-user-select:none;user-select:none}.mobile-nav-indicator{pointer-events:none;filter:drop-shadow(0 0 9px rgba(142,101,255,.18))}}

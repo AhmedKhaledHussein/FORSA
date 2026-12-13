@@ -39,9 +39,9 @@ html[data-theme="dark"] .forsa-launch-screen {
 html[data-theme="light"] .forsa-launch-screen {
   --forsa-launch-star: #5630D5;
   background:
-    radial-gradient(ellipse at 50% 48%, rgba(113, 60, 255, .14), transparent 46%),
-    radial-gradient(circle at 82% 20%, rgba(193, 138, 255, .12), transparent 30%),
-    linear-gradient(145deg, #FFFFFF 0%, #F5F2FF 100%);
+    radial-gradient(ellipse at 50% 50%, rgba(113, 60, 255, .085) 0%, rgba(113, 60, 255, .025) 32%, transparent 66%),
+    radial-gradient(ellipse at 18% 18%, rgba(193, 138, 255, .055), transparent 38%),
+    linear-gradient(145deg, #FFFFFF 0%, #FBFAFF 52%, #F4F0FC 100%);
   color: #24164B;
 }
 
@@ -62,8 +62,8 @@ html[data-theme="light"] .forsa-launch-screen {
   aspect-ratio: 1;
   border-radius: 50%;
   pointer-events: none;
-  background: radial-gradient(circle, rgba(113, 60, 255, .16), rgba(113, 60, 255, .045) 38%, transparent 70%);
-  filter: blur(18px);
+  background: radial-gradient(ellipse at 50% 48%, rgba(113, 60, 255, .13), rgba(145, 111, 221, .045) 34%, rgba(193, 138, 255, .018) 52%, transparent 72%);
+  filter: blur(28px);
   transform: scale(.82);
   animation: forsa-launch-glow 1.6s ease-in-out .18s both;
 }
@@ -156,7 +156,7 @@ html[lang="ar"] .forsa-launch-lockup {
   font-size: 36px;
   font-weight: 750;
   line-height: 1.25;
-  color: #713CFF;
+  color: #24164B;
   transform: translateX(var(--forsa-launch-wordmark-offset));
   clip-path: inset(0 100% 0 0);
   animation: forsa-launch-wordmark-reveal 440ms cubic-bezier(.22, 1, .36, 1) 1.42s forwards;
@@ -169,8 +169,8 @@ html[dir="rtl"] .forsa-launch-wordmark {
 .forsa-launch-wordmark-ar,
 .forsa-launch-wordmark-en {
   display: none;
-  color: #713CFF;
-  background: linear-gradient(105deg, #3210E8 0%, #713CFF 58%, #9B65FF 100%);
+  color: #24164B;
+  background: linear-gradient(105deg, #24164B 0%, #3C286E 58%, #6243A2 100%);
   background-clip: text;
   -webkit-background-clip: text;
   -webkit-text-fill-color: transparent;
@@ -305,3 +305,6 @@ html[dir="rtl"] .forsa-launch-wordmark {
     clip-path: none;
   }
 }
+
+html[data-theme="dark"] .forsa-launch-wordmark-ar,html[data-theme="dark"] .forsa-launch-wordmark-en{color:#fff;background:linear-gradient(105deg,#fff 0%,#eee8ff 58%,#c9b6ff 100%);background-clip:text;-webkit-background-clip:text;-webkit-text-fill-color:transparent}
+@media(prefers-color-scheme:dark){html:not([data-theme]) .forsa-launch-wordmark-ar,html:not([data-theme]) .forsa-launch-wordmark-en{color:#fff;background:linear-gradient(105deg,#fff 0%,#eee8ff 58%,#c9b6ff 100%);background-clip:text;-webkit-background-clip:text;-webkit-text-fill-color:transparent}}

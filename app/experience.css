@@ -1408,3 +1408,25 @@ html[data-theme] .pb-institution-results .pb-suggest-link:hover{background:var(-
 .pb-institution-results .pb-directory-reference:hover{color:var(--accent)}
 .pb-result-error{padding:13px 10px;border:1px solid #d95470;border-radius:10px;background:var(--surface-2);color:var(--fg);font-size:11px;line-height:1.6}
 @media(max-width:600px){.pb-institution-results .pb-institution-filters{grid-template-columns:1fr 1fr}.pb-institution-results .pb-institution-filters select:first-child{grid-column:1/-1}}
+
+/* Mobile-first navigation and profile workspace refinements. Desktop layout remains unchanged. */
+.nav-avatar{overflow:hidden;flex:0 0 auto}
+.nav-avatar img{display:block;width:100%;height:100%;object-fit:cover;border-radius:50%}
+.pb-ref-about-forrsa{margin-top:14px}
+.pb-ref-about-forrsa .pb-ref-workspace-link{width:100%;min-height:76px;text-align:start;border:0;background:transparent;color:inherit}
+@media(max-width:767px){
+ .app>.topbar{display:none!important}
+ .app>header.public-header nav{display:none!important}
+ .app>header.public-header{display:flex;flex-wrap:nowrap;gap:8px;padding-inline:12px;min-height:62px}
+ .app>header.public-header .brand{flex:0 0 auto}
+ .app>header.public-header .headerActions{display:flex;flex:1 1 auto;min-width:0;justify-content:flex-end;gap:5px}
+ .app>header.public-header .headerActions .nav-account-identity{display:none}
+ .app>.workspace-header .workspace-label{display:none!important}
+ .app>.workspace-header .headerActions{gap:5px}
+ .app>.workspace-header .account-dropdown .nav-trigger{padding:5px!important;min-width:38px;min-height:38px}
+ .app>.workspace-header .account-dropdown .nav-chevron{display:none}
+ .app>.workspace-header .account-dropdown .nav-account-identity{display:none}
+ .nav-avatar{width:38px;height:38px;border-radius:50%;border:1.5px solid color-mix(in srgb,var(--accent) 55%,transparent);background:var(--soft);display:grid;place-items:center;color:var(--accent)}
+ .nav-avatar img{width:100%;height:100%;object-fit:cover;border-radius:50%}
+ .pb-ref-about-forrsa{margin-top:14px}
+}

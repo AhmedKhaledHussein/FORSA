@@ -32,6 +32,7 @@ export function MobileDock({pwa,t,user,page,adminArea,authArea,hidden,go,browse,
  const lastActiveIdRef=useRef(undefined),lastIndicatorXRef=useRef(null);
  const [indicator,setIndicator]=useState({x:0,width:0,ready:false,moving:false});
  const [compact,setCompact]=useState(false);
+ const dragRef=useRef({pointerId:null,startX:0,startY:0,lastId:null,moved:false,suppressClick:false});
  const banner=pwa.mobile&&!pwa.installed&&!pwa.dismissed&&(pwa.canPrompt||pwa.ios)&&!authArea&&!adminArea&&!pwa.help;
  const visible=!authArea&&!hidden&&!pwa.keyboard&&!pwa.help&&(banner||!adminArea);
  const items=[['home','home',t('Home','الرئيسية')],['explore','search',t('Explore','استكشف')],['for-you','sparkles',t('For you','فرص لك')],['saved','bookmark',t('Saved','المحفوظات')],['profile','user',t('Profile','حسابي')]];
@@ -149,11 +150,16 @@ export function MobileDock({pwa,t,user,page,adminArea,authArea,hidden,go,browse,
 
  if(!visible)return null;
  const open=id=>id==='explore'?browse():['for-you','saved','profile'].includes(id)&&!user?signIn():go(id);
+ const itemAtPoint=(x,y)=>document.elementFromPoint(x,y)?.closest?.('[data-nav-id]')?.getAttribute('data-nav-id')||null;
+ const onDockPointerDown=e=>{if(e.pointerType==='mouse'&&e.button!==0)return;const id=itemAtPoint(e.clientX,e.clientY);if(!id)return;dragRef.current={pointerId:e.pointerId,startX:e.clientX,startY:e.clientY,lastId:id,moved:false,suppressClick:false};try{e.currentTarget.setPointerCapture(e.pointerId)}catch{}};
+ const onDockPointerMove=e=>{const d=dragRef.current;if(d.pointerId!==e.pointerId)return;const id=itemAtPoint(e.clientX,e.clientY);if(!id)return;if(Math.abs(e.clientX-d.startX)>7||Math.abs(e.clientY-d.startY)>7)d.moved=true;d.lastId=id;};
+ const onDockPointerUp=e=>{const d=dragRef.current;if(d.pointerId!==e.pointerId)return;const id=itemAtPoint(e.clientX,e.clientY)||d.lastId;dragRef.current={pointerId:null,startX:0,startY:0,lastId:null,moved:false,suppressClick:d.moved};if(d.moved&&id){e.preventDefault();open(id);window.setTimeout(()=>{dragRef.current.suppressClick=false},350);}};
+ const onDockClick=id=>{if(dragRef.current.suppressClick){dragRef.current.suppressClick=false;return;}open(id);};
  return <div className="mobile-dock" ref={ref}>
   {banner&&<section className="install-banner"><img src="/pwa/icon-dark-192.png" alt="FORSA"/><div><strong>{t('Stay closer to your next opportunity.','خليك أقرب لفرصتك')}</strong><small>{t('Install FORSA for quicker access.','ثبّت فرصة للوصول السريع إلى فرصك.')}</small><button className="install-action" onClick={pwa.install}><Icon name="download" size={16}/><span>{t('Install app','تثبيت التطبيق')}</span></button></div><button className="ghost pwa-close" aria-label={t('Dismiss','إغلاق')} onClick={pwa.dismiss}>×</button></section>}
-  {!adminArea&&<nav ref={navRef} className="mobile-nav" data-compact={compact?'true':'false'} aria-label={t('Mobile navigation','التنقل على الهاتف')}>
+  {!adminArea&&<nav ref={navRef} className="mobile-nav" data-compact={compact?'true':'false'} aria-label={t('Mobile navigation','التنقل على الهاتف')} onPointerDown={onDockPointerDown} onPointerMove={onDockPointerMove} onPointerUp={onDockPointerUp} onPointerCancel={onDockPointerUp}>
    <span className="mobile-nav-indicator" aria-hidden="true" data-ready={indicator.ready?'true':'false'} data-moving={indicator.moving?'true':'false'} style={{left:indicator.x+'px',width:indicator.width+'px'}}/>
-   {items.map(([id,icon,label])=>{const active=activeId===id;return <button type="button" key={id} className={'ghost mobile-nav-item '+(active?'mobile-active':'')} data-nav-id={id} data-nav-active={active?'true':'false'} aria-label={label} title={label} aria-current={active?'page':undefined} onClick={()=>open(id)}><span className="mobile-nav-icon"><MobileDockGlyph name={icon} active={active}/></span><span className="sr-only">{label}</span></button>})}
+   {items.map(([id,icon,label])=>{const active=activeId===id;return <button type="button" key={id} className={'ghost mobile-nav-item '+(active?'mobile-active':'')} data-nav-id={id} data-nav-active={active?'true':'false'} aria-label={label} title={label} aria-current={active?'page':undefined} onClick={()=>onDockClick(id)}><span className="mobile-nav-icon"><MobileDockGlyph name={icon} active={active}/></span><span className="sr-only">{label}</span></button>})}
   </nav>}
  </div>
 }

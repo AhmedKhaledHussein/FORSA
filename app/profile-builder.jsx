@@ -481,7 +481,8 @@ export default function ProfileBuilder({ db, user, profile, onProfileUpdate, onC
       {key:'account-support',title:t('Account & support','الحساب والمساعدة'),items:[
         ['settings','settings',t('Settings','الإعدادات'),t('Language, appearance and preferences','اللغة والمظهر والتفضيلات')],
         ['help','headset',t('Help center','المساعدة'),t('Guidance and support','الإرشادات والدعم')],
-        ['home','external',t('Public website','الموقع العام'),t('Discover FORSA opportunities','اكتشف فرص فرصة')]
+        ['home','external',t('Public website','الموقع العام'),t('Discover FORSA opportunities','اكتشف فرص فرصة')],
+        ['tools','grid',t('FORSA tools','أدوات فرصة'),t('Explore tools that help you move forward','اكتشف الأدوات التي تساعدك على التقدم')]
       ]}
     ];
     return <div className="profile-builder pb-mobile-overview" dir={ar?'rtl':'ltr'}>
@@ -596,6 +597,13 @@ export default function ProfileBuilder({ db, user, profile, onProfileUpdate, onC
             </button>)}
           </div>
         </section>)}
+      </section>
+      <section className="pb-ref-card pb-ref-about-forrsa">
+        <button type="button" className="pb-ref-workspace-link" onClick={()=>go?.('about')}>
+          <span className="pb-ref-workspace-icon"><AdminIcon name="info" size={18}/></span>
+          <span className="pb-ref-workspace-copy"><strong>{t('About FORSA','عن فرصة')}</strong><small>{t('Learn about the platform, its mission and how it works','تعرف على المنصة ورسالتها وكيف تعمل')}</small></span>
+          <span className="pb-ref-workspace-arrow"><AdminIcon name="arrow" size={15}/></span>
+        </button>
       </section>
     </div>;
   }
