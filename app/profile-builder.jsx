@@ -1,6 +1,6 @@
 'use client';
 
-import { useCallback, useEffect, useMemo, useState } from 'react';
+import { useCallback, useEffect, useMemo, useRef, useState } from 'react';
 import countries from '../data/countries.json' with { type: 'json' };
 import taxonomy from '../data/profile-taxonomy.json' with { type: 'json' };
 import { AdminIcon } from './admin-console';
@@ -115,7 +115,7 @@ function EmptyState({ title, description, action, onClick }) {
   return <div className="pb-empty"><span>＋</span><strong>{title}</strong><p>{description}</p>{action&&<button type="button" className="pb-button pb-button-secondary" onClick={onClick}>{action}</button>}</div>;
 }
 
-export default function ProfileBuilder({ db, user, profile, onProfileUpdate, onCompletionChange, catalog=[], ar=false, t=(en)=>en, onboarding=false }) {
+export default function ProfileBuilder({ db, user, profile, onProfileUpdate, onCompletionChange, catalog=[], go, ar=false, t=(en)=>en, onboarding=false }) {
   const [activeSection,setActiveSection]=useState('overview');
   const [mobileViewport,setMobileViewport]=useState(false);
   const [editorOpen,setEditorOpen]=useState(onboarding);
@@ -141,9 +141,25 @@ export default function ProfileBuilder({ db, user, profile, onProfileUpdate, onC
   const [suggestionForm,setSuggestionForm]=useState(null);
   const [suggestionSaving,setSuggestionSaving]=useState(false);
   const [preview,setPreview]=useState(false);
+  const editorHistoryRef=useRef(false);
+  const profileScrollRef=useRef(0);
 
   useEffect(()=>{setDraft(profile||{});},[profile]);
   useEffect(()=>{const media=window.matchMedia('(max-width: 820px)');const sync=()=>setMobileViewport(media.matches);sync();media.addEventListener?media.addEventListener('change',sync):media.addListener(sync);return()=>media.removeEventListener?media.removeEventListener('change',sync):media.removeListener(sync)},[]);
+  useEffect(()=>{
+    const syncEditorHistory=()=>{
+      const match=window.location.hash.match(/^#profile-editor\/([^/]+)$/);
+      if(match){editorHistoryRef.current=true;setActiveSection(decodeURIComponent(match[1]));setEditorOpen(true);return;}
+      if(editorHistoryRef.current){
+        editorHistoryRef.current=false;setEditorOpen(false);setDraft(profile||{});setMessage('');
+        requestAnimationFrame(()=>window.scrollTo({top:profileScrollRef.current,behavior:'auto'}));
+      }
+    };
+    syncEditorHistory();
+    window.addEventListener('popstate',syncEditorHistory);
+    window.addEventListener('forsa:profile-home',syncEditorHistory);
+    return()=>{window.removeEventListener('popstate',syncEditorHistory);window.removeEventListener('forsa:profile-home',syncEditorHistory)};
+  },[profile]);
 
   const refreshCollections=useCallback(async()=>{
     if(!db||!user?.id)return;
@@ -353,8 +369,18 @@ export default function ProfileBuilder({ db, user, profile, onProfileUpdate, onC
   const labelOption=(items,value)=>items.find(item=>item.value===value)?.[ar?'ar':'en']||value;
   const toggleValue=(field,value)=>updateDraft(field,safeArray(draft[field]).includes(value)?safeArray(draft[field]).filter(item=>item!==value):[...safeArray(draft[field]),value]);
   const textField=(label,key,placeholder='',props={})=><Field label={label}><input value={draft[key]||''} placeholder={placeholder} onChange={event=>updateDraft(key,event.target.value)} {...props}/></Field>;
-  const openEditor=(section='overview')=>{setActiveSection(section);setMessage('');setEditorOpen(true);window.scrollTo({top:0,behavior:'auto'})};
-  const closeEditor=()=>{setDraft(profile||{});setEditorOpen(false);setMessage('');window.scrollTo({top:0,behavior:'auto'})};
+  const openEditor=(section='overview')=>{
+    if(mobileViewport&&!onboarding){
+      const url=window.location.pathname+window.location.search+'#profile-editor/'+encodeURIComponent(section);
+      if(!editorHistoryRef.current){profileScrollRef.current=window.scrollY;window.history.pushState({...window.history.state,forsaProfileEditor:true},'',url);editorHistoryRef.current=true;}
+      else window.history.replaceState({...window.history.state,forsaProfileEditor:true},'',url);
+    }
+    setActiveSection(section);setMessage('');setEditorOpen(true);window.scrollTo({top:0,behavior:'auto'});
+  };
+  const closeEditor=()=>{
+    if(mobileViewport&&!onboarding&&editorHistoryRef.current&&window.location.hash.startsWith('#profile-editor/')){window.history.back();return;}
+    setDraft(profile||{});setEditorOpen(false);setMessage('');window.scrollTo({top:profileScrollRef.current,behavior:'auto'});
+  };
   const copyPublicUsername=async()=>{const username=draft.public_profile_slug||user?.email?.split('@')[0]||'';if(!username)return;try{await navigator.clipboard.writeText(username);setMessage(t('Username copied.','تم نسخ اسم المستخدم.'))}catch{setMessage(t('Could not copy the username.','تعذر نسخ اسم المستخدم.'))}};
   const preferenceTags=[
     ...safeArray(draft.target_opportunity_types),
@@ -393,6 +419,19 @@ export default function ProfileBuilder({ db, user, profile, onProfileUpdate, onC
       {key:'languages-links',icon:'external',title:t('Languages & professional links','اللغات والروابط المهنية'),description:t('Languages, LinkedIn, GitHub and portfolio','اللغات وروابط LinkedIn وGitHub ومعرض الأعمال'),count:sectionCounts.languages+sectionCounts.links,section:'languages',tone:'brand'},
       {key:'availability',icon:'calendar',title:t('Availability','أوقات التفرغ'),description:t('Opportunity types and preferred work modes','أنواع الفرص وأنماط العمل المفضلة'),count:safeArray(draft.preferred_work_modes).length,section:'preferences',tone:'brand'},
       {key:'settings',icon:'settings',title:t('Settings','الإعدادات'),description:t('Privacy and profile visibility','الخصوصية وظهور الملف'),count:0,section:'privacy',tone:'brand'}
+    ];
+    const workspaceGroups=[
+      {key:'work-management',title:t('Work management','إدارة العمل'),items:[
+        ['dashboard','grid',t('Dashboard','لوحة التحكم'),t('Your activity and next steps','نشاطك وخطواتك القادمة')],
+        ['applications','file',t('Applications','التقديمات'),t('Track your applications','تابع طلبات التقديم')],
+        ['calendar','calendar',t('Calendar','التقويم'),t('Upcoming opportunity deadlines','مواعيد انتهاء الفرص')],
+        ['notifications','bell',t('Notifications','التنبيهات'),t('Updates and reminders','التحديثات والتذكيرات')]
+      ]},
+      {key:'account-support',title:t('Account & support','الحساب والمساعدة'),items:[
+        ['settings','settings',t('Settings','الإعدادات'),t('Language, appearance and preferences','اللغة والمظهر والتفضيلات')],
+        ['help','headset',t('Help center','المساعدة'),t('Guidance and support','الإرشادات والدعم')],
+        ['home','external',t('Public website','الموقع العام'),t('Discover FORSA opportunities','اكتشف فرص فرصة')]
+      ]}
     ];
     return <div className="profile-builder pb-mobile-overview" dir={ar?'rtl':'ltr'}>
       <section className="pb-ref-hero">
@@ -490,6 +529,23 @@ export default function ProfileBuilder({ db, user, profile, onProfileUpdate, onC
           </button>)}
         </div>
       </section>
+      <section className="pb-ref-card pb-ref-workspace" aria-label={t('Your workspace','مساحة عملك')}>
+        <div className="pb-ref-card-heading">
+          <div className="pb-ref-heading-title"><span className="pb-ref-heading-mark"/><h2>{t('Your workspace','مساحة عملك')}</h2></div>
+          <span className="pb-ref-heading-icon"><AdminIcon name="grid" size={20}/></span>
+        </div>
+        <p className="pb-ref-workspace-intro">{t('All your essential tools, clearly organized in one place.','كل أدواتك الأساسية مرتبة وواضحة في مكان واحد.')}</p>
+        {workspaceGroups.map(group=><section className="pb-ref-workspace-group" key={group.key}>
+          <h3>{group.title}</h3>
+          <div className="pb-ref-workspace-grid">
+            {group.items.map(([id,icon,label,description])=><button type="button" key={id} className="pb-ref-workspace-link" onClick={()=>go?.(id)}>
+              <span className="pb-ref-workspace-icon"><AdminIcon name={icon} size={18}/></span>
+              <span className="pb-ref-workspace-copy"><strong>{label}</strong><small>{description}</small></span>
+              <span className="pb-ref-workspace-arrow"><AdminIcon name="arrow" size={15}/></span>
+            </button>)}
+          </div>
+        </section>)}
+      </section>
     </div>;
   }
 
@@ -517,7 +573,7 @@ export default function ProfileBuilder({ db, user, profile, onProfileUpdate, onC
         <div className="pb-sidebar-note"><strong>{t('Your next step','خطوتك القادمة')}</strong><p>{t('Add your skills and projects to improve opportunity matching.','أضف مهاراتك ومشاريعك لتحسين ترشيحات الفرص.')}</p></div>
       </aside>
 
-      <main className="pb-main">
+      <section className="pb-main">
         <div className="pb-section-heading"><div><span className="pb-eyebrow">{t('PROFILE BUILDER','منشئ الملف الشخصي')}</span><h2>{sectionTitle}</h2></div><div className="pb-heading-actions"><button type="button" className="pb-button pb-button-ghost" onClick={()=>setPreview(value=>!value)}>{preview?t('Edit profile','تعديل الملف'):t('Preview profile','معاينة الملف')}</button></div></div>
         {message&&<div className={`pb-message ${/error|could not|تعذر|خطأ/i.test(message)?'is-error':'is-success'}`} role="status">{message}</div>}
 
@@ -686,7 +742,7 @@ export default function ProfileBuilder({ db, user, profile, onProfileUpdate, onC
           <div className="pb-card-footer"><span>{draft.profile_visibility==='public'?t('Your public profile will be available after saving.','سيصبح ملفك العام متاحًا بعد الحفظ.'):t('Your profile is currently private.','ملفك خاص حاليًا.')}</span><div className="pb-form-actions">{draft.profile_visibility==='public'&&draft.public_profile_slug&&<a className="pb-button pb-button-ghost" href={'/profile/'+draft.public_profile_slug} target="_blank" rel="noreferrer">{t('Open public profile','فتح الملف العام')} ↗</a>}<button className="pb-button" onClick={savePrivacy} disabled={saving}>{saving?t('Saving…','جارٍ الحفظ…'):t('Save privacy settings','حفظ إعدادات الخصوصية')}</button></div></div>
         </section>}
         </>}
-      </main>
+      </section>
     </div>
 
     {suggestionForm&&<div className="pb-modal-backdrop" role="presentation" onMouseDown={event=>{if(event.target===event.currentTarget)setSuggestionForm(null)}}><section className="pb-modal" role="dialog" aria-modal="true" aria-labelledby="pb-suggestion-title"><div className="pb-modal-heading"><div><h3 id="pb-suggestion-title">{t('Suggest an institution','اقتراح مؤسسة تعليمية')}</h3><p>{t('Your suggestion will be reviewed before it appears in the directory.','سيتم مراجعة اقتراحك قبل ظهوره في الدليل.')}</p></div><button type="button" onClick={()=>setSuggestionForm(null)}>×</button></div><div className="pb-form-grid">
