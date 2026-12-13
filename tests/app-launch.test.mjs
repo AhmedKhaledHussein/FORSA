@@ -71,4 +71,7 @@ test('launch is hidden on the website, follows both themes and respects language
   assert.ok(css.includes('html[lang="en"] .forsa-launch-wordmark-en'));
   assert.ok(css.includes('prefers-reduced-motion: reduce'));
   assert.ok(css.includes('stroke-dashoffset'));
+  assert.ok(css.includes('-webkit-text-fill-color: transparent;'));
+  assert.ok(css.includes('forsa-launch-wordmark-en'));
+  assert.ok(css.includes('forsa-launch-wordmark-ar'));
 });
