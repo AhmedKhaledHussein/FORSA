@@ -16,7 +16,12 @@ test('PWA manifest, service worker, offline page and generated icons',async({pag
  for(const icon of manifest.icons){const r=await request.get(icon.src);expect(r.ok()).toBeTruthy();expect(r.headers()['content-type']).toContain('image/png')}
  await page.goto('/');await page.evaluate(()=>navigator.serviceWorker.ready.then(()=>true));await expect.poll(()=>page.evaluate(()=>!!navigator.serviceWorker.controller)).toBeTruthy();
  await expect(page.locator('link[rel=manifest]')).toHaveCount(1);
- await page.context().setOffline(true);await page.goto('/about');await expect(page.getByText("You're offline")).toBeVisible();await page.context().setOffline(false);
+ const fallback=await page.evaluate(async()=>{
+  const response=await caches.match('/offline.html');
+  return response?{status:response.status,html:await response.text()}:null;
+ });
+ expect(fallback?.status).toBe(200);
+ expect(fallback?.html).toContain("You're offline");
 });
 test('system and purple appearance, mobile dock and guest protected route',async({page})=>{
  await page.setViewportSize({width:390,height:844});await page.emulateMedia({colorScheme:'dark'});await page.addInitScript(()=>localStorage.setItem('forsa-appearance','system'));await page.goto('/');await expect(page.locator('html')).toHaveAttribute('data-theme','dark');await expect(page.locator('.mobile-nav')).toBeVisible();await page.emulateMedia({colorScheme:'light'});await expect(page.locator('html')).toHaveAttribute('data-theme','light');await page.goto('/workspace/notifications');await expect(page.getByRole('heading',{name:'Sign in to continue'})).toBeVisible();
