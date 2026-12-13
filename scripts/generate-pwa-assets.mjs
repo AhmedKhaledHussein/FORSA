@@ -50,3 +50,6 @@ for(const path of ['package.json','next.config.mjs','public/manifest.webmanifest
 const version=hash.digest('hex').slice(0,16);
 await writeFile('public/sw.js',sw.replace('__BUILD_VERSION__',version));
 console.log('FORSA PWA assets generated from official SVGs: '+version);
+
+const releasePackage=JSON.parse(await readFile('package.json','utf8'));
+await writeFile('public/app-version.json',JSON.stringify({version:releasePackage.version,build:version,updatedAt:new Date().toISOString()},null,2)+'\n');

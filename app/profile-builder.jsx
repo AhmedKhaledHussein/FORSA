@@ -605,6 +605,7 @@ export default function ProfileBuilder({ db, user, profile, onProfileUpdate, onC
           <span className="pb-ref-workspace-arrow"><AdminIcon name="arrow" size={15}/></span>
         </button>
       </section>
+      <section className="pb-ref-card pb-ref-app-version"><div className="pb-ref-workspace-link"><span className="pb-ref-workspace-icon"><AdminIcon name="download" size={18}/></span><span className="pb-ref-workspace-copy"><strong>{t('App version','إصدار التطبيق')}</strong><small>FORSA v0.1.1</small></span></div></section>
     </div>;
   }
 
