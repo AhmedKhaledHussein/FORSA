@@ -82,7 +82,8 @@ export function usePwa(){
     fetch('/update-manifest.json',{cache:'no-store',credentials:'same-origin'}).then(response=>response.ok?response.json():null).catch(()=>null)
    ]);
    if(!alive||!detectInstalled())return;
-   if(!newInfo||Number(newInfo.protocolVersion)<UPDATE_PROTOCOL_VERSION){
+   const protocol=Number(newInfo?.protocolVersion),requiredCapabilities=['sha256-manifest','message-channel-progress','bounded-download','verified-activation'];
+   if(!newInfo||!Number.isFinite(protocol)||protocol<UPDATE_PROTOCOL_VERSION||!Array.isArray(newInfo.capabilities)||!requiredCapabilities.every(capability=>newInfo.capabilities.includes(capability))){
     try{await registration.current?.update()}catch{}
     return;
    }
