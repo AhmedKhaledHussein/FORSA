@@ -52,3 +52,26 @@ test('iOS-inspired floating glass dock moves one lens and compacts on downward s
  await page.evaluate(()=>window.scrollTo(0,0));
  await expect(dock).toHaveAttribute('data-compact','false');
 });
+
+for(const lang of ['en','ar'])test('finger-driven glass dock selection works in '+lang.toUpperCase(),async({page})=>{
+ await page.setViewportSize({width:390,height:844});
+ await page.addInitScript(lang=>{localStorage.setItem('forsa-language',lang);localStorage.setItem('forsa-appearance','dark')},lang);
+ await page.goto('/',{waitUntil:'domcontentloaded'});
+ const dock=page.locator('.mobile-nav');
+ await expect(dock).toBeVisible();
+ const home=dock.getByRole('button',{name:lang==='ar'?'الرئيسية':'Home'});
+ const explore=dock.getByRole('button',{name:lang==='ar'?'استكشف':'Explore'});
+ await expect(home).toHaveAttribute('aria-current','page');
+ const start=await home.boundingBox();
+ const target=await explore.boundingBox();
+ expect(start).not.toBeNull();
+ expect(target).not.toBeNull();
+ const sx=start.x+start.width/2,sy=start.y+start.height/2;
+ const tx=target.x+target.width/2,ty=target.y+target.height/2;
+ await page.mouse.move(sx,sy);
+ await page.mouse.down();
+ await page.mouse.move((sx+tx)/2,(sy+ty)/2,{steps:5});
+ await page.mouse.move(tx,ty,{steps:8});
+ await page.mouse.up();
+ await expect(explore).toHaveAttribute('aria-current','page');
+});
