@@ -54,10 +54,8 @@ export function MobileDock({pwa,t,user,page,adminArea,authArea,hidden,go,browse,
  },[visible,banner]);
 
  useEffect(()=>{
-  if(!visible){
-   setCompact(false);
-   return;
-  }
+  setCompact(false);
+  if(!visible)return;
   const motionQuery=window.matchMedia?.('(prefers-reduced-motion: reduce)');
   if(motionQuery?.matches){
    setCompact(false);
