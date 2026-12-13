@@ -18,4 +18,25 @@ test('push subscription permission is explicit and logout revokes local subscrip
 test('deadline reminders use a unique dedupe key and explicit consent',()=>{const sql=read('supabase/notification_automation.sql');assert.ok(sql.includes("p.push_enabled and p.opportunity_alerts and p.deadline_reminders"));assert.ok(sql.includes("'deadline:'||opportunity_id"));assert.ok(sql.includes('on conflict(user_id,dedupe_key) do nothing'));});
 test('untargeted notification audiences use the database JSON null default instead of inserting SQL NULL',()=>{const edge=read('supabase/functions/forsa-notifications/index.ts'),sql=read('supabase/notification_core.sql');assert.ok(edge.includes('audience_kind:kind,...(target===null?{}:{audience_value:target})'));assert.ok(sql.includes("audience_value jsonb not null default 'null'::jsonb"));assert.ok(sql.includes("when 'all' then true"));});
 
-test('header notification preview shows only the latest three and routes through safe destinations',()=>{const ui=readFileSync(new URL('../app/notification-ui.jsx',import.meta.url),'utf8');const bell=ui.slice(ui.indexOf('export function NotificationBell'),ui.indexOf('export function NotificationSettings'));assert.ok(bell.includes('items.slice(0,3)'));assert.ok(bell.includes("update(item.id,'click')"));assert.ok(bell.includes('safeDestination(item.destination)'));assert.ok(bell.includes("go('notifications')"));assert.ok(bell.includes('aria-expanded={open}'));});
+test('header notification popover is viewport-anchored, animated and isolated from the admin preview',()=>{
+ const ui=readFileSync(new URL('../app/notification-ui.jsx',import.meta.url),'utf8');
+ const bell=ui.slice(ui.indexOf('export function NotificationBell'),ui.indexOf('export function NotificationSettings'));
+ const pwa=read('app/pwa.css'),styles=read('app/notifications.css');
+ assert.ok(bell.includes('items.slice(0,3)'));
+ assert.ok(bell.includes("update(item.id,'click')"));
+ assert.ok(bell.includes('safeDestination(item.destination)'));
+ assert.ok(bell.includes("go('notifications')"));
+ assert.ok(bell.includes('aria-expanded={open}'));
+ assert.ok(bell.includes('createPortal('));
+ assert.ok(bell.includes('getBoundingClientRect()'));
+ assert.ok(bell.includes('window.visualViewport'));
+ assert.ok(bell.includes('panelRef.current?.contains(event.target)'));
+ assert.ok(!bell.includes('className="notification-preview"'));
+ assert.ok(pwa.includes('.notification-popover'));
+ assert.ok(!pwa.includes('.notification-preview{'));
+ assert.ok(styles.includes('.notification-bell-panel.is-open'));
+ assert.ok(styles.includes('transform:translateY(0) scale(1)'));
+ assert.ok(styles.includes('prefers-reduced-motion:reduce'));
+ assert.ok(styles.includes('.notification-preview{min-height:180px;border-radius:20px;background:linear-gradient'));
+ assert.ok(bell.indexOf('navigate(destination)')<bell.indexOf("update(item.id,'click')"),'navigation must not wait for the read-status update');
+});

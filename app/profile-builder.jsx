@@ -1,6 +1,7 @@
 'use client';
 
-import { useCallback, useEffect, useMemo, useRef, useState } from 'react';
+import { useCallback, useEffect, useId, useMemo, useRef, useState } from 'react';
+import { createPortal } from 'react-dom';
 import countries from '../data/countries.json' with { type: 'json' };
 import taxonomy from '../data/profile-taxonomy.json' with { type: 'json' };
 import { AdminIcon } from './admin-console';
@@ -43,59 +44,108 @@ function CountryInput({ value, code, onChange, ar, t, id='profile-country' }) {
 
 function InstitutionPicker({ value, countryCode, onSelect, ar, t, onSuggest }) {
   const [query,setQuery]=useState(value?.name || value || '');
-  const [filterCountry,setFilterCountry]=useState('');
-  const [filterType,setFilterType]=useState('');
-  const [filterOwnership,setFilterOwnership]=useState('');
-  const [results,setResults]=useState([]);
-  const [loading,setLoading]=useState(false);
-  const [open,setOpen]=useState(false);
+  const [filterCountry,setFilterCountry]=useState(''),[filterType,setFilterType]=useState(''),[filterOwnership,setFilterOwnership]=useState('');
+  const [results,setResults]=useState([]),[loading,setLoading]=useState(false),[fetchError,setFetchError]=useState(''),[open,setOpen]=useState(false);
+  const [dropdownPosition,setDropdownPosition]=useState({top:0,left:12,width:0,maxHeight:320,above:false,ready:false});
+  const pickerRef=useRef(null),inputRef=useRef(null),resultsRef=useRef(null);
+  const listId='pb-institution-results-'+useId();
   useEffect(()=>{setQuery(value?.name || value || '');},[value?.name,value]);
   useEffect(()=>{
-    if(query.trim().length<2 && !filterCountry && !filterType && !filterOwnership){setResults([]);return undefined;}
-    let active=true;
+    const search=query.trim();
+    if(search.length<2&&!filterCountry&&!filterType&&!filterOwnership){setResults([]);setLoading(false);setFetchError('');return undefined}
+    let active=true;const controller=new AbortController();
+    setLoading(true);setFetchError('');setResults([]);
     const timer=setTimeout(async()=>{
-      setLoading(true);
       try{
         const params=new URLSearchParams();
-        if(query.trim().length>=2)params.set('q',query.trim());
+        if(search.length>=2)params.set('q',search);
         if(filterCountry)params.set('country',filterCountry);
         if(filterType)params.set('type',filterType);
         if(filterOwnership)params.set('ownership',filterOwnership);
         params.set('limit','20');
-        const response=await fetch(`/api/institutions?${params.toString()}`);
+        const response=await fetch('/api/institutions?'+params.toString(),{signal:controller.signal});
+        if(!response.ok)throw new Error('Institution search failed');
         const payload=await response.json();
-        if(active)setResults(payload.results||[]);
-      }catch{if(active)setResults([])}finally{if(active)setLoading(false)}
+        if(active)setResults(Array.isArray(payload.results)?payload.results:[]);
+      }catch(error){
+        if(active&&error?.name!=='AbortError'){setResults([]);setFetchError(ar?'تعذر البحث عن المؤسسات حاليًا.':'Unable to search institutions right now.')}
+      }finally{if(active)setLoading(false)}
     },260);
-    return()=>{active=false;clearTimeout(timer)};
-  },[query,filterCountry,filterType,filterOwnership]);
+    return()=>{active=false;clearTimeout(timer);controller.abort()};
+  },[query,filterCountry,filterType,filterOwnership,ar]);
+  useEffect(()=>{
+    if(!open)return;
+    const outside=event=>{if(pickerRef.current?.contains(event.target)||resultsRef.current?.contains(event.target))return;setOpen(false)};
+    const focusOutside=event=>{if(pickerRef.current?.contains(event.target)||resultsRef.current?.contains(event.target))return;setOpen(false)};
+    const keyboard=event=>{if(event.key==='Escape'){setOpen(false);inputRef.current?.focus()}};
+    document.addEventListener('pointerdown',outside);document.addEventListener('focusin',focusOutside);document.addEventListener('keydown',keyboard);
+    return()=>{document.removeEventListener('pointerdown',outside);document.removeEventListener('focusin',focusOutside);document.removeEventListener('keydown',keyboard)};
+  },[open]);
+  useEffect(()=>{
+    if(!open)return;
+    const input=inputRef.current,dropdown=resultsRef.current;if(!input||!dropdown)return;
+    const measure=()=>{
+      const rect=input.getBoundingClientRect(),viewport=window.visualViewport;
+      const viewLeft=viewport?.offsetLeft||0,viewTop=viewport?.offsetTop||0,viewWidth=viewport?.width||window.innerWidth,viewHeight=viewport?.height||window.innerHeight;
+      const width=Math.min(rect.width,Math.max(0,viewWidth-24)),left=Math.max(viewLeft+12,Math.min(rect.left,viewLeft+viewWidth-width-12));
+      const naturalHeight=Math.min(dropdown.scrollHeight||320,420,Math.max(96,viewHeight-24));
+      const safeTop=viewTop+12,safeBottom=viewTop+viewHeight-12,below=Math.max(0,safeBottom-(rect.bottom+6)),above=Math.max(0,(rect.top-6)-safeTop);
+      const placeAbove=below<Math.min(naturalHeight,180)&&above>below,available=placeAbove?above:below;
+      const maxHeight=Math.max(96,Math.min(naturalHeight,Math.max(96,available)));
+      let top=placeAbove?rect.top-maxHeight-6:rect.bottom+6;top=Math.max(safeTop,Math.min(top,safeBottom-maxHeight));
+      const next={top:Math.round(top),left:Math.round(left),width:Math.round(width),maxHeight:Math.round(maxHeight),above:placeAbove,ready:true};
+      setDropdownPosition(current=>current.ready&&current.top===next.top&&current.left===next.left&&current.width===next.width&&current.maxHeight===next.maxHeight&&current.above===next.above?current:next);
+    };
+    measure();const frame=window.requestAnimationFrame(measure);const viewport=window.visualViewport;
+    window.addEventListener('resize',measure);window.addEventListener('scroll',measure,true);viewport?.addEventListener('resize',measure);viewport?.addEventListener('scroll',measure);
+    return()=>{window.cancelAnimationFrame(frame);window.removeEventListener('resize',measure);window.removeEventListener('scroll',measure,true);viewport?.removeEventListener('resize',measure);viewport?.removeEventListener('scroll',measure)};
+  },[open,results.length,loading,fetchError,filterCountry,filterType,filterOwnership]);
   const choose=item=>{setQuery(ar&&item.name_ar?item.name_ar:(item.name_en||item.name));setOpen(false);onSelect(item)};
   const label=item=>item.name_ar&&ar?item.name_ar:(item.name_en||item.name);
   const classificationLabel=item=>({public_university:t('Public university','جامعة حكومية'),national_university:t('National / Ahlia university','جامعة أهلية'),private_university:t('Private university','جامعة خاصة'),government_technological_university:t('Public technological university','جامعة تكنولوجية حكومية'),private_technological_university:t('Private technological university','جامعة تكنولوجية خاصة'),private_higher_institute:t('Private higher institute','معهد عالٍ خاص'),private_academy:t('Private academy','أكاديمية خاصة'),global_education_institution:t('Global education institution','مؤسسة تعليمية عالمية'),custom:t('Custom institution','مؤسسة مضافة يدويًا')})[item.classification]||t('Higher education institution','مؤسسة تعليم عالٍ');
   const ownershipLabel=item=>({public:t('Government / Public','حكومية'),private:t('Private','خاصة'),national:t('National / Ahlia','أهلية'),international:t('International','دولية'),government_supervised:t('Government supervised','تحت إشراف حكومي'),military:t('Military','عسكرية'),unknown:t('Ownership not listed','الملكية غير محددة')})[item.ownership]||'';
-  return <div className="pb-institution-picker" onBlur={event=>{if(!event.currentTarget.contains(event.relatedTarget))setTimeout(()=>setOpen(false),160)}}>
-    <input value={query} onChange={event=>{setQuery(event.target.value);setOpen(true)}} onFocus={()=>setOpen(true)} placeholder={t('Search universities, colleges, institutes and academies…','ابحث عن جامعة أو كلية أو معهد أو أكاديمية…')} autoComplete="off" />
-    {open&&<div className="pb-institution-results">
+  const resultKeyboard=event=>{
+    const options=[...(resultsRef.current?.querySelectorAll('[data-institution-option]')||[])],index=options.indexOf(event.currentTarget);
+    if(event.key==='ArrowDown'){event.preventDefault();(options[index+1]||options[0])?.focus()}
+    if(event.key==='ArrowUp'){event.preventDefault();if(index<=0)inputRef.current?.focus();else options[index-1]?.focus()}
+    if(event.key==='Escape'){event.preventDefault();setOpen(false);inputRef.current?.focus()}
+  };
+  const resultsPanel=open&&typeof document!=='undefined'?createPortal(
+    <div id={listId} ref={resultsRef} className={'pb-institution-results '+(dropdownPosition.above?'is-above':'')} role="dialog" aria-label={t('Institution search results','نتائج البحث عن المؤسسات التعليمية')} dir={ar?'rtl':'ltr'}
+     style={{position:'fixed',top:dropdownPosition.top+'px',left:dropdownPosition.left+'px',right:'auto',bottom:'auto',width:dropdownPosition.width+'px',maxHeight:dropdownPosition.maxHeight+'px',visibility:dropdownPosition.ready?'visible':'hidden'}}>
       <div className="pb-institution-filters">
-        <select aria-label={t('Filter by country','تصفية حسب الدولة')} value={filterCountry} onChange={event=>setFilterCountry(event.target.value)}><option value="">{t('All countries','كل الدول')}</option>{countries.map(item=><option key={item.code} value={item.code}>{item[ar?'name_ar':'name_en']}</option>)}</select>
-        <select aria-label={t('Filter by institution type','تصفية حسب نوع المؤسسة')} value={filterType} onChange={event=>setFilterType(event.target.value)}><option value="">{t('All institution types','كل أنواع المؤسسات')}</option><option value="university">{t('Universities','الجامعات')}</option><option value="college">{t('Colleges','الكليات')}</option><option value="institute">{t('Institutes','المعاهد')}</option><option value="academy">{t('Academies','الأكاديميات')}</option><option value="technical">{t('Technological institutions','المؤسسات التكنولوجية')}</option></select>
-        <select aria-label={t('Filter by ownership','تصفية حسب الملكية')} value={filterOwnership} onChange={event=>setFilterOwnership(event.target.value)}><option value="">{t('Ownership (where available)','الملكية (عند توفرها)')}</option><option value="public">{t('Government / Public','حكومية')}</option><option value="private">{t('Private','خاصة')}</option><option value="national">{t('National / Ahlia','أهلية')}</option><option value="international">{t('International','دولية')}</option><option value="unknown">{t('Not specified','غير محدد')}</option></select>
+        <select aria-label={t('Filter by country','تصفية حسب الدولة')} value={filterCountry} onChange={event=>{setFilterCountry(event.target.value);setDropdownPosition(current=>({...current,ready:false}))}}><option value="">{t('All countries','كل الدول')}</option>{countries.map(item=><option key={item.code} value={item.code}>{item[ar?'name_ar':'name_en']}</option>)}</select>
+        <select aria-label={t('Filter by institution type','تصفية حسب نوع المؤسسة')} value={filterType} onChange={event=>{setFilterType(event.target.value);setDropdownPosition(current=>({...current,ready:false}))}}><option value="">{t('All institution types','كل أنواع المؤسسات')}</option><option value="university">{t('Universities','الجامعات')}</option><option value="college">{t('Colleges','الكليات')}</option><option value="institute">{t('Institutes','المعاهد')}</option><option value="academy">{t('Academies','الأكاديميات')}</option><option value="technical">{t('Technological institutions','المؤسسات التكنولوجية')}</option></select>
+        <select aria-label={t('Filter by ownership','تصفية حسب الملكية')} value={filterOwnership} onChange={event=>{setFilterOwnership(event.target.value);setDropdownPosition(current=>({...current,ready:false}))}}><option value="">{t('Ownership (where available)','الملكية (عند توفرها)')}</option><option value="public">{t('Government / Public','حكومية')}</option><option value="private">{t('Private','خاصة')}</option><option value="national">{t('National / Ahlia','أهلية')}</option><option value="international">{t('International','دولية')}</option><option value="unknown">{t('Not specified','غير محدد')}</option></select>
       </div>
       {!query.trim()&&!filterCountry&&!filterType&&!filterOwnership&&<div className="pb-result-empty">{t('Start typing or choose filters to browse the directory.','ابدأ بالكتابة أو اختر عوامل التصفية لتصفح الدليل.')}</div>}
-      {loading&&<div className="pb-result-empty">{t('Searching institutions…','جاري البحث عن المؤسسات…')}</div>}
-      {!loading&&results.map(item=><button type="button" key={item.id} className="pb-institution-result" onMouseDown={event=>event.preventDefault()} onClick={()=>choose(item)}>
+      {loading&&<div className="pb-result-empty" role="status">{t('Searching institutions…','جاري البحث عن المؤسسات…')}</div>}
+      {fetchError&&<div className="pb-result-error" role="alert">{fetchError}</div>}
+      {!loading&&!fetchError&&results.length>0&&<div className="pb-institution-options" role="listbox">{results.map(item=><button type="button" role="option" aria-selected="false" data-institution-option key={item.id} className="pb-institution-result" onKeyDown={resultKeyboard} onClick={()=>choose(item)}>
         <span className="pb-result-mark">{item.institution_type==='institute'?'I':item.institution_type==='academy'?'A':'U'}</span>
-        <span className="pb-result-copy"><strong>{label(item)}</strong><small>{[item.city,ar?(item.country_name_ar||item.country_name_en):item.country_name_en||item.country_code].filter(Boolean).join(' · ')}</small><small>{[classificationLabel(item),ownershipLabel(item)].filter(Boolean).join(' · ')}</small><small>{item.recognition_status==='officially_listed'?(item.source?.includes('Supreme Council')?t('Listed by the Supreme Council of Universities','مدرجة لدى المجلس الأعلى للجامعات'):t('Listed in Egypt’s official higher-education directory','مدرجة في دليل التعليم العالي الرسمي في مصر')):item.recognition_status==='unverified'?t('Custom entry · not independently verified','إضافة يدوية · لم يتم التحقق منها'):t('Global directory record · accreditation not verified','سجل في دليل عالمي · الاعتماد غير متحقق')}</small></span>
+        <span className="pb-result-copy"><strong>{label(item)}</strong><small>{[item.city,ar?(item.country_name_ar||item.country_name_en):item.country_name_en||item.country_code].filter(Boolean).join(' · ')}</small><span className="pb-result-badges"><small>{classificationLabel(item)}</small>{ownershipLabel(item)&&<small>{ownershipLabel(item)}</small>}</span><small className={'pb-result-recognition '+(item.recognition_status||'unknown')}>{item.recognition_status==='officially_listed'?(item.source?.includes('Supreme Council')?t('Listed by the Supreme Council of Universities','مدرجة لدى المجلس الأعلى للجامعات'):t('Listed in Egypt’s official higher-education directory','مدرجة في دليل التعليم العالي الرسمي في مصر')):item.recognition_status==='unverified'?t('Custom entry · not independently verified','إضافة يدوية · لم يتم التحقق منها'):t('Global directory record · accreditation not verified','سجل في دليل عالمي · الاعتماد غير متحقق')}</small></span>
         <span className="pb-result-arrow">↗</span>
-      </button>)}
-      {!loading&&!results.length&&<div className="pb-result-empty">{t('No matching institution found.','لم نعثر على مؤسسة مطابقة.')}</div>}
-      {!loading&&query.trim().length>=2&&<button type="button" className="pb-suggest-link" onMouseDown={event=>event.preventDefault()} onClick={()=>{const custom={id:`CUSTOM:${query.trim()}`,name:query.trim(),name_en:query.trim(),country_code:filterCountry||countryCode||'',classification:'custom',ownership:'unknown',recognition_status:'unverified'};setOpen(false);onSelect(custom)}}>{t('Use this institution name as entered','استخدم اسم المؤسسة كما كتبته')} · {query.trim()}</button>}
-      <button type="button" className="pb-suggest-link" onMouseDown={event=>event.preventDefault()} onClick={()=>{setOpen(false);onSuggest?.(query,filterCountry||countryCode||'EG')}}>{t('Suggest it for the shared directory','اقترح إضافتها إلى الدليل العام')} ↗</button>
+      </button>)}</div>}
+      {!loading&&!fetchError&&!results.length&&(query.trim().length>=2||filterCountry||filterType||filterOwnership)&&<div className="pb-result-empty">{t('No matching institution found.','لم نعثر على مؤسسة مطابقة.')}</div>}
+      {query.trim().length>=2&&!loading&&<button type="button" className="pb-suggest-link" onClick={()=>{const custom={id:'CUSTOM:'+query.trim(),name:query.trim(),name_en:query.trim(),country_code:filterCountry||countryCode||'',classification:'custom',ownership:'unknown',recognition_status:'unverified'};setOpen(false);onSelect(custom)}}>{t('Use this institution name as entered','استخدم اسم المؤسسة كما كتبته')} · {query.trim()}</button>}
+      <button type="button" className="pb-suggest-link" onClick={()=>{setOpen(false);onSuggest?.(query,filterCountry||countryCode||'EG')}}>{t('Suggest it for the shared directory','اقترح إضافتها إلى الدليل العام')} ↗</button>
       <a className="pb-directory-reference" href="https://www.whed.net/" target="_blank" rel="noreferrer">{t('Verify international recognition in WHED','تحقق من الاعتراف الدولي عبر WHED')} ↗</a>
-    </div>}
+    </div>,document.body):null;
+  return <div className="pb-institution-picker" ref={pickerRef}>
+    <input ref={inputRef} value={query}
+      onChange={event=>{setQuery(event.target.value);setOpen(true);setDropdownPosition(current=>({...current,ready:false}))}}
+      onFocus={()=>{setOpen(true);setDropdownPosition(current=>({...current,ready:false}))}}
+      onKeyDown={event=>{
+        if(event.key==='Escape'){setOpen(false);return}
+        if(event.key==='ArrowDown'&&open){event.preventDefault();resultsRef.current?.querySelector('[data-institution-option]')?.focus()}
+        if(event.key==='Enter'&&open&&results.length===1){event.preventDefault();choose(results[0])}
+      }}
+      role="combobox" aria-autocomplete="list" aria-haspopup="dialog" aria-expanded={open} aria-controls={listId} autoComplete="off"
+      placeholder={t('Search universities, colleges, institutes and academies…','ابحث عن جامعة أو كلية أو معهد أو أكاديمية…')}
+    />
+    {resultsPanel}
   </div>;
 }
-
 function ChipPicker({ options, values, onChange, ar, t, placeholder, allowCustom=false }) {
   const [selected,setSelected]=useState('');
   const [custom,setCustom]=useState('');

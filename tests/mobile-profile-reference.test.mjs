@@ -84,3 +84,21 @@ test('mobile account includes all workspace destinations in the profile overview
   assert.ok(profile.includes('forsa:profile-home'));
   assert.ok(profile.includes('history.pushState'));
 });
+
+test('mobile profile identifiers and email addresses cannot expand or clip their cards',()=>{
+ assert.match(styles,/\.pb-mobile-overview\{[^}]*width:100%[^}]*min-width:0/s);
+ assert.match(styles,/\.pb-mobile-overview>\.pb-ref-username-row\{[^}]*width:100%/s);
+ assert.match(styles,/\.pb-mobile-overview \.pb-ref-username-row>b\{[^}]*min-width:0[^}]*overflow-wrap:anywhere/s);
+ assert.match(styles,/\.pb-mobile-overview \.pb-ref-about-email span\{[^}]*min-width:0[^}]*word-break:break-word/s);
+});
+test('institution picker uses a cancellable search and stays visible above the mobile keyboard',()=>{
+ assert.ok(profile.includes('createPortal('));
+ assert.ok(profile.includes('new AbortController()'));
+ assert.ok(profile.includes('controller.abort()'));
+ assert.ok(profile.includes('window.visualViewport'));
+ assert.ok(profile.includes('aria-expanded={open}'));
+ assert.ok(profile.includes('role="listbox"'));
+ assert.ok(styles.includes('.pb-institution-results{position:fixed!important'));
+ assert.ok(styles.includes('html[data-theme] .pb-institution-results .pb-institution-result'));
+ assert.ok(styles.includes('pb-result-recognition.officially_listed'));
+});

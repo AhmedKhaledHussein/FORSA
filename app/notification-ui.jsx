@@ -1,5 +1,6 @@
 'use client';
 import {useEffect,useRef,useState} from 'react';
+import {createPortal} from 'react-dom';
 import {Icon} from './navigation-ui';
 import {notificationRequest,deviceId,platform,supportsPush,enableDevice,revokeDevice,checkPushOwnership,safeDestination,shouldShowNotificationOnboarding} from '../lib/notifications-client.mjs';
 const labels={system:['System','النظام'],opportunity:['Opportunities','الفرص'],application:['Applications','التقديمات'],marketing:['Marketing','العروض']};
@@ -64,48 +65,80 @@ function notificationAge(value,arabic){
  return showDate(value);
 }
 export function NotificationBell({t,count,items=[],loading=false,error='',refresh,update,navigate,go}){
- const [open,setOpen]=useState(false),[busyId,setBusyId]=useState(''),[localError,setLocalError]=useState('');
- const ref=useRef(null),arabic=t('Notifications','الإشعارات')==='الإشعارات';
+ const [open,setOpen]=useState(false),[mounted,setMounted]=useState(false),[localError,setLocalError]=useState('');
+ const [position,setPosition]=useState({top:0,left:12,width:360,maxHeight:520,above:false,ready:false});
+ const triggerRef=useRef(null),panelRef=useRef(null);
+ const arabic=t('Notifications','الإشعارات')==='الإشعارات';
+ useEffect(()=>{if(open){setMounted(true);return}if(!mounted)return;const timer=window.setTimeout(()=>setMounted(false),190);return()=>window.clearTimeout(timer)},[open,mounted]);
  useEffect(()=>{
   if(!open)return;
-  const outside=event=>{if(!ref.current?.contains(event.target))setOpen(false)};
-  const escape=event=>{if(event.key==='Escape')setOpen(false)};
-  document.addEventListener('pointerdown',outside);document.addEventListener('keydown',escape);
+  const outside=event=>{if(triggerRef.current?.contains(event.target)||panelRef.current?.contains(event.target))return;setOpen(false)};
+  const keyboard=event=>{if(event.key==='Escape'){setOpen(false);triggerRef.current?.focus()}};
+  document.addEventListener('pointerdown',outside);document.addEventListener('keydown',keyboard);
   if(typeof refresh==='function')refresh();
-  return()=>{document.removeEventListener('pointerdown',outside);document.removeEventListener('keydown',escape)};
+  return()=>{document.removeEventListener('pointerdown',outside);document.removeEventListener('keydown',keyboard)};
  },[open]);
- async function openNotification(item){
-  setBusyId(item.id);setLocalError('');
-  try{
-   if(typeof update==='function')await update(item.id,'click');
-   setOpen(false);
-   if(typeof navigate==='function')navigate(safeDestination(item.destination));
-  }catch(cause){setLocalError(cause?.message||t('Unable to open this notification.','تعذر فتح هذا الإشعار.'))}
-  finally{setBusyId('')}
+ useEffect(()=>{
+  if(!mounted)return;
+  const trigger=triggerRef.current,panel=panelRef.current;
+  if(!trigger||!panel)return;
+  const measure=()=>{
+   const rect=trigger.getBoundingClientRect(),viewport=window.visualViewport;
+   const viewLeft=viewport?.offsetLeft||0,viewTop=viewport?.offsetTop||0;
+   const viewWidth=viewport?.width||window.innerWidth,viewHeight=viewport?.height||window.innerHeight;
+   const panelWidth=Math.min(360,Math.max(0,viewWidth-24));
+   const naturalHeight=Math.min(panel.scrollHeight||420,520,Math.max(120,viewHeight-24));
+   const safeTop=viewTop+12,safeBottom=viewTop+viewHeight-12;
+   const below=Math.max(0,safeBottom-(rect.bottom+8)),above=Math.max(0,(rect.top-8)-safeTop);
+   const placeAbove=below<Math.min(naturalHeight,220)&&above>below,available=placeAbove?above:below;
+   const maxHeight=Math.max(120,Math.min(naturalHeight,Math.max(120,available)));
+   let top=placeAbove?rect.top-maxHeight-8:rect.bottom+8;
+   top=Math.max(safeTop,Math.min(top,safeBottom-maxHeight));
+   const maxLeft=viewLeft+viewWidth-panelWidth-12,left=Math.max(viewLeft+12,Math.min(rect.right-panelWidth,maxLeft));
+   const next={top:Math.round(top),left:Math.round(left),width:Math.round(panelWidth),maxHeight:Math.round(maxHeight),above:placeAbove,ready:true};
+   setPosition(current=>current.ready&&current.top===next.top&&current.left===next.left&&current.width===next.width&&current.maxHeight===next.maxHeight&&current.above===next.above?current:next);
+  };
+  measure();const frame=window.requestAnimationFrame(measure);const viewport=window.visualViewport;
+  window.addEventListener('resize',measure);window.addEventListener('scroll',measure,true);
+  viewport?.addEventListener('resize',measure);viewport?.addEventListener('scroll',measure);
+  return()=>{window.cancelAnimationFrame(frame);window.removeEventListener('resize',measure);window.removeEventListener('scroll',measure,true);viewport?.removeEventListener('resize',measure);viewport?.removeEventListener('scroll',measure)};
+ },[mounted,items,loading,error,localError]);
+ function openNotification(item){
+  const destination=safeDestination(item.destination);setLocalError('');setOpen(false);
+  if(typeof navigate==='function')navigate(destination);
+  if(typeof update==='function'){
+   try{Promise.resolve(update(item.id,'click')).catch(()=>setLocalError(t('The notification opened, but its read status could not be updated.','تم فتح الإشعار، لكن تعذر تحديث حالة القراءة.')))}
+   catch{setLocalError(t('The notification opened, but its read status could not be updated.','تم فتح الإشعار، لكن تعذر تحديث حالة القراءة.'))}
+  }
  }
- return <div className="notification-popover" ref={ref}>
-  <button type="button" className="ghost notification-bell" aria-label={t('Notifications','الإشعارات')+(count?' '+count:'')} aria-expanded={open} aria-haspopup="dialog" onClick={()=>setOpen(value=>!value)}>
-   <Icon name="bell" size={21}/>{count>0&&<span>{count>99?'99+':count}</span>}
-  </button>
-  {open&&<section className="notification-preview" role="dialog" aria-label={t('Notifications','الإشعارات')}>
-   <div className="notification-preview-heading">
-    <div><strong>{t('Notifications','الإشعارات')}</strong><small>{t('Your latest updates','أحدث التحديثات')}</small></div>
-    <button type="button" className="ghost notification-preview-refresh" onClick={()=>typeof refresh==='function'&&refresh()}>{t('Refresh','تحديث')}</button>
+ const panel=mounted&&typeof document!=='undefined'?createPortal(
+  <section id="forsa-notification-bell-panel" ref={panelRef} className={'notification-bell-panel '+(position.above?'is-above ':'')+(open?'is-open':'')}
+   style={{top:position.top+'px',left:position.left+'px',width:position.width+'px',maxHeight:position.maxHeight+'px',visibility:position.ready?'visible':'hidden'}}
+   dir={arabic?'rtl':'ltr'} role="dialog" aria-labelledby="forsa-notification-bell-title">
+   <div className="notification-bell-panel__heading">
+    <div><strong id="forsa-notification-bell-title">{t('Notifications','الإشعارات')}</strong><small>{t('Your latest updates','أحدث التحديثات')}</small></div>
+    <button type="button" className="ghost notification-bell-panel__refresh" onClick={()=>{setLocalError('');if(typeof refresh==='function')refresh()}}>{t('Refresh','تحديث')}</button>
    </div>
    {error&&<ErrorMessage error={error}/>}
    {localError&&<ErrorMessage error={localError}/>}
-   {loading&&items.length===0?<p className="notification-preview-empty" role="status">{t('Loading notifications…','جارٍ تحميل الإشعارات…')}</p>
-    :items.length===0?<p className="notification-preview-empty">{t('No notifications yet.','لا توجد إشعارات حتى الآن.')}</p>
-    :<div className="notification-preview-list">{items.slice(0,3).map(item=><button type="button" key={item.id} className={'notification-preview-item '+(!item.read_at?'is-unread':'')} onClick={()=>openNotification(item)} disabled={busyId===item.id}>
-      <span className="notification-preview-icon"><Icon name={item.category==='opportunity'?'graduate':item.category==='application'?'briefcase':'bell'} size={19}/></span>
-      <span className="notification-preview-copy">
-       <span className="notification-preview-meta"><small>{categoryName(t,item.category)} · {notificationAge(item.created_at,arabic)}</small>{!item.read_at&&<i aria-label={t('Unread','غير مقروء')}/>}</span>
+   {loading&&items.length===0?<p className="notification-bell-panel__empty" role="status">{t('Loading notifications…','جارٍ تحميل الإشعارات…')}</p>
+    :items.length===0?<p className="notification-bell-panel__empty">{t('No notifications yet.','لا توجد إشعارات حتى الآن.')}</p>
+    :<div className="notification-bell-panel__list">{items.slice(0,3).map(item=><button type="button" key={item.id} className={'notification-bell-panel__item '+(!item.read_at?'is-unread':'')} onClick={()=>openNotification(item)}>
+      <span className="notification-bell-panel__icon"><Icon name={item.category==='opportunity'?'graduate':item.category==='application'?'briefcase':'bell'} size={19}/></span>
+      <span className="notification-bell-panel__copy">
+       <span className="notification-bell-panel__meta"><small>{categoryName(t,item.category)} · {notificationAge(item.created_at,arabic)}</small>{!item.read_at&&<i aria-label={t('Unread','غير مقروء')}/>}</span>
        <strong dir={item.language==='ar'?'rtl':'ltr'}>{item.title}</strong>
        <span dir={item.language==='ar'?'rtl':'ltr'}>{item.body}</span>
       </span>
      </button>)}</div>}
-   <button type="button" className="notification-preview-all" onClick={()=>{setOpen(false);if(typeof go==='function')go('notifications')}}>{t('View all notifications','عرض جميع الإشعارات')}</button>
-  </section>}
+   <button type="button" className="ghost notification-bell-panel__all" onClick={()=>{setOpen(false);if(typeof go==='function')go('notifications')}}>{t('View all notifications','عرض جميع الإشعارات')}</button>
+  </section>,document.body):null;
+ return <div className="notification-popover">
+  <button ref={triggerRef} type="button" className="ghost notification-bell" aria-label={t('Notifications','الإشعارات')+(count?' '+count:'')} aria-expanded={open} aria-haspopup="dialog" aria-controls="forsa-notification-bell-panel" onClick={()=>{
+   if(open){setOpen(false);return}
+   setLocalError('');setPosition(current=>({...current,ready:false}));setOpen(true);
+  }}><Icon name="bell" size={21}/>{count>0&&<span>{count>99?'99+':count}</span>}</button>
+  {panel}
  </div>
 }
 export function NotificationSettings({db,user,t,pwa}){const [data,D]=useState(null),[prefs,P]=useState(null),[busy,B]=useState(false),[error,E]=useState(''),[notice,N]=useState('');const uid=user.id;
