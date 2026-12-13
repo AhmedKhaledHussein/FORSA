@@ -231,7 +231,7 @@ export default function Home({initialPath='/'}){
   <section className="mobile-workspace-group"><h3>{t('Account & support','الحساب والمساعدة')}</h3><div className="mobile-workspace-grid">
    {[
     ['settings','settings',t('Settings','الإعدادات'),t('Language, appearance and preferences','اللغة والمظهر والتفضيلات')],
-    ['help','help',t('Help center','المساعدة'),t('Guidance and support','الإرشادات والدعم')],
+    ['help','headset',t('Help center','المساعدة'),t('Guidance and support','الإرشادات والدعم')],
     ['home','external',t('Public website','الموقع العام'),t('Discover FORSA opportunities','اكتشف فرص فرصة')]
    ].map(([id,icon,label,description])=><button type="button" key={id} className="mobile-workspace-link" onClick={()=>go(id)}><span className="mobile-workspace-link-icon"><AdminIcon name={icon} size={19}/></span><span className="mobile-workspace-link-copy"><strong>{label}</strong><small>{description}</small></span><AdminIcon name="chevron" size={15}/></button>)}
   </div></section>
