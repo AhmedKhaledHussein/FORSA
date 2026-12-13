@@ -26,6 +26,8 @@ test('safe notification destinations reject external URLs and backslashes',()=>{
 test('installed app uses the versioned update protocol while normal web refreshes silently',()=>{
  const ui=read('app/pwa-ui.jsx'),home=read('app/home-client.jsx');
  assert.ok(ui.includes('UPDATE_PROTOCOL_VERSION=2'));
+ assert.ok(ui.includes('!Number.isFinite(protocol)'));
+ assert.ok(ui.includes('requiredCapabilities.every'));
  assert.ok(ui.includes('if(!alive||!worker||!detectInstalled())return'));
  assert.ok(ui.includes('const showUpdate=!!pwa.installed&&!!pwa.waiting'));
  assert.ok(ui.includes("fetch('/app-version.json'"));
