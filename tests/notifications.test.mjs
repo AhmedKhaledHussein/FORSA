@@ -29,6 +29,10 @@ test('header notification popover is viewport-anchored, animated and isolated fr
  assert.ok(bell.includes('aria-expanded={open}'));
  assert.ok(bell.includes('createPortal('));
  assert.ok(bell.includes('getBoundingClientRect()'));
+ assert.ok(bell.includes('getNotificationPanelPosition'));
+ assert.ok(bell.includes('notification-bell-panel-pointer'));
+ assert.ok(bell.includes('viewportWidth:window.innerWidth'));
+ assert.ok(!bell.includes('viewport?.offsetTop'));
  assert.ok(bell.includes('window.visualViewport'));
  assert.ok(bell.includes('panelRef.current?.contains(event.target)'));
  assert.ok(!bell.includes('className="notification-preview"'));
