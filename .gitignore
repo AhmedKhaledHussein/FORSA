@@ -9,3 +9,8 @@ coverage/
 /public/sw.js
 /public/pwa/
 .vercel
+
+/public/app-version.json
+/public/update-manifest.json
+/playwright-report/
+/test-results/
