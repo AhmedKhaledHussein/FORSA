@@ -45,10 +45,15 @@ test('mobile profile overview is a vertical profile and editor is a separate vie
   assert.ok(profile.includes('pb-mobile-editor-mode'));
   assert.ok(profile.includes("const openEditor=(section='overview')"));
   assert.ok(profile.includes('Back to profile'));
-  assert.ok(profile.includes("overviewCard('education'"));
-  assert.ok(profile.includes("overviewCard('experience'"));
-  assert.ok(profile.includes("overviewCard('projects'"));
-  assert.ok(profile.includes("overviewCard('privacy'"));
+  assert.ok(profile.includes("key:'skills-interests'"));
+  assert.ok(profile.includes("key:'experience-projects'"));
+  assert.ok(profile.includes("key:'education-certifications'"));
+  assert.ok(profile.includes("key:'languages-links'"));
+  assert.ok(profile.includes("key:'availability'"));
+  assert.ok(profile.includes("key:'settings'"));
+  for (const section of ['education','experience','projects','certifications','languages','links','preferences','privacy']) {
+    assert.ok(profile.includes("['"+section+"'") || profile.includes("openEditor('"+section+"')") || profile.includes("section:'"+section+"'"));
+  }
 });
 
 test('mobile dock uses a floating active icon surface and respects safe areas', () => {

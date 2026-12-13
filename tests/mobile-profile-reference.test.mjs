@@ -5,6 +5,7 @@ import { readFileSync } from 'node:fs';
 const read = path => readFileSync(new URL(path, import.meta.url), 'utf8');
 const profile = read('../app/profile-builder.jsx');
 const styles = read('../app/experience.css');
+const pwaStyles = read('../app/pwa.css');
 const icons = read('../app/admin-console.jsx');
 
 test('mobile profile follows the centered reference hierarchy without replacing the desktop editor', () => {
@@ -19,8 +20,11 @@ test('mobile profile follows the centered reference hierarchy without replacing 
 });
 
 test('all existing profile collections remain reachable through grouped mobile sections', () => {
-  for (const section of ['skills','experience','education','languages','preferences','privacy','certifications','projects']) {
-    assert.ok(profile.includes("section:'"+section+"'") || profile.includes("openEditor('"+section+"')"), 'missing editor route: '+section);
+  for (const group of ['skills-interests','experience-projects','education-certifications','languages-links','availability','settings']) {
+    assert.ok(profile.includes("key:'"+group+"'"), 'missing profile group: '+group);
+  }
+  for (const section of ['projects','certifications','privacy']) {
+    assert.ok(profile.includes("['"+section+"'") || profile.includes("openEditor('"+section+"')"), 'missing editor section: '+section);
   }
   assert.ok(profile.includes("sectionCounts.education+sectionCounts.certifications"));
   assert.ok(profile.includes("sectionCounts.experience+sectionCounts.projects"));
@@ -39,7 +43,7 @@ test('mobile profile uses SVG icons for all new visual controls', () => {
     assert.ok(icons.includes('shapes.'+name) || icons.includes("shapes['"+name+"']"), 'missing SVG icon: '+name);
   }
   assert.ok(profile.includes('<AdminIcon name="trophy"'));
-  assert.ok(profile.includes('<AdminIcon name="map-pin"'));
+  assert.ok(profile.includes("icon:'map-pin'"));
   assert.doesNotMatch(profile, /[\u{1F300}-\u{1FAFF}]/u);
 });
 
@@ -47,6 +51,6 @@ test('mobile profile cards support both themes, responsive spacing and the insta
   assert.ok(styles.includes('html[data-theme=dark] .pb-mobile-overview'));
   assert.ok(styles.includes('html[data-theme=light] .pb-mobile-overview'));
   assert.ok(styles.includes('.app:has(.pb-mobile-overview) .mobile-nav .mobile-active'));
-  assert.ok(styles.includes('env(safe-area-inset-bottom)'));
+  assert.ok(pwaStyles.includes('env(safe-area-inset-bottom)'));
   assert.ok(styles.includes('.pb-ref-group-row'));
 });
