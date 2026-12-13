@@ -24,7 +24,7 @@ test('system and purple appearance, mobile dock and guest protected route',async
 
 test('iOS-inspired floating glass dock moves one lens and compacts on downward scroll',async({page})=>{
  await page.setViewportSize({width:390,height:844});
- await page.addInitScript(()=>{localStorage.setItem('forsa-language','en');localStorage.setItem('forsa-appearance','dark')});
+ await page.addInitScript(()=>{localStorage.setItem('forsa-language','en');localStorage.setItem('forsa-appearance','dark');localStorage.setItem('forsa-social-follow-visits-v1','3');sessionStorage.setItem('forsa-social-follow-session-v1','1')});
  await page.goto('/',{waitUntil:'domcontentloaded'});
  const dock=page.locator('.mobile-nav');
  await expect(dock).toBeVisible();
@@ -55,7 +55,7 @@ test('iOS-inspired floating glass dock moves one lens and compacts on downward s
 
 for(const lang of ['en','ar'])test('finger-driven glass dock selection works in '+lang.toUpperCase(),async({page})=>{
  await page.setViewportSize({width:390,height:844});
- await page.addInitScript(lang=>{localStorage.setItem('forsa-language',lang);localStorage.setItem('forsa-appearance','dark')},lang);
+ await page.addInitScript(lang=>{localStorage.setItem('forsa-language',lang);localStorage.setItem('forsa-appearance','dark');localStorage.setItem('forsa-social-follow-visits-v1','3');sessionStorage.setItem('forsa-social-follow-session-v1','1')},lang);
  await page.goto('/',{waitUntil:'domcontentloaded'});
  const dock=page.locator('.mobile-nav');
  await expect(dock).toBeVisible();
