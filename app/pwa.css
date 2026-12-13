@@ -189,7 +189,7 @@ body{min-width:320px}
 .pb-ref-workspace-copy strong{font-size:11px;line-height:1.45;overflow-wrap:anywhere}
 .pb-ref-workspace-copy small{font-size:9px;line-height:1.45;color:var(--pb-ref-muted);overflow-wrap:anywhere}
 .pb-ref-workspace-arrow{display:grid;place-items:center;color:var(--pb-ref-accent)}
-.pb-mobile-editor-mode .pb-mobile-editor-head{position:sticky;top:0;z-index:35;padding:10px 0 13px;background:var(--bg)}
+.pb-mobile-editor-mode .pb-mobile-editor-head{position:sticky;top:calc(64px + env(safe-area-inset-top));z-index:8;padding:10px 0 13px;background:var(--bg)}
 .pb-mobile-editor-mode .pb-main{width:100%;max-width:100%;padding:0;margin:0}
 .pb-mobile-editor-mode .pb-section-heading{margin-top:2px}
 .pb-mobile-editor-mode .pb-sidebar{display:none}
