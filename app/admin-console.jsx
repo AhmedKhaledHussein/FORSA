@@ -108,6 +108,11 @@ export function AdminIcon({name='grid',size=18}){
  shapes.light=<><circle cx="12" cy="12" r="4"/><path d="M12 2v2m0 16v2M2 12h2m16 0h2M5 5l1.5 1.5m11 11L19 19M5 19l1.5-1.5m11-11L19 5"/></>;
  shapes.dark=<path d="M20.5 14A9 9 0 0 1 10 3.5 9 9 0 1 0 20.5 14Z"/>;
  shapes.sparkles=shapes.spark;
+ shapes.edit=<><path d="m15 5 4 4"/><path d="M4 20l4.2-.8L20 7.4 16.6 4 4.8 15.8 4 20Z"/><path d="M13.5 6.5 17.5 10.5"/></>;
+ shapes['map-pin']=<><path d="M20 10c0 5-8 11-8 11S4 15 4 10a8 8 0 1 1 16 0Z"/><circle cx="12" cy="10" r="2.5"/></>;
+ shapes.trophy=<><path d="M7 4h10v5a5 5 0 0 1-10 0V4Z"/><path d="M7 6H4v2a4 4 0 0 0 4 4m9-6h3v2a4 4 0 0 1-4 4M12 14v5m-4 2h8m-7-2h6"/></>;
+ shapes.medal=<><circle cx="12" cy="9" r="6"/><path d="m8.5 14-1 7 4.5-2.5 4.5 2.5-1-7"/><path d="m10 9 1.4 1.4L14.5 7"/></>;
+ shapes.compass=<><circle cx="12" cy="12" r="9"/><path d="m15.5 8.5-2.3 5.2-4.7 1.8 1.8-4.7 5.2-2.3Z"/></>;
  shapes.chevron=<path d="m6 9 6 6 6-6"/>;
  shapes.graduate=shapes.graduation;
  shapes.logout=<><path d="M10 4H5v16h5m3-13 5 5-5 5m-5-5h13"/></>;
