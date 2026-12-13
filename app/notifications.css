@@ -55,11 +55,20 @@ html[data-theme] .notification-filter-active{background:var(--soft)!important;co
  padding:14px;overflow:auto;overscroll-behavior:contain;-webkit-overflow-scrolling:touch;
  border:1px solid var(--line);border-radius:18px;background:var(--surface);color:var(--fg);
  box-shadow:0 18px 52px #0003;opacity:0;visibility:hidden;pointer-events:none;
- transform:translateY(-7px) scale(.985);transform-origin:top right;
+ transform:translateY(-5px) scale(.985);transform-origin:var(--notification-arrow-x,50%) top;
  transition:opacity .18s ease,transform .18s ease,visibility 0s linear .18s
 }
-.notification-bell-panel.is-above{transform:translateY(7px) scale(.985);transform-origin:bottom right}
+.notification-bell-panel.is-above{transform:translateY(5px) scale(.985);transform-origin:var(--notification-arrow-x,50%) bottom}
 .notification-bell-panel.is-open{opacity:1;visibility:visible;pointer-events:auto;transform:translateY(0) scale(1);transition:opacity .18s ease,transform .18s ease,visibility 0s}
+.notification-bell-panel-pointer{
+ position:fixed;z-index:159;width:12px;height:12px;box-sizing:border-box;
+ border-top:1px solid var(--line);border-left:1px solid var(--line);
+ background:var(--surface);pointer-events:none;opacity:0;
+ transform:translateX(-50%) rotate(45deg);
+ transition:opacity .18s ease
+}
+.notification-bell-panel-pointer.is-open{opacity:1}
+.notification-bell-panel-pointer.is-above{transform:translateX(-50%) rotate(225deg)}
 .notification-bell-panel__heading{display:flex;align-items:center;justify-content:space-between;gap:12px;min-width:0}
 .notification-bell-panel__heading>div{display:grid;gap:3px;min-width:0}
 .notification-bell-panel__heading strong{font-size:15px;font-weight:800;color:var(--fg)}
