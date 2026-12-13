@@ -2,6 +2,7 @@
 import {useEffect,useRef,useState} from 'react';
 import {createPortal} from 'react-dom';
 import {Icon} from './navigation-ui';
+import {getNotificationPanelPosition} from '../lib/notification-position.mjs';
 import {notificationRequest,deviceId,platform,supportsPush,enableDevice,revokeDevice,checkPushOwnership,safeDestination,shouldShowNotificationOnboarding} from '../lib/notifications-client.mjs';
 const labels={system:['System','النظام'],opportunity:['Opportunities','الفرص'],application:['Applications','التقديمات'],marketing:['Marketing','العروض']};
 const categoryName=(t,key)=>t(...(labels[key]||labels.system));
@@ -66,7 +67,7 @@ function notificationAge(value,arabic){
 }
 export function NotificationBell({t,count,items=[],loading=false,error='',refresh,update,navigate,go}){
  const [open,setOpen]=useState(false),[mounted,setMounted]=useState(false),[localError,setLocalError]=useState('');
- const [position,setPosition]=useState({top:0,left:12,width:360,maxHeight:520,above:false,ready:false});
+ const [position,setPosition]=useState({top:0,left:12,width:340,maxHeight:520,above:false,arrowX:0,ready:false});
  const triggerRef=useRef(null),panelRef=useRef(null);
  const arabic=t('Notifications','الإشعارات')==='الإشعارات';
  useEffect(()=>{if(open){setMounted(true);return}if(!mounted)return;const timer=window.setTimeout(()=>setMounted(false),190);return()=>window.clearTimeout(timer)},[open,mounted]);
@@ -83,25 +84,29 @@ export function NotificationBell({t,count,items=[],loading=false,error='',refres
   const trigger=triggerRef.current,panel=panelRef.current;
   if(!trigger||!panel)return;
   const measure=()=>{
-   const rect=trigger.getBoundingClientRect(),viewport=window.visualViewport;
-   const viewLeft=viewport?.offsetLeft||0,viewTop=viewport?.offsetTop||0;
-   const viewWidth=viewport?.width||window.innerWidth,viewHeight=viewport?.height||window.innerHeight;
-   const panelWidth=Math.min(360,Math.max(0,viewWidth-24));
-   const naturalHeight=Math.min(panel.scrollHeight||420,520,Math.max(120,viewHeight-24));
-   const safeTop=viewTop+12,safeBottom=viewTop+viewHeight-12;
-   const below=Math.max(0,safeBottom-(rect.bottom+8)),above=Math.max(0,(rect.top-8)-safeTop);
-   const placeAbove=below<Math.min(naturalHeight,220)&&above>below,available=placeAbove?above:below;
-   const maxHeight=Math.max(120,Math.min(naturalHeight,Math.max(120,available)));
-   let top=placeAbove?rect.top-maxHeight-8:rect.bottom+8;
-   top=Math.max(safeTop,Math.min(top,safeBottom-maxHeight));
-   const maxLeft=viewLeft+viewWidth-panelWidth-12,left=Math.max(viewLeft+12,Math.min(rect.right-panelWidth,maxLeft));
-   const next={top:Math.round(top),left:Math.round(left),width:Math.round(panelWidth),maxHeight:Math.round(maxHeight),above:placeAbove,ready:true};
-   setPosition(current=>current.ready&&current.top===next.top&&current.left===next.left&&current.width===next.width&&current.maxHeight===next.maxHeight&&current.above===next.above?current:next);
+   const rect=trigger.getBoundingClientRect();
+   const next=getNotificationPanelPosition({
+    anchor:{top:rect.top,right:rect.right,left:rect.left,width:rect.width,bottom:rect.bottom},
+    panelHeight:panel.scrollHeight||420,
+    // getBoundingClientRect() and fixed-position top/left share the layout
+    // viewport coordinate space. Do not add visualViewport offsets here:
+    // doing so separates the popover from its trigger on iOS.
+    viewportWidth:window.innerWidth,
+    viewportHeight:window.innerHeight,
+   });
+   const ready={...next,ready:true};
+   setPosition(current=>current.ready&&current.top===ready.top&&current.left===ready.left&&current.width===ready.width&&current.maxHeight===ready.maxHeight&&current.above===ready.above&&current.arrowX===ready.arrowX?current:ready);
   };
   measure();const frame=window.requestAnimationFrame(measure);const viewport=window.visualViewport;
+  const observer=typeof ResizeObserver!=='undefined'?new ResizeObserver(measure):null;
+  observer?.observe(trigger);observer?.observe(panel);
   window.addEventListener('resize',measure);window.addEventListener('scroll',measure,true);
   viewport?.addEventListener('resize',measure);viewport?.addEventListener('scroll',measure);
-  return()=>{window.cancelAnimationFrame(frame);window.removeEventListener('resize',measure);window.removeEventListener('scroll',measure,true);viewport?.removeEventListener('resize',measure);viewport?.removeEventListener('scroll',measure)};
+  return()=>{
+   window.cancelAnimationFrame(frame);observer?.disconnect();
+   window.removeEventListener('resize',measure);window.removeEventListener('scroll',measure,true);
+   viewport?.removeEventListener('resize',measure);viewport?.removeEventListener('scroll',measure);
+  };
  },[mounted,items,loading,error,localError]);
  function openNotification(item){
   const destination=safeDestination(item.destination);setLocalError('');setOpen(false);
@@ -112,8 +117,11 @@ export function NotificationBell({t,count,items=[],loading=false,error='',refres
   }
  }
  const panel=mounted&&typeof document!=='undefined'?createPortal(
+  <>
+   <span aria-hidden="true" className={'notification-bell-panel-pointer '+(position.above?'is-above ':'')+(open?'is-open':'')}
+    style={{top:(position.above?position.top+position.maxHeight-6:position.top-6)+'px',left:position.left+position.arrowX+'px',visibility:position.ready?'visible':'hidden'}}/>
   <section id="forsa-notification-bell-panel" ref={panelRef} className={'notification-bell-panel '+(position.above?'is-above ':'')+(open?'is-open':'')}
-   style={{top:position.top+'px',left:position.left+'px',width:position.width+'px',maxHeight:position.maxHeight+'px',visibility:position.ready?'visible':'hidden'}}
+   style={{top:position.top+'px',left:position.left+'px',width:position.width+'px',maxHeight:position.maxHeight+'px',visibility:position.ready?'visible':'hidden','--notification-arrow-x':position.arrowX+'px'}}
    dir={arabic?'rtl':'ltr'} role="dialog" aria-labelledby="forsa-notification-bell-title">
    <div className="notification-bell-panel__heading">
     <div><strong id="forsa-notification-bell-title">{t('Notifications','الإشعارات')}</strong><small>{t('Your latest updates','أحدث التحديثات')}</small></div>
@@ -132,7 +140,8 @@ export function NotificationBell({t,count,items=[],loading=false,error='',refres
       </span>
      </button>)}</div>}
    <button type="button" className="ghost notification-bell-panel__all" onClick={()=>{setOpen(false);if(typeof go==='function')go('notifications')}}>{t('View all notifications','عرض جميع الإشعارات')}</button>
-  </section>,document.body):null;
+  </section>
+  </>,document.body):null;
  return <div className="notification-popover">
   <button ref={triggerRef} type="button" className="ghost notification-bell" aria-label={t('Notifications','الإشعارات')+(count?' '+count:'')} aria-expanded={open} aria-haspopup="dialog" aria-controls="forsa-notification-bell-panel" onClick={()=>{
    if(open){setOpen(false);return}
