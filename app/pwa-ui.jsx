@@ -36,7 +36,7 @@ export function MobileDock({pwa,t,user,page,adminArea,authArea,hidden,go,browse,
  const banner=pwa.mobile&&!pwa.installed&&!pwa.dismissed&&(pwa.canPrompt||pwa.ios)&&!authArea&&!adminArea&&!pwa.help;
  const visible=!authArea&&!hidden&&!pwa.keyboard&&!pwa.help&&(banner||!adminArea);
  const items=[['home','home',t('Home','الرئيسية')],['explore','search',t('Explore','استكشف')],['for-you','sparkles',t('For you','فرص لك')],['saved','bookmark',t('Saved','المحفوظات')],['profile','user',t('Profile','حسابي')]];
- const activeId=page==='workspace-explore'?'explore':items.some(([id])=>id===page)?page:null;
+ const activeId=page==='workspace-explore'||page==='explore'?'explore':items.some(([id])=>id===page)?page:null;
 
  useEffect(()=>{
   const node=ref.current;
