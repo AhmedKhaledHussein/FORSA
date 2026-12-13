@@ -117,6 +117,8 @@ function EmptyState({ title, description, action, onClick }) {
 
 export default function ProfileBuilder({ db, user, profile, onProfileUpdate, onCompletionChange, catalog=[], ar=false, t=(en)=>en, onboarding=false }) {
   const [activeSection,setActiveSection]=useState('overview');
+  const [mobileViewport,setMobileViewport]=useState(false);
+  const [editorOpen,setEditorOpen]=useState(onboarding);
   const [draft,setDraft]=useState(profile||{});
   const [collections,setCollections]=useState({skills:[],education:[],experience:[],projects:[],certifications:[],languages:[],links:[]});
   const [loading,setLoading]=useState(true);
@@ -141,6 +143,7 @@ export default function ProfileBuilder({ db, user, profile, onProfileUpdate, onC
   const [preview,setPreview]=useState(false);
 
   useEffect(()=>{setDraft(profile||{});},[profile]);
+  useEffect(()=>{const media=window.matchMedia('(max-width: 820px)');const sync=()=>setMobileViewport(media.matches);sync();media.addEventListener?media.addEventListener('change',sync):media.addListener(sync);return()=>media.removeEventListener?media.removeEventListener('change',sync):media.removeListener(sync)},[]);
 
   const refreshCollections=useCallback(async()=>{
     if(!db||!user?.id)return;
@@ -350,10 +353,84 @@ export default function ProfileBuilder({ db, user, profile, onProfileUpdate, onC
   const labelOption=(items,value)=>items.find(item=>item.value===value)?.[ar?'ar':'en']||value;
   const toggleValue=(field,value)=>updateDraft(field,safeArray(draft[field]).includes(value)?safeArray(draft[field]).filter(item=>item!==value):[...safeArray(draft[field]),value]);
   const textField=(label,key,placeholder='',props={})=><Field label={label}><input value={draft[key]||''} placeholder={placeholder} onChange={event=>updateDraft(key,event.target.value)} {...props}/></Field>;
+  const openEditor=(section='overview')=>{setActiveSection(section);setMessage('');setEditorOpen(true);window.scrollTo({top:0,behavior:'auto'})};
+  const closeEditor=()=>{setDraft(profile||{});setEditorOpen(false);setMessage('');window.scrollTo({top:0,behavior:'auto'})};
+  const copyPublicUsername=async()=>{if(!draft.public_profile_slug)return;try{await navigator.clipboard.writeText(draft.public_profile_slug);setMessage(t('Username copied.','تم نسخ اسم المستخدم.'))}catch{setMessage(t('Could not copy the username.','تعذر نسخ اسم المستخدم.'))}};
+  const completionSuggestions=[
+    [progressItems[0],t('Complete your basic information','أكمل معلوماتك الأساسية'),'overview'],
+    [progressItems[1],t('Add your education','أضف مؤهلك التعليمي'),'education'],
+    [progressItems[2],t('Add your experience','أضف خبراتك'),'experience'],
+    [progressItems[3],t('Add at least three skills','أضف ثلاث مهارات على الأقل'),'skills'],
+    [progressItems[4],t('Add a project','أضف مشروعًا'),'projects'],
+    [progressItems[5],t('Add a certification','أضف شهادة'),'certifications'],
+    [progressItems[6],t('Add a language','أضف لغة'),'languages'],
+    [progressItems[7],t('Add a professional link','أضف رابطًا مهنيًا'),'links'],
+    [progressItems[8],t('Set your career preferences','حدد تفضيلاتك المهنية'),'preferences']
+  ].filter(([done])=>!done);
+  const overviewCard=(key,section,title,content,emptyText)=> <section className="pb-overview-card" key={key}>
+    <div className="pb-overview-card-head"><h2>{title}</h2><button type="button" className="pb-overview-edit" onClick={()=>openEditor(section)}>{t('Edit','تعديل')}</button></div>
+    {content||<div className="pb-overview-empty"><span>{emptyText}</span><button type="button" onClick={()=>openEditor(section)}>{t('Add now','أضف الآن')} <span aria-hidden="true">＋</span></button></div>}
+  </section>;
+  const overviewTags=values=><div className="pb-overview-tags">{safeArray(values).filter(Boolean).map((value,index)=><span key={String(value)+'-'+index}>{value}</span>)}</div>;
+  const quickInformation=[
+    [t('University','الجامعة'),draft.institution_name],
+    [t('Education level','المؤهل'),draft.education_level],
+    [t('Major','التخصص'),draft.major],
+    [t('Location','الموقع'),[draft.city,draft.country].filter(Boolean).join('، ')],
+    [t('Career status','الحالة المهنية'),userTypeLabel(draft.user_type,ar)],
+    [t('Experience','سنوات الخبرة'),draft.experience_years!==null&&draft.experience_years!==undefined?String(draft.experience_years):'']
+  ].filter(([,value])=>String(value||'').trim());
+  const preferenceTags=[
+    ...safeArray(draft.target_opportunity_types),
+    ...safeArray(draft.interest_areas),
+    ...safeArray(draft.target_roles),
+    ...safeArray(draft.target_countries),
+    ...safeArray(draft.preferred_work_modes)
+  ];
 
   if(loading)return <div className="pb-loading"><span className="pb-spinner"/>{t('Loading your professional profile…','جاري تحميل ملفك المهني…')}</div>;
 
-  return <div className="profile-builder" dir={ar?'rtl':'ltr'}>
+  if(mobileViewport&&!editorOpen&&!onboarding){
+    return <div className="profile-builder pb-mobile-overview" dir={ar?'rtl':'ltr'}>
+      <section className="pb-overview-hero">
+        <div className="pb-overview-hero-main">
+          <div className="pb-overview-avatar">
+            {avatarUrl?<img src={avatarUrl} alt={t('Profile picture','الصورة الشخصية')}/>:<span>{(draft.full_name||'F').trim().charAt(0).toUpperCase()}</span>}
+            <label className="pb-overview-avatar-edit" title={t('Change profile picture','تغيير الصورة الشخصية')}><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M12 5v14M5 12h14"/></svg><input type="file" accept="image/jpeg,image/png,image/webp" onChange={event=>runSave(()=>uploadAsset('avatar',event.target.files?.[0]),t('Profile picture updated.','تم تحديث الصورة الشخصية.'))}/></label>
+          </div>
+          <div className="pb-overview-identity">
+            <span className="pb-eyebrow">{t('YOUR PROFESSIONAL PROFILE','ملفك المهني')}</span>
+            <h1>{draft.full_name||t('Add your name','أضف اسمك')}</h1>
+            <p>{draft.headline||t('Add a professional headline that describes you.','أضف عنوانًا مهنيًا يعرّف الآخرين بك.')}</p>
+            <div className="pb-overview-meta">{userTypeLabel(draft.user_type,ar)&&<span>{userTypeLabel(draft.user_type,ar)}</span>}{[draft.city,draft.country].filter(Boolean).length>0&&<span>{[draft.city,draft.country].filter(Boolean).join('، ')}</span>}</div>
+            {draft.public_profile_slug?<div className="pb-overview-username"><span dir="ltr">@{draft.public_profile_slug}</span><button type="button" onClick={copyPublicUsername} aria-label={t('Copy username','نسخ اسم المستخدم')}><AdminIcon name="copy" size={15}/></button>{draft.profile_visibility==='public'&&<a href={'/profile/'+encodeURIComponent(draft.public_profile_slug)}>{t('View profile','عرض الملف')}</a>}</div>:<button type="button" className="pb-overview-username-empty" onClick={()=>openEditor('privacy')}>{t('Set up your public profile username','حدد اسم المستخدم لملفك العام')}</button>}
+          </div>
+        </div>
+        <div className="pb-overview-completion">
+          <div className="pb-overview-completion-top"><span>{t('Profile completion','اكتمال الملف')}</span><strong>{completion}%</strong></div>
+          <div className="pb-progress"><span style={{width:completion+'%'}}/></div>
+          <small>{t('A complete profile helps us find more relevant opportunities for you.','الملف المكتمل يساعدنا في ترشيح فرص أكثر ملاءمة لك.')}</small>
+          {completionSuggestions.length>0&&<div className="pb-overview-next-steps"><strong>{t('Suggested next steps','خطوات مقترحة')}</strong>{completionSuggestions.slice(0,3).map(([,label,section])=><button type="button" key={section} onClick={()=>openEditor(section)}>{label}<span aria-hidden="true">←</span></button>)}</div>}
+        </div>
+        <button type="button" className="pb-overview-primary-action" onClick={()=>openEditor('overview')}>{t('Edit profile','تعديل الملف الشخصي')}</button>
+      </section>
+      {message&&<div className="pb-overview-message" role="status">{message}</div>}
+      {overviewCard('about','overview',t('About me','نبذة عني'),draft.summary?<p className="pb-overview-paragraph">{draft.summary}</p>:null,t('Add a short introduction about yourself and your goals.','أضف نبذة مختصرة عن نفسك وأهدافك.'))}
+      {overviewCard('quick-information','overview',t('Quick information','معلومات سريعة'),quickInformation.length?<div className="pb-overview-info-grid">{quickInformation.map(([label,value])=><div className="pb-overview-info-item" key={label}><small>{label}</small><strong>{value}</strong></div>)}</div>:null,t('Add your university, major, location and current status.','أضف جامعتك وتخصصك وموقعك وحالتك الحالية.'))}
+      {overviewCard('skills','skills',t('Skills','المهارات'),collections.skills.length?<div className="pb-overview-tags">{collections.skills.slice(0,12).map(item=><span key={item.id||item.skill_name}>{item.skill_name}</span>)}{collections.skills.length>12&&<button type="button" onClick={()=>openEditor('skills')}>+{collections.skills.length-12} {t('more','المزيد')}</button>}</div>:null,t('Add the skills that describe what you can do.','أضف المهارات التي تعبّر عن قدراتك.'))}
+      {overviewCard('education','education',t('Education','التعليم'),collections.education.length?<div className="pb-overview-record-list">{collections.education.map(item=><article className="pb-overview-record" key={item.id}><strong>{item.institution_name}</strong><span>{[item.degree_level,item.field_of_study].filter(Boolean).join(' · ')}</span><small>{[item.start_year,item.end_year||(item.is_current?t('Present','حتى الآن'):'')].filter(Boolean).join(' — ')}</small>{item.description&&<p>{item.description}</p>}</article>)}</div>:null,t('Add your university, degree and field of study.','أضف جامعتك ومؤهلك وتخصصك.'))}
+      {overviewCard('experience','experience',t('Experience','الخبرات'),collections.experience.length?<div className="pb-overview-record-list">{collections.experience.map(item=><article className="pb-overview-record" key={item.id}><strong>{item.role_title}</strong><span>{[item.organization_name,item.location].filter(Boolean).join(' · ')}</span><small>{[item.start_date,item.is_current?t('Present','حتى الآن'):item.end_date].filter(Boolean).join(' — ')}</small>{item.description&&<p>{item.description}</p>}{safeArray(item.skills_used).length>0&&overviewTags(item.skills_used)}</article>)}</div>:null,t('Add your work, internship, volunteering or research experience.','أضف خبراتك الوظيفية أو التدريبية أو التطوعية أو البحثية.'))}
+      {overviewCard('projects','projects',t('Projects','المشاريع'),collections.projects.length?<div className="pb-overview-record-list">{collections.projects.map(item=><article className="pb-overview-record" key={item.id}><strong>{item.title}</strong>{item.role&&<span>{item.role}</span>}{item.description&&<p>{item.description}</p>}{item.technologies&&overviewTags(Array.isArray(item.technologies)?item.technologies:String(item.technologies).split(',').map(value=>value.trim()).filter(Boolean))}<div className="pb-overview-record-links">{item.repository_url&&<a href={normalizeUrl(item.repository_url)} target="_blank" rel="noreferrer">{t('Repository','المستودع')}</a>}{item.live_url&&<a href={normalizeUrl(item.live_url)} target="_blank" rel="noreferrer">{t('Live project','المشروع')}</a>}</div></article>)}</div>:null,t('Showcase projects you have built or contributed to.','اعرض المشاريع التي أنشأتها أو شاركت فيها.'))}
+      {overviewCard('certifications','certifications',t('Certifications','الشهادات'),collections.certifications.length?<div className="pb-overview-record-list">{collections.certifications.map(item=><article className="pb-overview-record" key={item.id}><strong>{item.name}</strong><span>{item.issuing_organization}</span><small>{item.issue_date||''}{item.expiry_date?' — '+item.expiry_date:''}</small>{item.credential_url&&<a href={normalizeUrl(item.credential_url)} target="_blank" rel="noreferrer">{t('View credential','عرض الشهادة')}</a>}</article>)}</div>:null,t('Add certificates and professional credentials.','أضف الشهادات والاعتمادات المهنية.'))}
+      {overviewCard('languages','languages',t('Languages','اللغات'),collections.languages.length?<div className="pb-overview-tags">{collections.languages.map(item=><span key={item.id||item.language_name}>{item.language_name}{item.proficiency?' · '+item.proficiency:''}</span>)}</div>:null,t('Add the languages you speak and your proficiency level.','أضف اللغات التي تتحدثها ومستوى إتقانك.'))}
+      {overviewCard('links','links',t('Professional links','الروابط المهنية'),collections.links.length?<div className="pb-overview-link-list">{collections.links.map(item=><a key={item.id} href={normalizeUrl(item.url)} target="_blank" rel="noreferrer"><span>{item.label||item.platform}</span><small>{item.platform}</small><AdminIcon name="external" size={15}/></a>)}</div>:null,t('Connect your LinkedIn, GitHub, portfolio and website.','أضف روابط LinkedIn وGitHub ومعرض أعمالك وموقعك.'))}
+      {overviewCard('preferences','preferences',t('Career goals & preferences','الأهداف والتفضيلات المهنية'),preferenceTags.length?overviewTags(preferenceTags):null,t('Choose the opportunity types, roles and fields you are interested in.','حدد أنواع الفرص والوظائف والمجالات التي تهمك.'))}
+      {overviewCard('privacy','privacy',t('Privacy & visibility','الخصوصية وظهور الملف'),<div className="pb-overview-privacy"><strong>{draft.profile_visibility==='public'?t('Public profile','ملف عام'):t('Private profile','ملف خاص')}</strong><p>{t('Choose which profile sections can be viewed publicly.','حدد أقسام ملفك التي يمكن للآخرين مشاهدتها.')}</p><small>{safeArray(draft.public_profile_sections).length} {t('sections selected for public display','أقسام محددة للعرض العام')}</small></div>,t('Control the visibility of your profile and its sections.','تحكم في ظهور ملفك والأقسام المتاحة للآخرين.'))}
+    </div>;
+  }
+
+  return <div className={'profile-builder '+(mobileViewport&&editorOpen&&!onboarding?'pb-mobile-editor-mode':'')} dir={ar?'rtl':'ltr'}>
+    {mobileViewport&&editorOpen&&!onboarding&&<div className="pb-mobile-editor-head"><button type="button" onClick={closeEditor}><span aria-hidden="true">‹</span>{t('Back to profile','العودة للملف')}</button><div><small>{t('PROFILE EDITOR','محرر الملف الشخصي')}</small><strong>{sectionTitle}</strong></div></div>}
     <section className="pb-hero">
       <div className="pb-hero-main">
         <div className="pb-avatar-wrap">

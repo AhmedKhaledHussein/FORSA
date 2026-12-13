@@ -23,3 +23,36 @@ test('Arabic homepage search preserves RTL alignment and shifts the action inwar
   assert.match(profileStyles, /html\[lang=ar\] \.hero-search input\s*\{[^}]*text-align:right/s);
   assert.match(profileStyles, /@media\(max-width:650px\)\s*\{\s*html\[lang=ar\] \.hero-search\{padding-left:4px;padding-right:10px\}/s);
 });
+
+
+const workspace = read('../app/home-client.jsx');
+const dock = read('../app/pwa-ui.jsx');
+const pwaStyles = read('../app/pwa.css');
+
+test('mobile workspace has no drawer and exposes the workspace hub directly', () => {
+  assert.ok(workspace.includes('mobile-workspace-home'));
+  assert.ok(workspace.includes("{shell&&!mobileViewport&&<aside className={'workspace-sidebar"));
+  assert.ok(workspace.includes('{shell&&!mobileViewport&&sideOpen&&<button className="ghost drawer-shade"'));
+  assert.ok(workspace.includes("mobileViewport&&shell&&!adminArea&&page==='dashboard'"));
+  assert.ok(workspace.includes("mobileViewport&&shell&&adminArea&&page==='admin'"));
+  assert.ok(pwaStyles.includes('.workspace-shell .workspace-sidebar'));
+  assert.ok(pwaStyles.includes('.workspace-shell .drawer-shade'));
+});
+
+test('mobile profile overview is a vertical profile and editor is a separate view', () => {
+  const profile = read('../app/profile-builder.jsx');
+  assert.ok(profile.includes('pb-mobile-overview'));
+  assert.ok(profile.includes('pb-mobile-editor-mode'));
+  assert.ok(profile.includes("const openEditor=(section='overview')"));
+  assert.ok(profile.includes('Back to profile'));
+  assert.ok(profile.includes("overviewCard('education'"));
+  assert.ok(profile.includes("overviewCard('experience'"));
+  assert.ok(profile.includes("overviewCard('projects'"));
+  assert.ok(profile.includes("overviewCard('privacy'"));
+});
+
+test('mobile dock uses a floating active icon surface and respects safe areas', () => {
+  assert.ok(dock.includes('className="mobile-nav-icon"'));
+  assert.ok(pwaStyles.includes('.mobile-nav .mobile-active .mobile-nav-icon{background:var(--primary)'));
+  assert.ok(pwaStyles.includes('env(safe-area-inset-bottom)'));
+});
