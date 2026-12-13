@@ -21,3 +21,21 @@ test('PWA manifest, service worker, offline page and generated icons',async({pag
 test('system and purple appearance, mobile dock and guest protected route',async({page})=>{
  await page.setViewportSize({width:390,height:844});await page.emulateMedia({colorScheme:'dark'});await page.addInitScript(()=>localStorage.setItem('forsa-appearance','system'));await page.goto('/');await expect(page.locator('html')).toHaveAttribute('data-theme','dark');await expect(page.locator('.mobile-nav')).toBeVisible();await page.emulateMedia({colorScheme:'light'});await expect(page.locator('html')).toHaveAttribute('data-theme','light');await page.goto('/workspace/notifications');await expect(page.getByRole('heading',{name:'Sign in to continue'})).toBeVisible();
 });
+
+test('iOS-inspired floating glass dock hides labels visually and animates the active destination',async({page})=>{
+ await page.setViewportSize({width:390,height:844});
+ await page.addInitScript(()=>{localStorage.setItem('forsa-language','en');localStorage.setItem('forsa-appearance','dark')});
+ await page.goto('/',{waitUntil:'domcontentloaded'});
+ const dock=page.locator('.mobile-nav');
+ await expect(dock).toBeVisible();
+ await expect(dock).toHaveCSS('border-radius','999px');
+ const home=dock.getByRole('button',{name:'Home'});
+ const explore=dock.getByRole('button',{name:'Explore'});
+ await expect(home).toHaveAttribute('aria-current','page');
+ await expect(home.locator('.sr-only')).not.toBeVisible();
+ const indicator=dock.locator('.mobile-nav-indicator');
+ const before=await indicator.evaluate(node=>getComputedStyle(node).transform);
+ await explore.click();
+ await expect(explore).toHaveAttribute('aria-current','page');
+ await expect.poll(()=>indicator.evaluate(node=>getComputedStyle(node).transform)).not.toBe(before);
+});

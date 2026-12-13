@@ -65,8 +65,15 @@ test('mobile profile overview is a vertical profile and editor is a separate vie
   }
 });
 
-test('mobile dock uses a floating active icon surface and respects safe areas', () => {
-  assert.ok(dock.includes('className="mobile-nav-icon"'));
-  assert.ok(pwaStyles.includes('.mobile-nav .mobile-active .mobile-nav-icon{background:var(--primary)'));
+test('mobile dock uses an iOS-inspired floating glass capsule with a moving active indicator',()=>{
+  assert.ok(dock.includes('mobile-nav-indicator'));
+  assert.ok(dock.includes("data-nav-active={active?'true':'false'}"));
+  assert.ok(dock.includes('aria-label={label}'));
+  assert.ok(dock.includes('<span className="sr-only">{label}</span>'));
+  assert.ok(pwaStyles.includes('backdrop-filter:blur(26px) saturate(185%)'));
+  assert.ok(pwaStyles.includes('.mobile-nav-indicator'));
+  assert.ok(pwaStyles.includes('cubic-bezier(.2,1,.25,1)'));
   assert.ok(pwaStyles.includes('env(safe-area-inset-bottom)'));
+  assert.ok(pwaStyles.includes('prefers-reduced-motion:reduce'));
+  assert.ok(pwaStyles.includes('prefers-reduced-transparency:reduce'));
 });

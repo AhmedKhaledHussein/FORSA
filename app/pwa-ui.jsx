@@ -22,10 +22,49 @@ export function usePwa(){
 }
 export function InstallButton({pwa,t,desktop=false}){if(pwa.installed||desktop&&!pwa.canPrompt)return null;return <button className={'ghost install-trigger '+(desktop?'desktop-install':'')} onClick={pwa.install}><Icon name="download" size={18}/><span>{t('Install app','تثبيت التطبيق')}</span></button>}
 export function PwaNotices({pwa,t}){return <>{pwa.offline&&<div className="connection-notice" role="status">{t('Offline — online actions are unavailable.','غير متصل — العمليات التي تحتاج للإنترنت غير متاحة.')}</div>}{pwa.waiting&&<div className="update-notice" role="status"><span>{t('A FORSA update is available.','يتوفر تحديث جديد لتطبيق فرصة.')}</span><button className="secondary" onClick={()=>pwa.update(t)}>{t('Update app','تحديث التطبيق')}</button></div>}{pwa.message==='registration-error'&&<div className="connection-notice" role="status">{t('App installation service unavailable on this page.','خدمة تثبيت التطبيق غير متاحة في هذه الصفحة.')}</div>}{pwa.help&&<div className="pwa-modal-backdrop" onClick={pwa.closeHelp}><section role="dialog" aria-modal="true" aria-label={t('Install FORSA','تثبيت فرصة')} className="pwa-install-dialog" onClick={e=>e.stopPropagation()}><button className="ghost pwa-close" aria-label={t('Close','إغلاق')} onClick={pwa.closeHelp}>×</button><img src="/pwa/icon-dark-192.png" alt="FORSA"/><h2>{t('Install FORSA','تثبيت تطبيق فرصة')}</h2><p>{pwa.ios?t('Open the Share menu, choose Add to Home Screen, then Add. If unavailable, open this site in Safari.','افتح قائمة المشاركة، اختر إضافة إلى الشاشة الرئيسية ثم إضافة. إن لم يظهر الخيار، افتح الموقع في Safari.'):t('Use your browser menu to install this website as an app or add it to your home screen, if supported.','استخدم قائمة المتصفح لتثبيت الموقع كتطبيق أو إضافته إلى الشاشة الرئيسية، إذا كان الخيار مدعومًا.')}</p><button onClick={pwa.closeHelp}>{t('Close','إغلاق')}</button></section></div>}</>}
-export function MobileDock({pwa,t,user,page,adminArea,authArea,hidden,go,browse,signIn}){const ref=useRef(null);const banner=pwa.mobile&&!pwa.installed&&!pwa.dismissed&&(pwa.canPrompt||pwa.ios)&&!authArea&&!adminArea&&!pwa.help;const visible=!authArea&&!hidden&&!pwa.keyboard&&!pwa.help&&(banner||!adminArea);
- useEffect(()=>{const node=ref.current;if(!node||!visible){document.documentElement.style.removeProperty('--forsa-dock-height');return}const sync=()=>document.documentElement.style.setProperty('--forsa-dock-height',node.getBoundingClientRect().height+'px');sync();const obs=new ResizeObserver(sync);obs.observe(node);return()=>{obs.disconnect();document.documentElement.style.removeProperty('--forsa-dock-height')}},[visible,banner]);
- if(!visible)return null;
+function MobileDockGlyph({name,active}) {
+ if(name==='home'&&active)return <svg width="26" height="26" viewBox="0 0 24 24" aria-hidden="true"><path d="M3.25 10.55 12 3.35l8.75 7.2v8.4a1.35 1.35 0 0 1-1.35 1.35H4.6a1.35 1.35 0 0 1-1.35-1.35z" fill="currentColor"/><path d="M9.2 20.3v-6.4h5.6v6.4" fill="none" stroke="var(--mobile-glass-cutout)" strokeWidth="1.8" strokeLinejoin="round"/></svg>;
+ if(name==='bookmark'&&active)return <svg width="26" height="26" viewBox="0 0 24 24" aria-hidden="true" fill="none" stroke="currentColor" strokeWidth="1.8" strokeLinecap="round" strokeLinejoin="round"><path d="M6 3.5h12v17L12 16l-6 4.5z" fill="currentColor" fillOpacity=".18"/></svg>;
+ return <Icon name={name} size={26}/>;
+}
+export function MobileDock({pwa,t,user,page,adminArea,authArea,hidden,go,browse,signIn}){
+ const ref=useRef(null),navRef=useRef(null),indicatorReady=useRef(false),frameRef=useRef(0);
+ const [indicator,setIndicator]=useState({x:0,width:0,ready:false});
+ const banner=pwa.mobile&&!pwa.installed&&!pwa.dismissed&&(pwa.canPrompt||pwa.ios)&&!authArea&&!adminArea&&!pwa.help;
+ const visible=!authArea&&!hidden&&!pwa.keyboard&&!pwa.help&&(banner||!adminArea);
  const items=[['home','home',t('Home','الرئيسية')],['explore','search',t('Explore','استكشف')],['for-you','sparkles',t('For you','فرص لك')],['saved','bookmark',t('Saved','المحفوظات')],['profile','user',t('Profile','حسابي')]];
+ const activeId=page==='workspace-explore'?'explore':items.some(([id])=>id===page)?page:'home';
+ useEffect(()=>{
+  const node=ref.current;if(!node||!visible){document.documentElement.style.removeProperty('--forsa-dock-height');return}
+  const sync=()=>document.documentElement.style.setProperty('--forsa-dock-height',node.getBoundingClientRect().height+'px');
+  sync();const observer=typeof ResizeObserver!=='undefined'?new ResizeObserver(sync):null;observer?.observe(node);
+  return()=>{observer?.disconnect();document.documentElement.style.removeProperty('--forsa-dock-height')}
+ },[visible,banner]);
+ useEffect(()=>{
+  const nav=navRef.current;if(!nav||!visible)return;
+  const measure=()=>{
+   const active=nav.querySelector('[data-nav-active="true"]');if(!active)return;
+   const navRect=nav.getBoundingClientRect(),itemRect=active.getBoundingClientRect();
+   const next={x:Math.round(itemRect.left-navRect.left+5),width:Math.max(0,Math.round(itemRect.width-10))};
+   if(!indicatorReady.current){
+    setIndicator({...next,ready:false});
+    if(frameRef.current)cancelAnimationFrame(frameRef.current);
+    frameRef.current=requestAnimationFrame(()=>{indicatorReady.current=true;setIndicator({...next,ready:true})});
+   }else setIndicator({...next,ready:true});
+  };
+  const schedule=()=>{if(frameRef.current)cancelAnimationFrame(frameRef.current);frameRef.current=requestAnimationFrame(measure)};
+  measure();
+  const observer=typeof ResizeObserver!=='undefined'?new ResizeObserver(schedule):null;observer?.observe(nav);
+  window.addEventListener('resize',schedule,{passive:true});window.addEventListener('orientationchange',schedule);
+  return()=>{observer?.disconnect();window.removeEventListener('resize',schedule);window.removeEventListener('orientationchange',schedule);if(frameRef.current)cancelAnimationFrame(frameRef.current)}
+ },[activeId,visible]);
+ if(!visible)return null;
  const open=id=>id==='explore'?browse():['for-you','saved','profile'].includes(id)&&!user?signIn():go(id);
- return <div className="mobile-dock" ref={ref}>{banner&&<section className="install-banner"><img src="/pwa/icon-dark-192.png" alt="FORSA"/><div><strong>{t('Stay closer to your next opportunity.','خليك أقرب لفرصتك')}</strong><small>{t('Install FORSA for quicker access.','ثبّت فرصة للوصول السريع إلى فرصك.')}</small><button className="install-action" onClick={pwa.install}><Icon name="download" size={16}/><span>{t('Install app','تثبيت التطبيق')}</span></button></div><button className="ghost pwa-close" aria-label={t('Dismiss','إغلاق')} onClick={pwa.dismiss}>×</button></section>}{!adminArea&&<nav className="mobile-nav" aria-label={t('Mobile navigation','التنقل على الهاتف')}>{items.map(([id,icon,label])=>{const active=page===id||id==='explore'&&page==='workspace-explore';return <button key={id} className={'ghost '+(active?'mobile-active':'')} aria-current={active?'page':undefined} onClick={()=>open(id)}><span className="mobile-nav-icon"><Icon name={icon} size={21}/></span><span className="mobile-nav-label">{label}</span></button>})}</nav>}</div>
+ return <div className="mobile-dock" ref={ref}>
+  {banner&&<section className="install-banner"><img src="/pwa/icon-dark-192.png" alt="FORSA"/><div><strong>{t('Stay closer to your next opportunity.','خليك أقرب لفرصتك')}</strong><small>{t('Install FORSA for quicker access.','ثبّت فرصة للوصول السريع إلى فرصك.')}</small><button className="install-action" onClick={pwa.install}><Icon name="download" size={16}/><span>{t('Install app','تثبيت التطبيق')}</span></button></div><button className="ghost pwa-close" aria-label={t('Dismiss','إغلاق')} onClick={pwa.dismiss}>×</button></section>}
+  {!adminArea&&<nav ref={navRef} className="mobile-nav" aria-label={t('Mobile navigation','التنقل على الهاتف')}>
+   <span className="mobile-nav-indicator" aria-hidden="true" data-ready={indicator.ready?'true':'false'} style={{width:indicator.width?indicator.width+'px':undefined,transform:'translate3d('+indicator.x+'px,0,0)'}}/>
+   {items.map(([id,icon,label])=>{const active=activeId===id;return <button type="button" key={id} className={'ghost mobile-nav-item '+(active?'mobile-active':'')} data-nav-id={id} data-nav-active={active?'true':'false'} aria-label={label} title={label} aria-current={active?'page':undefined} onClick={()=>open(id)}><span className="mobile-nav-icon"><MobileDockGlyph name={icon} active={active}/></span><span className="sr-only">{label}</span></button>})}
+  </nav>}
+ </div>
 }
