@@ -21,7 +21,32 @@ function validGpa(value) {
 const countryFlag = code => String(code || '').toUpperCase().length === 2
   ? 'https://flagcdn.com/w40/'+String(code).toLowerCase()+'.png'
   : 'https://flagcdn.com/w40/un.png';
-const socialMonogram = platform => ({linkedin:'in',github:'GH',behance:'Be',dribbble:'Dr',x:'𝕏',instagram:'◎',youtube:'▶',facebook:'f',portfolio:'↗',website:'↗',threads:'@',medium:'M',stackoverflow:'S',custom:'↗'}[String(platform||'').toLowerCase()] || '↗');
+const SOCIAL_PLATFORMS=[['linkedin','LinkedIn'],['github','GitHub'],['portfolio','Portfolio'],['behance','Behance'],['dribbble','Dribbble'],['x','X'],['instagram','Instagram'],['facebook','Facebook'],['threads','Threads'],['youtube','YouTube'],['medium','Medium'],['stackoverflow','Stack Overflow'],['website','Website'],['other','Other']];
+const socialPlatformLabel=(platform,ar=false)=>({linkedin:'LinkedIn',github:'GitHub',portfolio:ar?'معرض الأعمال':'Portfolio',behance:'Behance',dribbble:'Dribbble',x:'X',instagram:'Instagram',facebook:'Facebook',threads:'Threads',youtube:'YouTube',medium:'Medium',stackoverflow:'Stack Overflow',website:ar?'موقع إلكتروني':'Website',other:ar?'أخرى':'Other'}[String(platform||'').toLowerCase()]||'Other');
+function SocialPlatformIcon({platform,size=22}){
+ const paths={
+ linkedin:<><rect x="3" y="3" width="18" height="18" rx="2" fill="currentColor" stroke="none"/><path d="M7 10v7M7 7h.01M11 17v-7m0 3a3 3 0 0 1 6 0v4" stroke="var(--surface,#111)" strokeWidth="1.8"/></>,
+ github:<><path d="M9 19c-4 1-4-2-5-2m10 4v-3c0-1 .3-1.6.8-2-3.2-.4-6.5-1.6-6.5-7a5 5 0 0 1 1.4-3.7 5 5 0 0 1 .1-3.7s1.2-.4 4 1.5a13 13 0 0 1 7.2 0c2.8-1.9 4-1.5 4-1.5a5 5 0 0 1 .1 3.7 5 5 0 0 1 1.4 3.7c0 5.4-3.3 6.6-6.5 7 .5.4.8 1.2.8 2v3" transform="translate(-2 -1) scale(.92)"/></>,
+ instagram:<><rect x="3" y="3" width="18" height="18" rx="5"/><circle cx="12" cy="12" r="4"/><circle cx="17.5" cy="6.7" r="1" fill="currentColor" stroke="none"/></>,
+ facebook:<path d="M14 21v-8h3l.5-3H14V8c0-1 .4-1.5 1.6-1.5H18V3.2c-.8-.1-1.8-.2-3-.2-3 0-5 1.8-5 5v2H7v3h3v8z" fill="currentColor" stroke="none"/>,
+ x:<path d="M4 4l16 16M20 4L4 20M4 4h4l12 16h-4z" strokeWidth="2.2"/>,
+ youtube:<><path d="M22 12s0-4-1-5-9-1-9-1-8 0-9 1-1 5-1 5 0 4 1 5 9 1 9 1 8 0 9-1 1-5 1-5z" fill="currentColor" stroke="none"/><path d="m10 9 5 3-5 3z" fill="var(--surface,#111)" stroke="none"/></>,
+ behance:<><path d="M3 6h8a3 3 0 0 1 0 6H3zm0 6h9a3.5 3.5 0 0 1 0 7H3zM15 7h6M14 15h8a4 4 0 0 0-8 0zm0 0a4 4 0 0 0 8 2"/></>,
+ dribbble:<><circle cx="12" cy="12" r="9"/><path d="M5 6.5c5 3 9 7 11 13M3.5 14c5-2 11-2 17 0M9 3.5c2 4 4 8 5 17"/></>,
+ threads:<><path d="M18.5 9.5c-.7-3.7-3.2-5.5-6.7-5.5-4.6 0-7.3 3.1-7.3 8.2 0 5.4 2.8 8.3 7.5 8.3 3.6 0 6-1.8 6-4.8 0-2.4-1.6-3.8-4.2-3.8-2.1 0-3.4 1-3.4 2.6 0 1.3 1 2.2 2.4 2.2 2.4 0 4-2.1 3.7-5.1"/></>,
+ medium:<><path d="M3 7.5 8.5 5l5.2 2.5-5.2 2.6zM3 7.5v9l5.5 3v-9.4M8.5 10.1l5.2-2.6v9l-5.2 3M16 8l5-2v12l-5 2z"/></>,
+ stackoverflow:<><path d="M6 16h12v5H6zM8 13l9 2M9 9l9 4M11 5l8 6M14 2l6 8"/></>,
+ portfolio:<><rect x="3" y="7" width="18" height="13" rx="2"/><path d="M8 7V5a2 2 0 0 1 2-2h4a2 2 0 0 1 2 2v2M3 12h18M10 12v2h4v-2"/></>,
+ website:<><circle cx="12" cy="12" r="9"/><path d="M3 12h18M12 3a15 15 0 0 1 0 18M12 3a15 15 0 0 0 0 18"/></>,
+ other:<><path d="M10 13a5 5 0 0 0 7.1 0l2-2a5 5 0 0 0-7.1-7.1l-1.1 1.1M14 11a5 5 0 0 0-7.1 0l-2 2a5 5 0 0 0 7.1 7.1l1.1-1.1"/></>
+ };
+ return <svg viewBox="0 0 24 24" width={size} height={size} fill="none" stroke="currentColor" strokeWidth="1.8" strokeLinecap="round" strokeLinejoin="round" aria-hidden="true">{paths[platform]||paths.other}</svg>;
+}
+function SocialPlatformPicker({value,onChange,t}){
+ const [open,setOpen]=useState(false),selected=SOCIAL_PLATFORMS.find(([key])=>key===value)||SOCIAL_PLATFORMS[0];
+ useEffect(()=>{if(!open)return;const outside=e=>{if(!e.target.closest?.('.pb-social-picker'))setOpen(false)};const key=e=>{if(e.key==='Escape')setOpen(false)};document.addEventListener('pointerdown',outside);document.addEventListener('keydown',key);return()=>{document.removeEventListener('pointerdown',outside);document.removeEventListener('keydown',key)}},[open]);
+ return <div className="pb-social-picker"><button type="button" className="pb-social-picker-trigger" aria-haspopup="listbox" aria-expanded={open} onClick={()=>setOpen(v=>!v)}><span className="pb-social-picker-brand"><SocialPlatformIcon platform={selected[0]} size={20}/></span><span>{selected[1]}</span><span className="pb-social-picker-chevron">⌄</span></button>{open&&<div className="pb-social-picker-menu" role="listbox" aria-label={t('Choose a platform','اختر المنصة')}>{SOCIAL_PLATFORMS.map(([key,label])=><button type="button" role="option" aria-selected={value===key} className={value===key?'is-selected':''} key={key} onClick={()=>{onChange(key);setOpen(false)}}><span className="pb-social-picker-brand"><SocialPlatformIcon platform={key} size={19}/></span><span>{label}</span>{value===key&&<span className="pb-social-picker-check">✓</span>}</button>)}</div>}</div>;
+}
 function ProfileActionIcon({name,size=16}){
   const paths={
     edit:<><path d="M4 16.5V20h3.5L19 8.5 15.5 5 4 16.5Z"/><path d="m13.5 7 3.5 3.5"/></>,
@@ -955,16 +980,23 @@ export default function ProfileBuilder({ db, user, profile, onProfileUpdate, onC
 
         {activeSection==='links'&&<>
           <section className="pb-card"><div className="pb-card-heading"><div><h3>{t('Social and professional links','حسابات التواصل والروابط المهنية')}</h3><p>{t('Connect your professional presence and work samples. Use secure HTTPS links.','أضف روابط حضورك المهني وأعمالك. استخدم روابط HTTPS آمنة.')}</p></div><span className="pb-step-tag">{collections.links.length}</span></div>
-            {collections.links.length?collections.links.map(item=><article className="pb-record" key={item.id}><div className="pb-social-icon" data-platform={item.platform}>{socialMonogram(item.platform)}</div><div className="pb-record-body"><strong>{item.label||item.platform}</strong><p>{item.platform}</p><a href={item.url} target="_blank" rel="noreferrer">{item.url} ↗</a></div><div className="pb-record-actions"><button type="button" className="pb-icon-button" aria-label={t('Edit link','تعديل الرابط')} onClick={()=>editSocial(item)}><ProfileActionIcon name="edit" size={15}/></button><button type="button" className="pb-icon-button danger" aria-label={t('Delete link','حذف الرابط')} onClick={()=>deleteCollection('profile_social_links',item.id,'links')}><AdminIcon name="trash" size={15}/></button></div></article>):<EmptyState title={t('Connect your online presence','اربط حساباتك المهنية')} description={t('Add LinkedIn, GitHub, portfolio, Behance, YouTube and other links.','أضف LinkedIn وGitHub ومعرض أعمالك وBehance وYouTube وغيرها.')}/>}
+            {collections.links.length?collections.links.map(item=><article className="pb-social-record" key={item.id}>
+              <div className="pb-social-record-main"><span className="pb-social-icon" data-platform={item.platform}><SocialPlatformIcon platform={item.platform} size={22}/></span><div className="pb-social-record-copy"><strong>{item.label||socialPlatformLabel(item.platform,ar)}</strong><small>{socialPlatformLabel(item.platform,ar)}</small><a href={item.url} target="_blank" rel="noreferrer" dir="ltr">{item.url} ↗</a></div></div>
+              <div className="pb-social-record-actions">
+                <button type="button" className="pb-social-action" onClick={async()=>{try{if(navigator.clipboard?.writeText)await navigator.clipboard.writeText(item.url);else{const field=document.createElement('textarea');field.value=item.url;field.style.position='fixed';field.style.opacity='0';document.body.appendChild(field);field.select();document.execCommand('copy');field.remove()}setMessage(t('Profile link copied.','تم نسخ رابط الحساب.'))}catch{setMessage(t('Could not copy this link.','تعذر نسخ الرابط.'))}}} aria-label={t('Copy profile link','نسخ رابط الحساب')} title={t('Copy link','نسخ الرابط')}><ProfileActionIcon name="copy" size={15}/><span>{t('Copy link','نسخ الرابط')}</span></button>
+                <button type="button" className="pb-icon-button" aria-label={t('Edit link','تعديل الرابط')} title={t('Edit link','تعديل الرابط')} onClick={()=>editSocial(item)}><ProfileActionIcon name="edit" size={15}/></button>
+                <button type="button" className="pb-icon-button danger" aria-label={t('Delete link','حذف الرابط')} title={t('Delete link','حذف الرابط')} onClick={()=>deleteCollection('profile_social_links',item.id,'links')}><AdminIcon name="trash" size={15}/></button>
+              </div>
+            </article>):<EmptyState title={t('Connect your online presence','اربط حساباتك المهنية')} description={t('Add LinkedIn, GitHub, portfolio, Behance, YouTube and other links.','أضف LinkedIn وGitHub ومعرض أعمالك وBehance وYouTube وغيرها.')}/>}
           </section>
           <section className="pb-card"><div className="pb-card-heading"><div><h3>{socialEditId?t('Edit link','تعديل الرابط'):t('Add a link','إضافة رابط')}</h3></div></div><form className="pb-form-grid" onSubmit={event=>{event.preventDefault();saveCollection('profile_social_links',{...socialForm,url:normalizeUrl(socialForm.url),sort_order:collections.links.length},socialEditId,'links')}}>
-            <Field label={t('Platform','المنصة')}><select value={socialForm.platform} onChange={event=>setSocialForm(current=>({...current,platform:event.target.value}))}>{[['linkedin','LinkedIn'],['github','GitHub'],['portfolio','Portfolio'],['behance','Behance'],['dribbble','Dribbble'],['x','X'],['instagram','Instagram'],['facebook','Facebook'],['threads','Threads'],['youtube','YouTube'],['medium','Medium'],['stackoverflow','Stack Overflow'],['website','Website'],['other','Other']].map(([value,label])=><option key={value} value={value}>{label}</option>)}</select></Field>
+            <Field label={t('Platform','المنصة')}><SocialPlatformPicker value={socialForm.platform} onChange={platform=>setSocialForm(current=>({...current,platform}))} t={t}/></Field>
             <Field label={t('Display label (optional)','اسم العرض (اختياري)')}><input value={socialForm.label} onChange={event=>setSocialForm(current=>({...current,label:event.target.value}))} placeholder={t('Personal website','موقعي الشخصي')}/></Field>
-            <Field label={t('Profile URL','رابط الحساب')} className="pb-field-wide"><input required value={socialForm.url} onChange={event=>setSocialForm(current=>({...current,url:event.target.value}))} placeholder="https://"/></Field>
-            <div className="pb-form-actions pb-field-wide"><button className="pb-button" disabled={saving}>{socialEditId?t('Update link','تحديث الرابط'):t('Add link','إضافة الرابط')}</button>{socialEditId&&<button type="button" className="pb-button pb-button-ghost" onClick={()=>{setSocialForm(emptySocial);setSocialEditId('')}}>{t('Cancel','إلغاء')}</button>}</div>
+            <Field label={t('Profile URL','رابط الحساب')} className="pb-field-wide"><input required type="url" value={socialForm.url} onChange={event=>setSocialForm(current=>({...current,url:event.target.value}))} placeholder="https://"/></Field>
+            <div className="pb-form-actions pb-field-wide"><button className="pb-button" disabled={saving||!socialForm.url.trim()}>{socialEditId?t('Update link','تحديث الرابط'):t('Add link','إضافة الرابط')}</button>{socialEditId&&<button type="button" className="pb-button pb-button-ghost" onClick={()=>{setSocialForm(emptySocial);setSocialEditId('')}}>{t('Cancel','إلغاء')}</button>}</div>
           </form></section>
         </>}
-
+        
         {activeSection==='availability'&&<>
           <section className="pb-card">
             <div className="pb-card-heading"><div><h3>{t('Your availability','أوقات التفرغ')}</h3><p>{t('Set the days and time windows when employers can reach you. Add more than one window on a day if needed.','حدد الأيام والفترات التي تكون متاحًا فيها للتواصل. يمكنك إضافة أكثر من فترة في اليوم الواحد.')}</p></div><span className="pb-step-tag">{collections.availability.length}</span></div>
