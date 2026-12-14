@@ -274,7 +274,7 @@ function MobileDockGlyph({name,active}) {
  return <Icon name={name} size={26}/>;
 }
 export function MobileDock({pwa,t,user,page,adminArea,authArea,hidden,go,browse,signIn}){
- const ref=useRef(null),navRef=useRef(null),indicatorRef=useRef(null),frameRef=useRef(0),settleTimerRef=useRef(0);
+ const ref=useRef(null),navRef=useRef(null),indicatorRef=useRef(null),frameRef=useRef(0),settleTimerRef=useRef(0),dragSettleTimerRef=useRef(0);
  const lastActiveIdRef=useRef(undefined),lastIndicatorXRef=useRef(null);
  const [indicator,setIndicator]=useState({x:0,width:0,ready:false,moving:false,settling:false});
  const [dragNearId,setDragNearId]=useState(null);
@@ -362,7 +362,7 @@ export function MobileDock({pwa,t,user,page,adminArea,authArea,hidden,go,browse,
    };
    const previousX=lastIndicatorXRef.current;
    const moving=animate&&previousX!==null&&Math.abs(next.x-previousX)>1;
-   setIndicator({...next,ready:true,moving});
+   setIndicator(current=>({...next,ready:true,moving,settling:current.settling}));
    lastIndicatorXRef.current=next.x;
    if(settleTimerRef.current)window.clearTimeout(settleTimerRef.current);
    if(moving){
@@ -420,7 +420,7 @@ export function MobileDock({pwa,t,user,page,adminArea,authArea,hidden,go,browse,
   }
   return {...nearest,localX,distance,metrics};
  };
- const clearDockSettle=()=>{if(settleTimerRef.current)window.clearTimeout(settleTimerRef.current)};
+ const clearDockSettle=()=>{if(dragSettleTimerRef.current)window.clearTimeout(dragSettleTimerRef.current)};
  const onDockPointerDown=e=>{
   if(e.pointerType==='mouse'&&e.button!==0)return;
   const lens=indicatorRef.current,rect=lens?.getBoundingClientRect();
@@ -464,7 +464,7 @@ export function MobileDock({pwa,t,user,page,adminArea,authArea,hidden,go,browse,
     lastIndicatorXRef.current=target.left;
     setIndicator({x:target.left,width:target.width,ready:true,moving:true,settling:true});
     clearDockSettle();
-    settleTimerRef.current=window.setTimeout(()=>setIndicator(current=>({...current,moving:false,settling:false})),640);
+    dragSettleTimerRef.current=window.setTimeout(()=>setIndicator(current=>({...current,moving:false,settling:false})),640);
    }
    e.preventDefault();
   }else if(lens){
@@ -484,7 +484,7 @@ export function MobileDock({pwa,t,user,page,adminArea,authArea,hidden,go,browse,
   if(lens){lens.dataset.dragging='false';lens.dataset.settling='true';lens.style.left=indicator.x+'px';lens.style.width=indicator.width+'px'}
   setIndicator(current=>({...current,settling:true,moving:false}));
   clearDockSettle();
-  settleTimerRef.current=window.setTimeout(()=>setIndicator(current=>({...current,settling:false})),640);
+  dragSettleTimerRef.current=window.setTimeout(()=>setIndicator(current=>({...current,settling:false})),640);
  };
  const onDockClick=id=>{if(dragRef.current.suppressClick){dragRef.current.suppressClick=false;return;}open(id);};
  return <div className="mobile-dock" ref={ref}>
