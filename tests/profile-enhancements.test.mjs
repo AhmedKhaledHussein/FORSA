@@ -10,6 +10,7 @@ test('skills use the shared database catalogue, relationship graph and custom-sk
  assert.ok(builder.includes("db.from('skill_relations')"));
  assert.ok(builder.includes('addSkillRecord(skill)'));
  assert.ok(builder.includes('is_custom:true'));
+ assert.ok(builder.includes('visibleSkillSuggestions.length===0&&!skillSearchLoading'));
  assert.ok(builder.includes('skill_id:skill.id'));
  assert.ok(builder.includes("t('Discover skills','اكتشف المهارات')"));
  assert.ok(builder.includes('No matching skill in the catalogue'));
