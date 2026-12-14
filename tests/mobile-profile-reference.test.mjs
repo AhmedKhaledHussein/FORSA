@@ -54,7 +54,7 @@ test('mobile profile uses SVG icons for all new visual controls', () => {
 test('mobile profile cards support both themes, responsive spacing and the installed-app dock', () => {
   assert.ok(styles.includes('html[data-theme=dark] .pb-mobile-overview'));
   assert.ok(styles.includes('html[data-theme=light] .pb-mobile-overview'));
-  assert.ok(styles.includes('.app:has(.pb-mobile-overview) .mobile-nav .mobile-active'));
+  assert.ok(pwaStyles.includes('.mobile-nav-indicator{'));\n  assert.ok(pwaStyles.includes('.mobile-nav-item.mobile-active'));\n  assert.ok(!styles.includes('.app:has(.pb-mobile-overview) .mobile-nav .mobile-active .mobile-nav-icon'));
   assert.ok(pwaStyles.includes('env(safe-area-inset-bottom)'));
   assert.ok(styles.includes('.pb-ref-group-row'));
 });
@@ -72,8 +72,9 @@ test('mobile profile uses the official FORSA violet palette consistently in both
   assert.ok(profileStyles.includes('--pb-ref-accent:var(--forsa-lightViolet,#9B65FF)'));
   assert.ok(profileStyles.includes('--pb-ref-accent:var(--forsa-violet,#713CFF)'));
   assert.ok(profileStyles.includes('--pb-ref-accent-strong:var(--forsa-primary,#3210E8)'));
-  assert.ok(profileStyles.includes('--pb-dock-accent:#9B65FF'));
-  assert.ok(profileStyles.includes('--pb-dock-accent:#713CFF'));
+  assert.ok(pwaStyles.includes('--mobile-glass-active-icon:#fff'));
+  assert.ok(pwaStyles.includes('--mobile-glass-active-icon:#713CFF'));
+  assert.ok(!profileStyles.includes('--pb-dock-accent'));
   assert.doesNotMatch(profileStyles, /#76cfdd|#5b36cb|#08272d|#f4bb38|#3bd68c/i);
   assert.doesNotMatch(profile, /tone:'(?:cyan|amber|violet|green|muted)'/);
   assert.ok(profile.includes("tone:'brand'"));
