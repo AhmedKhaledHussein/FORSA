@@ -2,7 +2,7 @@
 import {useEffect,useState} from 'react';
 import AdminUserProfileDetail from './admin-user-profile-detail';
 import {AdminIcon} from './admin-console';
-export const sectionKeys=['intro','latest','matching','categories','career','learn','countries','destinations','steps','courses','category_rows','numbers','community','faq','cta'];
+export const sectionKeys=['intro','latest','courses','matching','categories','career','learn','countries','destinations','steps','category_rows','numbers','community','faq','cta'];
 export const sectionLabels={intro:'Hero & organizations',latest:'Opportunity collections',steps:'How it works',career:'Career profile',categories:'Categories',countries:'Countries',destinations:'Destinations',matching:'Personalized matching',learn:'Learn',courses:'Courses',category_rows:'Category rows',numbers:'Statistics',community:'Community',faq:'FAQ',cta:'Call to action'};
 export function HomeOrder({children,config}){const rows=Array.isArray(config)?config:[];const items=(Array.isArray(children)?children:[children]).flat().filter(Boolean);const lookup=new Map(rows.map(r=>[r.section_key,r]));return <div className="home-content">{items.map((child,i)=>({child,i,key:child.props?.['data-section']||'category_rows'})).filter(x=>lookup.get(x.key)?.visible!==false).sort((a,b)=>(lookup.get(a.key)?.position??sectionKeys.indexOf(a.key))-(lookup.get(b.key)?.position??sectionKeys.indexOf(b.key))||a.i-b.i).map(x=><div key={x.key+'-'+x.i} className="home-ordered">{x.child}</div>)}</div>}
 export function CatalogEditor({db,kind,t,entries,onRefresh}){
