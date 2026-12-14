@@ -388,3 +388,32 @@ html[data-theme] .alert.error{background:color-mix(in srgb,var(--danger) 12%,var
     margin:0!important;
   }
 }
+
+
+/* English mobile homepage hero mirrors the Arabic two-line composition and lower search placement. */
+@media (max-width:750px){
+  .home-layout .hero-banner--ltr .hero-copy{
+    padding:30px 20px max(58px,env(safe-area-inset-bottom))!important;
+  }
+  .home-layout .hero-banner--ltr .hero-copy .eyebrow,
+  .home-layout .hero-banner--ltr .hero-copy>p{
+    display:none!important;
+  }
+  .home-layout .hero-banner--ltr .hero-copy h1{
+    width:100%!important;
+    max-width:none!important;
+    font-size:clamp(16px,5.3vw,23px)!important;
+    line-height:1.42!important;
+    letter-spacing:-.025em!important;
+    margin:0 0 18px!important;
+    text-wrap:balance!important;
+  }
+  .home-layout .hero-banner--ltr .hero-copy h1 .hero-title-line{
+    display:block!important;
+  }
+  .home-layout .hero-banner--ltr .hero-copy .hero-search{
+    width:100%!important;
+    max-width:620px!important;
+    margin:0!important;
+  }
+}
