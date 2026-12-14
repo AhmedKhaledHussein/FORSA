@@ -67,6 +67,7 @@ test('education majors load from the selected institution catalog and remain man
   assert.match(builder, /institution_source_id/);
   assert.match(builder, /Choose a listed major or type your own/);
   assert.match(builder, /field_of_study:institutionChanged\?'':current\.field_of_study/);
+  assert.match(builder, /normalizeDegreeLevel\(item.degree_level\)===normalizeDegreeLevel\(educationForm.degree_level\)/);
   assert.match(builder, /Choose a university first to load its available majors/);
 });
 

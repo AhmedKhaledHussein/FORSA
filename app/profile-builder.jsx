@@ -26,6 +26,14 @@ const countryFlag = code => String(code || '').toUpperCase().length === 2
 const normalizeCountrySearch = value => String(value || '').normalize('NFKD')
   .replace(/[\u0300-\u036f]/g,'').replace(/[\u064B-\u065F\u0670]/g,'')
   .toLocaleLowerCase().trim();
+const normalizeDegreeLevel = value => {
+  const normalized=String(value||'').toLowerCase().replace(/[^a-z]/g,'');
+  if(normalized.startsWith('bachelor'))return 'bachelor';
+  if(normalized.startsWith('master'))return 'master';
+  if(normalized.includes('diploma'))return normalized.includes('postgraduate')?'postgraduatediploma':'diploma';
+  if(normalized==='phd'||normalized.includes('doctorate'))return 'phd';
+  return normalized;
+};
 const SOCIAL_PLATFORMS=[['linkedin','LinkedIn'],['github','GitHub'],['portfolio','Portfolio'],['behance','Behance'],['dribbble','Dribbble'],['x','X'],['instagram','Instagram'],['facebook','Facebook'],['threads','Threads'],['youtube','YouTube'],['medium','Medium'],['stackoverflow','Stack Overflow'],['website','Website'],['other','Other']];
 const socialPlatformLabel=(platform,ar=false)=>({linkedin:'LinkedIn',github:'GitHub',portfolio:ar?'معرض الأعمال':'Portfolio',behance:'Behance',dribbble:'Dribbble',x:'X',instagram:'Instagram',facebook:'Facebook',threads:'Threads',youtube:'YouTube',medium:'Medium',stackoverflow:'Stack Overflow',website:ar?'موقع إلكتروني':'Website',other:ar?'أخرى':'Other'}[String(platform||'').toLowerCase()]||'Other');
 function SocialPlatformIcon({platform,size=22}){
@@ -998,7 +1006,7 @@ export default function ProfileBuilder({ db, user, profile, onProfileUpdate, onC
               <Field label={t('Major / Field of study','التخصص')} className="pb-field-wide">
                 {educationForm.institution_name?<>
                   <input required list="pb-verified-program-options" value={educationForm.field_of_study} onChange={event=>setEducationForm(current=>({...current,field_of_study:event.target.value}))} placeholder={t('Choose a listed major or type your own','اختر تخصصًا من القائمة أو اكتبه بنفسك')} autoComplete="off"/>
-                  <datalist id="pb-verified-program-options">{programOptions.filter(item=>!item.degree_level||!educationForm.degree_level||item.degree_level===educationForm.degree_level||educationForm.degree_level==='Other').map((item,index)=><option key={item.program_name+index} value={item.program_name}>{item.program_name_ar||item.program_name}</option>)}</datalist>
+                  <datalist id="pb-verified-program-options">{programOptions.filter(item=>!item.degree_level||!educationForm.degree_level||normalizeDegreeLevel(item.degree_level)===normalizeDegreeLevel(educationForm.degree_level)||String(educationForm.degree_level).toLowerCase()==='other').map((item,index)=><option key={item.program_name+index} value={item.program_name}>{item.program_name_ar||item.program_name}</option>)}</datalist>
                   {programLoading?<small role="status">{t('Loading verified programs for this university…','جارٍ تحميل تخصصات الجامعة الموثقة…')}</small>:programOptions.length===0?<small>{t('No verified program list is available for this university yet. You can enter the major manually.','لا توجد قائمة تخصصات موثقة لهذه الجامعة حتى الآن. يمكنك كتابة التخصص يدويًا.')}</small>:<small>{t('Suggestions are based on the selected university and degree. You can also enter a custom major.','الاقتراحات مرتبطة بالجامعة والدرجة المختارة، ويمكنك كتابة تخصص مخصص.')}</small>}
                 </>:<div className="pb-inline-hint">{t('Choose a university first to load its available majors.','اختر الجامعة أولًا لعرض التخصصات المتاحة بها.')}</div>}
               </Field>
