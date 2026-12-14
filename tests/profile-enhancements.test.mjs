@@ -5,13 +5,17 @@ const read=path=>readFileSync(new URL(path,import.meta.url),'utf8');
 const builder=read('../app/profile-builder.jsx');
 const publicProfile=read('../app/profile/[slug]/public-profile.jsx');
 const css=read('../app/experience.css');
-test('skills are searchable, custom-addable and recommend related skills from chosen major and skills',()=>{
- assert.ok(builder.includes('relatedSkillMap'));
- assert.ok(builder.includes('draft.major||'));
- assert.ok(builder.includes('collections.education.map'));
+test('skills use the shared database catalogue, relationship graph and custom-skill fallback',()=>{
+ assert.ok(builder.includes("db.from('skill_catalog')"));
+ assert.ok(builder.includes("db.from('skill_relations')"));
+ assert.ok(builder.includes('addSkillRecord(skill)'));
+ assert.ok(builder.includes('is_custom:true'));
+ assert.ok(builder.includes('skill_id:skill.id'));
  assert.ok(builder.includes("t('Discover skills','اكتشف المهارات')"));
- assert.ok(builder.includes('No matching skill in the catalog'));
+ assert.ok(builder.includes('No matching skill in the catalogue'));
  assert.ok(builder.includes('pb-selected-skill'));
+ assert.ok(!builder.includes('pb-ref-card pb-ref-challenge'));
+ assert.ok(!builder.includes("key:'skills',icon:'spark',title:t('Skills','المهارات')"));
 });
 test('education requires country before institution search and loads institution-specific programs',()=>{
  assert.ok(builder.includes("t('Country of study','دولة الدراسة')"));

@@ -13,18 +13,6 @@ const emptyCertification = { name:'', issuing_organization:'', credential_id:'',
 const emptySocial = { platform:'linkedin', label:'', url:'' };
 const emptyAvailability = { day_of_week:'1', start_time:'09:00', end_time:'17:00', timezone:'UTC' };
 const emptySuggestion = { name:'', country_code:'EG', city:'', institution_type:'university', ownership:'unknown', website:'', notes:'' };
-const defaultSkills = ['Communication','Problem Solving','Teamwork','Leadership','Research','Python','JavaScript','SQL','Data Analysis','Project Management','Critical Thinking','Microsoft Excel'];
-const relatedSkillMap = Object.freeze({
-  'computer science':['Data Structures','Algorithms','Operating Systems','Database Systems','Computer Networks','Software Engineering','Computer Architecture','Artificial Intelligence'],
-  'computer science and engineering':['Data Structures','Algorithms','Operating Systems','Database Systems','Computer Networks','Software Engineering','Artificial Intelligence'],
-  'software engineering':['Git','GitHub','Testing','System Design','Agile','REST APIs','Clean Code'],
-  'python':['NumPy','Pandas','Matplotlib','Machine Learning','Data Analysis','Automation','FastAPI','PyTorch'],
-  'javascript':['TypeScript','React','Next.js','Node.js','HTML','CSS','Web Accessibility'],
-  'data science':['Python','SQL','Statistics','Pandas','Machine Learning','Data Visualization','Jupyter'],
-  'artificial intelligence':['Machine Learning','Deep Learning','Neural Networks','PyTorch','TensorFlow','Natural Language Processing'],
-  'business administration':['Project Management','Strategic Planning','Business Analysis','Leadership','Communication'],
-  'graphic design':['Figma','Adobe Photoshop','Adobe Illustrator','Typography','Brand Identity','UI Design']
-});
 function validGpa(value) {
   if (value === '' || value === null || value === undefined) return true;
   const number = Number(value);
@@ -41,6 +29,7 @@ function ProfileActionIcon({name,size=16}){
     copy:<><rect x="8" y="8" width="12" height="12" rx="2"/><path d="M16 8V5a2 2 0 0 0-2-2H5a2 2 0 0 0-2 2v9a2 2 0 0 0 2 2h3"/></>,
     share:<><path d="M12 16V4m-4 4 4-4 4 4"/><path d="M5 13v6a2 2 0 0 0 2 2h10a2 2 0 0 0 2-2v-6"/></>,
     lock:<><rect x="4" y="10" width="16" height="11" rx="2"/><path d="M8 10V7a4 4 0 0 1 8 0v3m-4 4v3"/></>,
+    close:<><path d="m6 6 12 12M18 6 6 18"/></>,
     info:<><circle cx="12" cy="12" r="9"/><path d="M12 11v5m0-8h.01"/></>,
     calendar:<><rect x="3" y="5" width="18" height="16" rx="2"/><path d="M16 3v4M8 3v4M3 10h18M8 14h2m4 0h2m-8 3h2"/></>
   };
@@ -224,6 +213,10 @@ export default function ProfileBuilder({ db, user, profile, onProfileUpdate, onC
   const [resumeUrl,setResumeUrl]=useState('');
   const [skillForm,setSkillForm]=useState({skill_name:'',proficiency:'intermediate'});
   const [skillQuery,setSkillQuery]=useState('');
+  const [skillResults,setSkillResults]=useState([]);
+  const [skillRecommendations,setSkillRecommendations]=useState([]);
+  const [skillSearchLoading,setSkillSearchLoading]=useState(false);
+  const [skillSearchError,setSkillSearchError]=useState('');
   const [languageForm,setLanguageForm]=useState({language_name:'',language_other:'',proficiency:'conversational'});
   const [educationForm,setEducationForm]=useState(emptyEducation);
   const [educationEditId,setEducationEditId]=useState('');
@@ -249,6 +242,90 @@ export default function ProfileBuilder({ db, user, profile, onProfileUpdate, onC
   const profileScrollRef=useRef(0);
 
   useEffect(()=>{setDraft(profile||{});},[profile]);
+
+  useEffect(()=>{
+    if(!db||activeSection!=='skills'){setSkillResults([]);setSkillRecommendations([]);setSkillSearchError('');return undefined;}
+    let live=true;
+    const timer=setTimeout(async()=>{
+      setSkillSearchLoading(true);setSkillSearchError('');
+      try{
+        const query=String(skillQuery||'').trim();
+        let searchRows=[];
+        if(query){
+          const safe=query.replace(/[(),.%_*]/g,' ').trim();
+          if(safe){
+            const result=await db.from('skill_catalog').select('id,name_en,name_ar,aliases,domain_id,category_id,concept_type').eq('active',true)
+              .or('name_en.ilike.%'+safe+'%,name_ar.ilike.%'+safe+'%').order('name_en').limit(30);
+            if(result.error)throw result.error;
+            searchRows=result.data||[];
+          }
+        }
+        if(!live)return;
+        setSkillResults(searchRows);
+        const selected=collections.skills||[];
+        let selectedIds=selected.map(item=>item.skill_id).filter(Boolean);
+        let selectedCatalog=[];
+        if(selectedIds.length){
+          const byId=await db.from('skill_catalog').select('id,domain_id,category_id').in('id',selectedIds).eq('active',true);
+          if(byId.error)throw byId.error;
+          selectedCatalog.push(...(byId.data||[]));
+        }
+        const legacyNames=selected.filter(item=>!item.skill_id).map(item=>item.skill_name).filter(Boolean);
+        if(legacyNames.length){
+          const [en,arRows]=await Promise.all([
+            db.from('skill_catalog').select('id,domain_id,category_id').in('name_en',legacyNames).eq('active',true),
+            db.from('skill_catalog').select('id,domain_id,category_id').in('name_ar',legacyNames).eq('active',true)
+          ]);
+          if(en.error)throw en.error;if(arRows.error)throw arRows.error;
+          selectedCatalog.push(...(en.data||[]),...(arRows.data||[]));
+          selectedIds=[...new Set([...selectedIds,...selectedCatalog.map(item=>item.id)])];
+        }
+        const relationResults=selectedIds.length?await Promise.all([
+          db.from('skill_relations').select('source_skill_id,target_skill_id,relation_type,weight').in('source_skill_id',selectedIds).eq('enabled',true).order('weight',{ascending:false}).limit(80),
+          db.from('skill_relations').select('source_skill_id,target_skill_id,relation_type,weight').in('target_skill_id',selectedIds).eq('enabled',true).order('weight',{ascending:false}).limit(80)
+        ]):[];
+        for(const result of relationResults)if(result.error)throw result.error;
+        const scores=new Map();
+        for(const result of relationResults)for(const edge of result.data||[]){
+          const target=selectedIds.includes(edge.source_skill_id)?edge.target_skill_id:edge.source_skill_id;
+          if(!selectedIds.includes(target))scores.set(target,Math.max(scores.get(target)||0,Number(edge.weight)||0.4));
+        }
+        const categoryIds=[...new Set(selectedCatalog.map(item=>item.category_id).filter(Boolean))];
+        const major=String(draft.major||selected[0]?.field_of_study||'').trim();
+        let majorDomainIds=[],majorCategoryIds=[];
+        if(major.length>=3){
+          const safeMajor=major.replace(/[(),.%_*]/g,' ').trim();
+          const [domainRows,categoryRows]=await Promise.all([
+            db.from('skill_domains').select('id').eq('active',true).or('name_en.ilike.%'+safeMajor+'%,name_ar.ilike.%'+safeMajor+'%').limit(10),
+            db.from('skill_categories').select('id').eq('active',true).or('name_en.ilike.%'+safeMajor+'%,name_ar.ilike.%'+safeMajor+'%').limit(10)
+          ]);
+          if(domainRows.error)throw domainRows.error;if(categoryRows.error)throw categoryRows.error;
+          majorDomainIds=(domainRows.data||[]).map(item=>item.id);
+          majorCategoryIds=(categoryRows.data||[]).map(item=>item.id);
+        }
+        const recommendationIds=[...scores.keys()];
+        const fetches=[];
+        if(recommendationIds.length)fetches.push(db.from('skill_catalog').select('id,name_en,name_ar,aliases,domain_id,category_id').in('id',recommendationIds).eq('active',true).limit(40));
+        if(categoryIds.length)fetches.push(db.from('skill_catalog').select('id,name_en,name_ar,aliases,domain_id,category_id').in('category_id',categoryIds).eq('active',true).limit(60));
+        if(majorDomainIds.length)fetches.push(db.from('skill_catalog').select('id,name_en,name_ar,aliases,domain_id,category_id').in('domain_id',majorDomainIds).eq('active',true).limit(60));
+        if(majorCategoryIds.length)fetches.push(db.from('skill_catalog').select('id,name_en,name_ar,aliases,domain_id,category_id').in('category_id',majorCategoryIds).eq('active',true).limit(40));
+        const fetched=fetches.length?await Promise.all(fetches):[];
+        for(const result of fetched)if(result.error)throw result.error;
+        const merged=new Map();
+        for(const result of fetched)for(const item of result.data||[]){
+          if(selectedIds.includes(item.id))continue;
+          const majorMatch=majorDomainIds.includes(item.domain_id)||majorCategoryIds.includes(item.category_id);
+          const categoryMatch=categoryIds.includes(item.category_id);
+          const score=Math.max(scores.get(item.id)||0,majorMatch?0.58:0,categoryMatch?0.32:0);
+          const previous=merged.get(item.id);
+          if(!previous||score>previous.score)merged.set(item.id,{...item,score});
+        }
+        if(live)setSkillRecommendations([...merged.values()].sort((a,b)=>b.score-a.score||String(a.name_en).localeCompare(String(b.name_en))).slice(0,24));
+      }catch(error){if(live){setSkillSearchError(error?.message||t('Could not load skill suggestions.','تعذر تحميل اقتراحات المهارات.'));setSkillResults([]);setSkillRecommendations([]);}}
+      finally{if(live)setSkillSearchLoading(false);}
+    },180);
+    return()=>{live=false;clearTimeout(timer);};
+  },[db,activeSection,skillQuery,collections.skills,draft.major]);
   useEffect(()=>{const media=window.matchMedia('(max-width: 820px)');const sync=()=>setMobileViewport(media.matches);sync();media.addEventListener?media.addEventListener('change',sync):media.addListener(sync);return()=>media.removeEventListener?media.removeEventListener('change',sync):media.removeListener(sync)},[]);
   useEffect(()=>{
     const syncEditorHistory=()=>{
@@ -329,18 +406,10 @@ export default function ProfileBuilder({ db, user, profile, onProfileUpdate, onC
   const completion=Math.round(progressItems.filter(Boolean).length/progressItems.length*100);
   useEffect(()=>{onCompletionChange?.(completion)},[completion,onCompletionChange]);
   const catalogOptions=kind=>catalog.filter(item=>item.kind===kind&&item.enabled).map(item=>item.name).filter(Boolean);
-  const skillSuggestions=[...new Set([...catalogOptions('skill'),...defaultSkills])];
-  const normalizedSkill=value=>String(value||'').trim().toLowerCase();
-  const relatedSkillSuggestions=[
-    ...(relatedSkillMap[normalizedSkill(draft.major||'')]||[]),
-    ...collections.education.map(item=>relatedSkillMap[normalizedSkill(item.field_of_study)]||[]).flat(),
-    ...collections.skills.map(item=>relatedSkillMap[normalizedSkill(item.skill_name)]||[]).flat()
-  ];
+  const normalizedSkill=value=>String(value||'').trim().toLocaleLowerCase();
   const selectedSkillNames=collections.skills.map(item=>normalizedSkill(item.skill_name));
-  const visibleSkillSuggestions=[...new Set([...relatedSkillSuggestions,...skillSuggestions])]
-    .filter(value=>!selectedSkillNames.includes(normalizedSkill(value)))
-    .filter(value=>!skillQuery.trim()||normalizedSkill(value).includes(normalizedSkill(skillQuery)))
-    .slice(0,18);
+  const visibleSkillSuggestions=skillResults.filter(skill=>!selectedSkillNames.includes(normalizedSkill(skill.name_en))&&!selectedSkillNames.includes(normalizedSkill(skill.name_ar)));
+  const visibleSkillRecommendations=skillRecommendations.filter(skill=>!selectedSkillNames.includes(normalizedSkill(skill.name_en))&&!selectedSkillNames.includes(normalizedSkill(skill.name_ar)));
   const majorOptions=[...new Set([...catalogOptions('major'),...taxonomy.majors])];
   const educationOptions=[...new Map([...catalogOptions('education_level').map(value=>[value,{value,label:value}]),...taxonomy.degreeLevels.map(item=>[item.en,{value:item.en,label:item[ar?'ar':'en']}])]).values()];
   const languageOptions=[...new Set([...catalogOptions('language'),...taxonomy.languages])];
@@ -390,6 +459,16 @@ export default function ProfileBuilder({ db, user, profile, onProfileUpdate, onC
     if(error)throw error;
     setDraft(current=>({...current,...patch}));
     onProfileUpdate?.(patch);
+  }
+
+  async function addSkillRecord(skill){
+    const skillName=skill.name_en||skill.name_ar||'';
+    if(!skillName.trim())return;
+    if(collections.skills.some(item=>item.skill_id===skill.id||normalizedSkill(item.skill_name)===normalizedSkill(skillName))){
+      setMessage(t('This skill is already in your profile.','هذه المهارة موجودة بالفعل في ملفك.'));
+      return;
+    }
+    await saveCollection('profile_skills',{skill_name:skillName,skill_id:skill.id,is_custom:false,proficiency:skillForm.proficiency,is_featured:false,sort_order:collections.skills.length},null,'skills');
   }
 
   async function saveCollection(table,data,id='',collectionKey=''){
@@ -559,8 +638,7 @@ export default function ProfileBuilder({ db, user, profile, onProfileUpdate, onC
   if(mobileViewport&&!editorOpen&&!onboarding){
     const accountHandle=draft.public_profile_slug||user?.email?.split('@')[0]||user?.id?.slice(0,8)||'—';
     const groupItems=[
-      {key:'skills',icon:'spark',title:t('Skills','المهارات'),description:t('Your skills and strongest capabilities','مهاراتك وأبرز نقاط قوتك'),count:sectionCounts.skills,section:'skills',tone:'brand'},
-      {key:'experience-projects',icon:'briefcase',title:t('Experience & projects','الخبرات والمشاريع'),description:t('Work, volunteering and projects','العمل والتطوع والمشاريع'),count:sectionCounts.experience+sectionCounts.projects,section:'experience',tone:'brand'},
+{key:'experience-projects',icon:'briefcase',title:t('Experience & projects','الخبرات والمشاريع'),description:t('Work, volunteering and projects','العمل والتطوع والمشاريع'),count:sectionCounts.experience+sectionCounts.projects,section:'experience',tone:'brand'},
       {key:'education-certifications',icon:'graduation',title:t('Education & certificates','التعليم والشهادات'),description:t('Degrees and professional credentials','المؤهلات والاعتمادات المهنية'),count:sectionCounts.education+sectionCounts.certifications,section:'education',tone:'brand'},
       {key:'languages',icon:'language',title:t('Languages','اللغات'),description:t('Languages and proficiency levels','اللغات ومستويات الإتقان'),count:sectionCounts.languages,section:'languages',tone:'brand'},
       {key:'social-links',icon:'external',title:t('Social links','مواقع التواصل الاجتماعي'),description:t('LinkedIn, GitHub, portfolio and more','لينكدإن وGitHub ومعرض الأعمال وغيرها'),count:sectionCounts.links,section:'links',tone:'brand'},
@@ -645,20 +723,7 @@ export default function ProfileBuilder({ db, user, profile, onProfileUpdate, onC
           ? <div className="pb-ref-skill-list">{collections.skills.slice(0,12).map(item=><span className="pb-ref-skill-chip" key={item.id||item.skill_name}>{item.skill_name}</span>)}{collections.skills.length>12&&<button type="button" className="pb-ref-more-skills" onClick={()=>openEditor('skills')}>+{collections.skills.length-12} {t('more','المزيد')}</button>}</div>
           : <div className="pb-ref-empty"><span>{t('Add the skills that best describe your abilities.','أضف المهارات التي تعبّر عن قدراتك.')}</span><button type="button" onClick={()=>openEditor('skills')}><ProfileActionIcon name="plus" size={15}/>{t('Add your first skill','أضف أول مهارة')}</button></div>}
       </section>
-
-      <section className="pb-ref-card pb-ref-challenge">
-        <div className="pb-ref-challenge-heading">
-          <div className="pb-ref-challenge-title"><span><AdminIcon name="trophy" size={21}/></span><h2>{t('Skill challenge','تحدي المهارات')}</h2></div>
-          <strong className="pb-ref-points">0 <small>{t('points','نقطة')}</small></strong>
-        </div>
-        <p>{t('Build your skills profile and keep your professional achievements organized.','طوّر ملف مهاراتك واجمع إنجازاتك المهنية في مكان واحد.')}</p>
-        <div className="pb-ref-challenge-actions">
-          <button type="button" className="pb-ref-challenge-primary" onClick={()=>openEditor('skills')}><AdminIcon name="compass" size={17}/>{t('Open skill challenge','فتح تحدي المهارات')}</button>
-          <button type="button" className="pb-ref-challenge-secondary" onClick={()=>openEditor('certifications')}><AdminIcon name="medal" size={17}/>{t('Badges','الشارات')}</button>
-        </div>
-      </section>
-
-      <section className="pb-ref-card pb-ref-groups">
+<section className="pb-ref-card pb-ref-groups">
         <div className="pb-ref-card-heading">
           <div className="pb-ref-heading-title"><span className="pb-ref-heading-mark"/><h2>{t('Profile sections','أقسام الملف')}</h2></div>
         </div>
@@ -817,8 +882,8 @@ export default function ProfileBuilder({ db, user, profile, onProfileUpdate, onC
             <div className="pb-card-heading"><div><h3>{t('Your skills','مهاراتك')}</h3><p>{t('Keep your skills in one consistent list. Pin up to three strengths and remove the rest with one tap.','احتفظ بمهاراتك في قائمة موحدة، وثبّت أهم ثلاث مهارات واحذف أي مهارة بضغطة واحدة.')}</p></div><span className="pb-step-tag">{collections.skills.length}</span></div>
             {collections.skills.length?<div className="pb-selected-skill-list">{collections.skills.map(item=><div className="pb-selected-skill" key={item.id}>
               <span className="pb-selected-skill-copy"><strong>{item.skill_name}</strong><small>{labelOption(taxonomy.proficiency,item.proficiency)}</small></span>
-              <button type="button" className={'pb-icon-button '+(item.is_featured?'active':'')} disabled={!item.is_featured&&collections.skills.filter(skill=>skill.is_featured).length>=3} aria-label={item.is_featured?t('Unpin skill','إلغاء تثبيت المهارة'):t('Pin skill','تثبيت المهارة')} title={item.is_featured?t('Featured skill','مهارة مثبتة'):t('Pin in top skills','تثبيت ضمن أهم المهارات')} onClick={()=>saveCollection('profile_skills',{skill_name:item.skill_name,proficiency:item.proficiency,is_featured:!item.is_featured,sort_order:item.sort_order},item.id,'skills')}><AdminIcon name="bookmark" size={14}/></button>
-              <button type="button" className="pb-chip-remove" aria-label={t('Remove skill','حذف المهارة')} title={t('Remove','حذف')} onClick={()=>deleteCollection('profile_skills',item.id,'skills')}>×</button>
+              <button type="button" className={'pb-icon-button '+(item.is_featured?'active':'')} disabled={!item.is_featured&&collections.skills.filter(skill=>skill.is_featured).length>=3} aria-label={item.is_featured?t('Unpin skill','إلغاء تثبيت المهارة'):t('Pin skill','تثبيت المهارة')} title={item.is_featured?t('Featured skill','مهارة مثبتة'):t('Pin in top skills','تثبيت ضمن أهم المهارات')} onClick={()=>saveCollection('profile_skills',{skill_name:item.skill_name,skill_id:item.skill_id||null,is_custom:item.is_custom===true,proficiency:item.proficiency,is_featured:!item.is_featured,sort_order:item.sort_order},item.id,'skills')}><AdminIcon name="bookmark" size={14}/></button>
+              <button type="button" className="pb-chip-remove" aria-label={t('Remove skill','حذف المهارة')} title={t('Remove','حذف')} onClick={()=>deleteCollection('profile_skills',item.id,'skills')}><ProfileActionIcon name="close" size={13}/></button>
             </div>)}</div>:<EmptyState title={t('No skills added yet','لم تضف مهارات بعد')} description={t('Add skills you can demonstrate through your study, work or projects.','أضف المهارات التي تستطيع إثباتها من خلال الدراسة أو العمل أو المشاريع.')}/>}
           </section>
           <section className="pb-card">
@@ -827,9 +892,12 @@ export default function ProfileBuilder({ db, user, profile, onProfileUpdate, onC
               <Field label={t('Search skills','ابحث عن مهارة')}><input type="search" value={skillQuery} onChange={event=>setSkillQuery(event.target.value)} placeholder={t('e.g. Computer Science, Python, Data Analysis…','مثال: علوم الحاسب، Python، تحليل البيانات…')} autoComplete="off"/></Field>
               <Field label={t('Proficiency','مستوى الإتقان')}><select value={skillForm.proficiency} onChange={event=>setSkillForm(current=>({...current,proficiency:event.target.value}))}>{taxonomy.proficiency.map(item=><option key={item.value} value={item.value}>{item[ar?'ar':'en']}</option>)}</select></Field>
             </div>
-            {visibleSkillSuggestions.length>0&&<div className="pb-suggestion-cloud">{visibleSkillSuggestions.map(value=><button type="button" className="pb-suggested-skill" key={value} onClick={()=>saveCollection('profile_skills',{skill_name:value,proficiency:skillForm.proficiency,is_featured:false,sort_order:collections.skills.length},null,'skills')}><ProfileActionIcon name="plus" size={14}/>{value}</button>)}</div>}
-            {skillQuery.trim()&&visibleSkillSuggestions.length===0&&<p className="pb-skill-no-results">{t('No matching skill in the catalog. You can add it as a custom skill.','لا توجد مهارة مطابقة في القائمة. يمكنك إضافتها كمهارة مخصصة.')}</p>}
-            {skillQuery.trim()&&!collections.skills.some(item=>normalizedSkill(item.skill_name)===normalizedSkill(skillQuery))&&<div className="pb-custom-skill-row"><span>{t('Custom skill','مهارة مخصصة')}: <strong>{skillQuery.trim()}</strong></span><button type="button" className="pb-button" disabled={saving} onClick={()=>saveCollection('profile_skills',{skill_name:skillQuery.trim(),proficiency:skillForm.proficiency,is_featured:false,sort_order:collections.skills.length},null,'skills')}><ProfileActionIcon name="plus" size={15}/>{t('Add skill','إضافة المهارة')}</button></div>}
+            {skillSearchLoading&&<p className="pb-skill-no-results">{t('Searching the skill catalogue…','جاري البحث في قاموس المهارات…')}</p>}
+            {skillSearchError&&<p className="pb-skill-no-results" role="status">{skillSearchError}</p>}
+            {skillQuery.trim()&&visibleSkillSuggestions.length>0&&<div className="pb-skill-result-group"><small>{t('Search results','نتائج البحث')}</small><div className="pb-suggestion-cloud">{visibleSkillSuggestions.map(skill=><button type="button" className="pb-suggested-skill" key={skill.id} onClick={()=>addSkillRecord(skill)}><ProfileActionIcon name="plus" size={14}/>{ar?skill.name_ar||skill.name_en:skill.name_en}</button>)}</div></div>}
+            {!skillQuery.trim()&&visibleSkillRecommendations.length>0&&<div className="pb-skill-result-group"><small>{t('Recommended from your skills and study field','مهارات مقترحة بناءً على مهاراتك وتخصصك')}</small><div className="pb-suggestion-cloud">{visibleSkillRecommendations.map(skill=><button type="button" className="pb-suggested-skill" key={skill.id} onClick={()=>addSkillRecord(skill)}><ProfileActionIcon name="plus" size={14}/>{ar?skill.name_ar||skill.name_en:skill.name_en}</button>)}</div></div>}
+            {skillQuery.trim()&&visibleSkillSuggestions.length===0&&!skillSearchLoading&&<p className="pb-skill-no-results">{t('No matching skill in the catalogue. You can add it as a custom skill.','لا توجد مهارة مطابقة في القاموس. يمكنك إضافتها كمهارة مخصصة.')}</p>}
+            {skillQuery.trim()&&!collections.skills.some(item=>normalizedSkill(item.skill_name)===normalizedSkill(skillQuery))&&<div className="pb-custom-skill-row"><span>{t('Custom skill','مهارة مخصصة')}: <strong>{skillQuery.trim()}</strong></span><button type="button" className="pb-button" disabled={saving||skillSearchLoading} onClick={()=>saveCollection('profile_skills',{skill_name:skillQuery.trim(),skill_id:null,is_custom:true,proficiency:skillForm.proficiency,is_featured:false,sort_order:collections.skills.length},null,'skills')}><ProfileActionIcon name="plus" size={15}/>{t('Add skill','إضافة المهارة')}</button></div>}
           </section>
         </>}
 
