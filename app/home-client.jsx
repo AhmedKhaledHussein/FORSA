@@ -82,9 +82,9 @@ export default function Home({initialPath='/'}){
  const englishHeroAccent=homeCopy('hero_accent','next chapter.','لمستقبلك.');
  const englishHeroTitleParts=(()=>{
   const title=String(englishHeroTitle||'').trim();
-  const preferred=title.match(/^(.*?)(\\s+for\\s+your\\b.*)$/i);
+  const preferred=title.match(/^(.*?)(\s+for\s+your\b.*)$/i);
   if(preferred)return [preferred[1].trim(),preferred[2].trim()];
-  const words=title.split(/\\s+/).filter(Boolean);
+  const words=title.split(/\s+/).filter(Boolean);
   if(words.length<2)return [title,''];
   let split=1,best=Infinity;
   for(let i=1;i<words.length;i++){
