@@ -5,6 +5,7 @@ import { readFileSync } from 'node:fs';
 const read = path => readFileSync(new URL(path, import.meta.url), 'utf8');
 const layout = read('../app/layout.jsx');
 const profileStyles = read('../app/experience.css');
+const heroStyles = read('../app/globals.css');
 
 test('the floating share control is not mounted globally', () => {
   assert.doesNotMatch(layout, /import ShareButton from ['"]\.\/share-button['"]/);
@@ -28,6 +29,17 @@ test('Arabic homepage search preserves RTL alignment and shifts the action inwar
 const workspace = read('../app/home-client.jsx');
 const dock = read('../app/pwa-ui.jsx');
 const pwaStyles = read('../app/pwa.css');
+
+test('English mobile homepage hero matches the Arabic two-line layout and lower search placement',()=>{
+  assert.ok(workspace.includes('englishHeroTitleParts'));
+  assert.ok(workspace.includes('className="hero-title-line"'));
+  const englishHero=heroStyles.slice(heroStyles.lastIndexOf('/* English mobile homepage hero mirrors the Arabic two-line composition'));
+  assert.match(englishHero,/hero-banner--ltr \.hero-copy \.eyebrow[\\s\\S]*display:none!important/);
+  assert.match(englishHero,/hero-banner--ltr \.hero-copy h1 \.hero-title-line[\\s\\S]*display:block!important/);
+  assert.match(englishHero,/hero-banner--ltr \.hero-copy \.hero-search[\\s\\S]*margin:0!important/);
+  assert.match(englishHero,/padding:30px 20px max\\(58px,env\\(safe-area-inset-bottom\\)\\)/);
+});
+
 
 test('customer mobile account owns the workspace tools and the header launcher is notifications', () => {
   assert.ok(workspace.includes('mobile-admin-home'));
@@ -81,9 +93,9 @@ test('mobile dock is a single translucent glass surface with a moving spring len
   assert.ok(dock.includes('upDistance>=18'));
   assert.ok(dock.includes('aria-label={label}'));
   assert.ok(dock.includes('<span className="sr-only">{label}</span>'));
-  assert.ok(pwaStyles.includes('backdrop-filter:blur(28px) saturate(155%)'));
-  assert.ok(pwaStyles.includes('--mobile-glass-background:rgba(17,14,29,.56)'));
-  assert.ok(pwaStyles.includes('--mobile-glass-background:rgba(250,249,253,.68)'));
+  assert.ok(pwaStyles.includes('backdrop-filter:blur(14px) saturate(140%)'));
+  assert.ok(pwaStyles.includes('--mobile-glass-background:rgba(17,14,29,.46)'));
+  assert.ok(pwaStyles.includes('--mobile-glass-background:rgba(250,249,253,.52)'));
   assert.ok(pwaStyles.includes('mobile-nav-indicator{pointer-events:none;filter:none}'));
   assert.ok(!pwaStyles.includes('filter:drop-shadow(0 0 9px rgba(142,101,255'));
   assert.ok(pwaStyles.includes('mobile-glass-indicator-stretch'));
