@@ -85,7 +85,7 @@ test('mobile dock is a single translucent glass surface with a moving spring len
   assert.ok(pwaStyles.includes('--mobile-glass-background:rgba(13,11,22,.98)'));
   assert.ok(pwaStyles.includes('--mobile-glass-background:rgba(250,249,253,.98)'));
   assert.ok(pwaStyles.includes('mobile-nav-indicator{pointer-events:none;filter:none}'));
-  assert.doesNotMatch(pwaStyles, /filter:drop-shadow\\(0 0 9px rgba\\(142,101,255/);
+  assert.ok(!pwaStyles.includes('filter:drop-shadow(0 0 9px rgba(142,101,255'));
   assert.ok(pwaStyles.includes('mobile-glass-indicator-stretch'));
   assert.ok(pwaStyles.includes('transform:scale(.86)'));
   assert.ok(pwaStyles.includes('.mobile-nav-item.mobile-active .mobile-nav-icon{'));
