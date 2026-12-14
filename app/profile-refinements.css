@@ -264,3 +264,9 @@ html[data-theme=light] .pb-education-record .pb-record-actions .pb-icon-button.d
  .pb-education-record .pb-record-actions{gap:6px}
  .pb-education-delete-modal{padding:18px}
 }
+
+
+/* Compact institution result metadata. */
+.pb-result-location{display:flex;align-items:center;flex-wrap:wrap;gap:4px 10px}
+.pb-result-country{display:inline-flex;align-items:center;gap:5px}
+.pb-result-country .pb-country-flag{width:19px;height:13px;margin:0}

@@ -26,9 +26,9 @@ test('education requires country before institution search and loads institution
  assert.ok(builder.includes('pb-institution-mark'));
 });
 test('education GPA is constrained to 0 through 4 with decimal support and numeric persistence',()=>{
- assert.ok(builder.includes('min="0" max="4" step="0.01"'));
- assert.ok(builder.includes('validGpa(value)'));
- assert.ok(builder.includes('Number(educationData.gpa)'));
+ assert.ok(builder.includes('min="0" max="4" step="any"'));
+ assert.ok(builder.includes('validGpa(gpaValue)'));
+ assert.ok(builder.includes('Number(gpaValue)'));
 });
 test('availability is loaded and saved through the authenticated availability collection',()=>{
  assert.ok(builder.includes("db.from('profile_availability')"));
