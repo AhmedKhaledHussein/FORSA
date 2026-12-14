@@ -196,3 +196,71 @@ html[data-theme=light] .pb-chip-remove:hover{
   background:transparent!important;
   box-shadow:none!important;
 }
+
+
+/* Education country directory: all 249 entries, theme-safe and keyboard accessible. */
+.pb-country-field{position:relative;width:100%}
+.pb-country-picker{position:relative;width:100%;z-index:2}
+.pb-country-picker.is-open{z-index:90}
+.pb-country-results{max-height:min(340px,48vh);overscroll-behavior:contain;scrollbar-width:thin}
+html[data-theme] .pb-country-results{background:var(--surface)!important;color:var(--fg)!important;border-color:var(--line)!important}
+html[data-theme] .pb-country-results .pb-country-option{
+ display:grid!important;grid-template-columns:28px minmax(0,1fr) auto!important;align-items:center!important;gap:10px!important;
+ width:100%!important;min-height:39px!important;padding:8px 10px!important;border:1px solid transparent!important;border-radius:9px!important;
+ background:transparent!important;color:var(--fg)!important;text-align:start!important;font:inherit!important;box-shadow:none!important;filter:none!important;cursor:pointer
+}
+html[data-theme] .pb-country-results .pb-country-option:hover,
+html[data-theme] .pb-country-results .pb-country-option:focus-visible,
+html[data-theme] .pb-country-results .pb-country-option[aria-selected=true]{
+ background:var(--soft)!important;color:var(--fg)!important;border-color:var(--line)!important;box-shadow:none!important;filter:none!important
+}
+html[data-theme] .pb-country-results .pb-country-option[aria-selected=true]{color:var(--accent)!important}
+.pb-country-results .pb-country-option>span{min-width:0;font-size:12px}
+.pb-country-results .pb-country-option small{font-size:10px;color:var(--muted)}
+.pb-country-empty{padding:14px 10px;text-align:center;color:var(--muted);font-size:11px}
+.pb-selected-country-change{padding:5px 9px!important;border:1px solid transparent!important;border-radius:8px!important;background:var(--soft)!important;color:var(--accent)!important;font-size:11px!important;font-weight:650!important;box-shadow:none!important;filter:none!important}
+.pb-selected-country-change:hover{background:var(--soft)!important;color:var(--accent)!important;border-color:var(--line)!important;filter:none!important}
+.pb-selected-country>span{display:flex;align-items:center;gap:6px;min-width:0}
+.pb-selected-country>span small{font-size:9px;color:var(--muted)}
+.pb-institution-mark{position:relative}
+.pb-institution-mark-fallback{width:100%;height:100%;place-items:center;color:var(--accent);font-size:19px;font-weight:750}
+.pb-institution-mark img{position:absolute;inset:0}
+.pb-selected-institution{min-width:0}
+.pb-selected-institution-fallback{display:grid!important;place-items:center;flex:0 0 32px;width:32px;height:32px;border-radius:9px;background:var(--soft);color:var(--accent);font-weight:750}
+.pb-selected-institution>img{flex:0 0 32px}
+.pb-education-location{display:flex;align-items:center;flex-wrap:wrap;gap:5px 10px;margin-top:5px;color:var(--muted);font-size:10px;line-height:1.5}
+.pb-education-country{display:inline-flex;align-items:center;gap:5px}
+.pb-education-country .pb-country-flag{margin:0}
+.pb-institution-results .pb-result-mark{position:relative;overflow:hidden}
+.pb-institution-results .pb-result-mark img{position:absolute;inset:0;width:100%;height:100%;object-fit:contain;border-radius:10px;background:#fff}
+.pb-result-mark-fallback{display:grid;place-items:center;width:100%;height:100%;font-size:12px;font-weight:800;color:var(--accent)}
+.pb-education-record .pb-record-actions{gap:8px}
+.pb-education-record .pb-record-actions .pb-icon-button{
+ width:33px;height:33px;border-radius:10px;background:var(--surface-2);border-color:var(--line);color:var(--muted);
+ box-shadow:none!important;transform:none!important;transition:background .16s,border-color .16s,color .16s
+}
+.pb-education-record .pb-record-actions .pb-icon-button:hover:not(:disabled){background:var(--soft);border-color:var(--accent);color:var(--accent);box-shadow:none!important;transform:none!important}
+.pb-education-record .pb-record-actions .pb-icon-button.danger{background:rgba(202,83,91,.075);border-color:rgba(202,83,91,.17);color:#c36a71}
+.pb-education-record .pb-record-actions .pb-icon-button.danger:hover:not(:disabled){background:rgba(202,83,91,.12);border-color:rgba(202,83,91,.25);color:#b95760;box-shadow:none!important;transform:none!important}
+html[data-theme=light] .pb-education-record .pb-record-actions .pb-icon-button{background:#f7f4fb;border-color:#e8e1f0;color:#766b86}
+html[data-theme=light] .pb-education-record .pb-record-actions .pb-icon-button.danger{background:#fff3f3;border-color:#f2dddd;color:#bd6970}
+html[data-theme=light] .pb-education-record .pb-record-actions .pb-icon-button.danger:hover:not(:disabled){background:#ffeded;border-color:#eccfd1;color:#ad525a}
+.pb-education-delete-modal{width:min(460px,100%)}
+.pb-education-delete-modal .pb-modal-heading{align-items:center}
+.pb-education-delete-icon{display:grid;place-items:center;flex:0 0 42px;width:42px;height:42px;border:1px solid rgba(202,83,91,.18);border-radius:13px;background:rgba(202,83,91,.09);color:#c36a71}
+.pb-education-delete-copy{flex:1;min-width:0}
+.pb-education-delete-copy h3{margin:0 0 5px}
+.pb-education-delete-summary{display:grid;gap:5px;padding:13px 15px;border:1px solid var(--line);border-radius:12px;background:var(--surface-2);color:var(--fg)}
+.pb-education-delete-summary strong{font-size:12px;overflow-wrap:anywhere}
+.pb-education-delete-summary small{font-size:10px;color:var(--muted)}
+.pb-education-delete-modal .pb-form-actions{justify-content:flex-end;margin-top:17px}
+.pb-education-delete-confirm{min-height:38px;padding:8px 14px;border:1px solid rgba(202,83,91,.22)!important;border-radius:10px;background:rgba(202,83,91,.1)!important;color:#bd626a!important;font:inherit;font-size:12px;font-weight:650;cursor:pointer;box-shadow:none!important;filter:none!important}
+.pb-education-delete-confirm:hover:not(:disabled){background:rgba(202,83,91,.16)!important;border-color:rgba(202,83,91,.34)!important;color:#aa4e57!important;filter:none!important}
+.pb-education-delete-confirm:disabled{opacity:.55;cursor:not-allowed}
+.pb-modal-close{display:grid;place-items:center;width:30px;height:30px;border:1px solid var(--line)!important;border-radius:9px;background:var(--surface-2)!important;color:var(--muted)!important;font-size:18px;cursor:pointer}
+.pb-modal-close:hover:not(:disabled){background:var(--soft)!important;color:var(--fg)!important;filter:none!important}
+@media(max-width:640px){
+ .pb-country-results{max-height:min(300px,42vh)}
+ .pb-education-record .pb-record-actions{gap:6px}
+ .pb-education-delete-modal{padding:18px}
+}

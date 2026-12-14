@@ -50,3 +50,38 @@ test('selected skill chips stay compact and readable in light mode without hover
   assert.match(styles, /html\[data-theme=light\] \.pb-chip-remove/);
   assert.match(styles, /\.pb-selected-skill:hover\{[\s\S]*?box-shadow:none!important/);
 });
+
+
+test('education country picker exposes the complete searchable country directory with theme-safe options', () => {
+  const styles=read('../app/profile-refinements.css');
+  assert.match(builder, /pb-education-country-results/);
+  assert.match(builder, /className="pb-country-option"/);
+  assert.match(builder, /normalizeCountrySearch\(educationCountryQuery\)/);
+  assert.doesNotMatch(builder, /pb-country-results[\s\S]*?slice\(0,12\)/);
+  assert.match(styles, /html\[data-theme\] \.pb-country-results \.pb-country-option/);
+  assert.match(styles, /\.pb-country-option\[aria-selected=true\]/);
+});
+
+test('education majors load from the selected institution catalog and remain manually editable', () => {
+  assert.match(builder, /institution_programs/);
+  assert.match(builder, /institution_source_id/);
+  assert.match(builder, /Choose a listed major or type your own/);
+  assert.match(builder, /field_of_study:institutionChanged\?'':current\.field_of_study/);
+  assert.match(builder, /Choose a university first to load its available majors/);
+});
+
+test('education GPA accepts decimals only within the 0 to 4 range', () => {
+  const migration=read('../supabase/migrations/20261213090443_profile_availability_and_institution_programs.sql');
+  assert.match(builder, /min="0" max="4" step="any"/);
+  assert.match(builder, /number >= 0 && number <= 4/);
+  assert.match(migration, /check \(gpa is null or \(gpa >= 0 and gpa <= 4\)\)/i);
+});
+
+test('education delete action uses an accessible branded confirmation dialog', () => {
+  const styles=read('../app/profile-refinements.css');
+  assert.match(builder, /role="alertdialog"/);
+  assert.match(builder, /pb-education-delete-confirm/);
+  assert.match(builder, /setEducationDeleteTarget\(item\)/);
+  assert.match(styles, /\.pb-education-delete-modal/);
+  assert.match(styles, /\.pb-icon-button\.danger/);
+});

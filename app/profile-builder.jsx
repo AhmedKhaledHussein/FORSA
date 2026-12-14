@@ -14,13 +14,18 @@ const emptySocial = { platform:'linkedin', label:'', url:'' };
 const emptyAvailability = { day_of_week:'1', start_time:'09:00', end_time:'17:00', timezone:'UTC' };
 const emptySuggestion = { name:'', country_code:'EG', city:'', institution_type:'university', ownership:'unknown', website:'', notes:'' };
 function validGpa(value) {
-  if (value === '' || value === null || value === undefined) return true;
-  const number = Number(value);
+  if (value === null || value === undefined || String(value).trim() === '') return true;
+  const raw = String(value).trim();
+  if (!/^(?:\d+(?:\.\d*)?|\.\d+)$/.test(raw)) return false;
+  const number = Number(raw);
   return Number.isFinite(number) && number >= 0 && number <= 4;
 }
 const countryFlag = code => String(code || '').toUpperCase().length === 2
   ? 'https://flagcdn.com/w40/'+String(code).toLowerCase()+'.png'
   : 'https://flagcdn.com/w40/un.png';
+const normalizeCountrySearch = value => String(value || '').normalize('NFKD')
+  .replace(/[\u0300-\u036f]/g,'').replace(/[\u064B-\u065F\u0670]/g,'')
+  .toLocaleLowerCase().trim();
 const SOCIAL_PLATFORMS=[['linkedin','LinkedIn'],['github','GitHub'],['portfolio','Portfolio'],['behance','Behance'],['dribbble','Dribbble'],['x','X'],['instagram','Instagram'],['facebook','Facebook'],['threads','Threads'],['youtube','YouTube'],['medium','Medium'],['stackoverflow','Stack Overflow'],['website','Website'],['other','Other']];
 const socialPlatformLabel=(platform,ar=false)=>({linkedin:'LinkedIn',github:'GitHub',portfolio:ar?'معرض الأعمال':'Portfolio',behance:'Behance',dribbble:'Dribbble',x:'X',instagram:'Instagram',facebook:'Facebook',threads:'Threads',youtube:'YouTube',medium:'Medium',stackoverflow:'Stack Overflow',website:ar?'موقع إلكتروني':'Website',other:ar?'أخرى':'Other'}[String(platform||'').toLowerCase()]||'Other');
 function SocialPlatformIcon({platform,size=22}){
@@ -280,6 +285,8 @@ export default function ProfileBuilder({ db, user, profile, onProfileUpdate, onC
   const [educationEditId,setEducationEditId]=useState('');
   const [educationCountryQuery,setEducationCountryQuery]=useState('');
   const [educationCountryOpen,setEducationCountryOpen]=useState(false);
+  const [educationDeleteTarget,setEducationDeleteTarget]=useState(null);
+  const educationCountryPickerRef=useRef(null);
   const [programOptions,setProgramOptions]=useState([]);
   const [programLoading,setProgramLoading]=useState(false);
   const [experienceForm,setExperienceForm]=useState(emptyExperience);
@@ -300,6 +307,24 @@ export default function ProfileBuilder({ db, user, profile, onProfileUpdate, onC
   const profileScrollRef=useRef(0);
 
   useEffect(()=>{setDraft(profile||{});},[profile]);
+
+  useEffect(()=>{
+    if(!educationCountryOpen)return undefined;
+    const closeOutside=event=>{
+      if(!educationCountryPickerRef.current?.contains(event.target))setEducationCountryOpen(false);
+    };
+    const closeOnEscape=event=>{
+      if(event.key==='Escape'){setEducationCountryOpen(false);setEducationCountryQuery('');}
+    };
+    document.addEventListener('pointerdown',closeOutside);
+    document.addEventListener('focusin',closeOutside);
+    document.addEventListener('keydown',closeOnEscape);
+    return()=>{
+      document.removeEventListener('pointerdown',closeOutside);
+      document.removeEventListener('focusin',closeOutside);
+      document.removeEventListener('keydown',closeOnEscape);
+    };
+  },[educationCountryOpen]);
 
   useEffect(()=>{
     if(!db||activeSection!=='skills'){setSkillResults([]);setSkillRecommendations([]);setSkillSearchError('');return undefined;}
@@ -424,8 +449,9 @@ export default function ProfileBuilder({ db, user, profile, onProfileUpdate, onC
   useEffect(()=>{
     if(!db||!user?.id||!educationForm.institution_source_id){setProgramOptions([]);setProgramLoading(false);return undefined;}
     let active=true;
+    setProgramOptions([]);
     setProgramLoading(true);
-    db.from('institution_programs').select('program_name,program_name_ar').eq('institution_source_id',educationForm.institution_source_id).eq('verified',true).eq('enabled',true).order('program_name')
+    db.from('institution_programs').select('program_name,program_name_ar,degree_level').eq('institution_source_id',educationForm.institution_source_id).eq('verified',true).eq('enabled',true).order('program_name')
       .then(({data,error})=>{if(!active)return;setProgramOptions(error?[]:(data||[]));setProgramLoading(false);})
       .catch(()=>{if(active){setProgramOptions([]);setProgramLoading(false);}});
     return()=>{active=false;};
@@ -552,8 +578,8 @@ export default function ProfileBuilder({ db, user, profile, onProfileUpdate, onC
     if(collectionKey==='availability'){setAvailabilityForm(emptyAvailability);setAvailabilityEditId('');}
   }
 
-  async function deleteCollection(table,id,key){
-    if(!window.confirm(t('Delete this item?','هل تريد حذف هذا العنصر؟')))return;
+  async function deleteCollection(table,id,key,confirmed=false){
+    if(!confirmed&&!window.confirm(t('Delete this item?','هل تريد حذف هذا العنصر؟')))return false;
     const deleted=await runSave(async()=>{
       const {data,error}=await db.from(table).delete().eq('id',id).eq('user_id',user.id).select('id').maybeSingle();
       if(error)throw error;
@@ -561,13 +587,14 @@ export default function ProfileBuilder({ db, user, profile, onProfileUpdate, onC
       const refreshed=await refreshCollections();
       await syncProfileFromCollections(refreshed);
     },t('Item deleted.','تم حذف العنصر.'));
-    if(!deleted)return;
+    if(!deleted)return false;
     if(key==='education'){setEducationForm(emptyEducation);setEducationEditId('')}
     if(key==='experience'){setExperienceForm(emptyExperience);setExperienceEditId('')}
     if(key==='projects'){setProjectForm(emptyProject);setProjectEditId('')}
     if(key==='certifications'){setCertForm(emptyCertification);setCertEditId('')}
     if(key==='links'){setSocialForm(emptySocial);setSocialEditId('')}
     if(key==='availability'){setAvailabilityForm(emptyAvailability);setAvailabilityEditId('')}
+    return true;
   }
 
   async function savePreferences(){
@@ -624,12 +651,20 @@ export default function ProfileBuilder({ db, user, profile, onProfileUpdate, onC
     if(target==='overview'){
       setDraft(current=>({...current,institution_name:item.name_en||item.name,institution_country_code:item.country_code||'',institution_classification:item.classification||'',institution_ownership:item.ownership||''}));
     }else{
-      setEducationForm(current=>({...current,institution_name:item.name_ar&&ar?item.name_ar:(item.name_en||item.name),institution_name_en:item.name_en||item.name,institution_country_code:item.country_code||current.institution_country_code||'',institution_source_id:item.source_id||item.id||'',institution_logo_url:item.institution_logo_url||item.image_url||'',institution_website:item.website||'',institution_city:item.city||'',institution_classification:item.classification||'',institution_ownership:item.ownership||''}));
+      const nextName=item.name_ar&&ar?item.name_ar:(item.name_en||item.name);
+      const nextNameEn=item.name_en||item.name;
+      const nextSourceId=item.source_id||item.id||'';
+      setEducationForm(current=>{
+        const institutionChanged=current.institution_source_id!==nextSourceId||current.institution_name_en!==nextNameEn;
+        return {...current,institution_name:nextName,institution_name_en:nextNameEn,institution_country_code:item.country_code||current.institution_country_code||'',institution_source_id:nextSourceId,institution_logo_url:item.institution_logo_url||item.image_url||'',institution_website:item.website||'',institution_city:item.city||'',institution_classification:item.classification||'',institution_ownership:item.ownership||'',field_of_study:institutionChanged?'':current.field_of_study};
+      });
+      setProgramOptions([]);
       setEducationCountryQuery('');
+      setEducationCountryOpen(false);
     }
   }
 
-  function editEducation(item){setEducationEditId(item.id);setEducationForm({...emptyEducation,...item,gpa:item.gpa??'',start_year:formatYear(item.start_year),end_year:formatYear(item.end_year)});setEducationCountryQuery('');setActiveSection('education');}
+  function editEducation(item){setEducationEditId(item.id);setEducationForm({...emptyEducation,...item,gpa:item.gpa??'',start_year:formatYear(item.start_year),end_year:formatYear(item.end_year)});setEducationCountryQuery('');setEducationCountryOpen(false);setEducationDeleteTarget(null);setActiveSection('education');}
   function editExperience(item){setExperienceEditId(item.id);setExperienceForm({...item,start_date:item.start_date||'',end_date:item.end_date||'',skills_used:safeArray(item.skills_used)});setActiveSection('experience');}
   function editProject(item){setProjectEditId(item.id);setProjectForm({...item,technologies:(item.technologies||[]).join(', '),start_date:item.start_date||'',end_date:item.end_date||''});setActiveSection('projects');}
   function editCertification(item){setCertEditId(item.id);setCertForm({...item,issue_date:item.issue_date||'',expiry_date:item.expiry_date||''});setActiveSection('certifications');}
@@ -878,35 +913,93 @@ export default function ProfileBuilder({ db, user, profile, onProfileUpdate, onC
           <section className="pb-card">
             <div className="pb-card-heading"><div><h3>{t('Education history','المؤهلات التعليمية')}</h3><p>{t('Your university and academic qualifications.','جامعتك ومؤهلاتك الأكاديمية.')}</p></div><span className="pb-step-tag">{collections.education.length}</span></div>
             {collections.education.length?collections.education.map(item=><article className="pb-record pb-education-record" key={item.id}>
-              <div className="pb-institution-mark">{item.institution_logo_url?<img src={item.institution_logo_url} alt="" loading="lazy" referrerPolicy="no-referrer"/>:<span>{(item.institution_name_en||item.institution_name||'U').trim().charAt(0).toUpperCase()}</span>}</div>
-              <div className="pb-record-body"><strong>{item.degree_level||t('Education','التعليم')} {item.field_of_study&&'· '+item.field_of_study}</strong><p>{item.institution_name||t('Institution not specified','لم تحدد المؤسسة')}</p>{(item.institution_city||item.institution_country_code)&&<small>{[item.institution_city,displayCountry(item.institution_country_code)].filter(Boolean).join(' · ')}</small>}{item.institution_website&&<a className="pb-record-link" href={item.institution_website} target="_blank" rel="noreferrer">{t('Official website','الموقع الرسمي')}</a>}<small>{[item.start_year,item.is_current?t('Present','حتى الآن'):item.end_year].filter(Boolean).join(' – ')}{(item.gpa??item.grade)!==''&&(item.gpa??item.grade)!=null?' · '+t('GPA','المعدل')+': '+(item.gpa??item.grade)+'/4':''}</small>{item.description&&<p className="pb-record-description">{item.description}</p>}</div>
-              <div className="pb-record-actions"><button type="button" className="pb-icon-button" aria-label={t('Edit education','تعديل المؤهل')} title={t('Edit','تعديل')} onClick={()=>editEducation(item)}><ProfileActionIcon name="edit" size={15}/></button><button type="button" className="pb-icon-button danger" aria-label={t('Delete education','حذف المؤهل')} title={t('Delete','حذف')} onClick={()=>deleteCollection('profile_education',item.id,'education')}><AdminIcon name="trash" size={15}/></button></div>
+              <div className="pb-institution-mark">
+                <span className="pb-institution-mark-fallback" style={{display:item.institution_logo_url?'none':'grid'}}>{(item.institution_name_en||item.institution_name||'U').trim().charAt(0).toUpperCase()}</span>
+                {item.institution_logo_url&&<img src={item.institution_logo_url} alt="" loading="lazy" referrerPolicy="no-referrer" onError={event=>{event.currentTarget.hidden=true;const fallback=event.currentTarget.previousElementSibling;if(fallback)fallback.style.display='grid';}}/>}
+              </div>
+              <div className="pb-record-body">
+                <strong>{item.degree_level||t('Education','التعليم')} {item.field_of_study&&'· '+item.field_of_study}</strong>
+                <p>{item.institution_name||t('Institution not specified','لم تحدد المؤسسة')}</p>
+                {(item.institution_city||item.institution_country_code)&&<small className="pb-education-location">{item.institution_city&&<span>{item.institution_city}</span>}{item.institution_country_code&&<span className="pb-education-country"><img className="pb-country-flag" src={countryFlag(item.institution_country_code)} alt="" loading="lazy"/> {displayCountry(item.institution_country_code)}</span>}</small>}
+                {item.institution_website&&<a className="pb-record-link" href={item.institution_website} target="_blank" rel="noreferrer">{t('Official website','الموقع الرسمي')}</a>}
+                <small>{[item.start_year,item.is_current?t('Present','حتى الآن'):item.end_year].filter(Boolean).join(' – ')}{(item.gpa??item.grade)!==''&&(item.gpa??item.grade)!=null?' · '+t('GPA','المعدل')+': '+(item.gpa??item.grade)+'/4':''}</small>
+                {item.description&&<p className="pb-record-description">{item.description}</p>}
+              </div>
+              <div className="pb-record-actions">
+                <button type="button" className="pb-icon-button" aria-label={t('Edit education','تعديل المؤهل')} title={t('Edit','تعديل')} onClick={()=>editEducation(item)}><ProfileActionIcon name="edit" size={15}/></button>
+                <button type="button" className="pb-icon-button danger" aria-label={t('Delete education','حذف المؤهل')} title={t('Delete','حذف')} onClick={()=>setEducationDeleteTarget(item)}><AdminIcon name="trash" size={15}/></button>
+              </div>
             </article>):<EmptyState title={t('Add your education','أضف مؤهلاتك التعليمية')} description={t('Start with your current or most recent qualification.','ابدأ بمؤهلك الحالي أو الأحدث.')} />}
           </section>
           <section className="pb-card">
             <div className="pb-card-heading"><div><h3>{educationEditId?t('Edit education','تعديل المؤهل'):t('Add education','إضافة مؤهل تعليمي')}</h3><p>{t('Choose your country first, then select your university and available major. You can always enter a custom value.','اختر الدولة أولًا، ثم الجامعة والتخصص المتاح. ويمكنك إدخال قيمة مخصصة عند الحاجة.')}</p></div></div>
-            <form className="pb-form-grid" onSubmit={event=>{event.preventDefault();const {degree_other,...educationData}=educationForm;const degreeLevel=educationForm.degree_level==='Other'?degree_other:educationForm.degree_level;if(!validGpa(educationData.gpa)){setMessage(t('GPA must be between 0 and 4.','يجب أن يكون المعدل بين 0 و4.'));return;}if(!educationForm.institution_country_code){setMessage(t('Choose the country of study first.','اختر دولة الدراسة أولًا.'));return;}if(!educationForm.institution_name?.trim()){setMessage(t('Choose or enter your university.','اختر الجامعة أو اكتب اسمها.'));return;}return saveCollection('profile_education',{...educationData,degree_level:degreeLevel||'',gpa:educationData.gpa===''?null:Number(educationData.gpa),grade:educationData.gpa===''?(educationData.grade||''):String(educationData.gpa),start_year:educationData.start_year?Number(educationData.start_year):null,end_year:educationData.is_current?null:(educationData.end_year?Number(educationData.end_year):null)},educationEditId,'education')}}>
+            <form className="pb-form-grid" onSubmit={event=>{event.preventDefault();const {degree_other,...educationData}=educationForm;const degreeLevel=educationForm.degree_level==='Other'?degree_other:educationForm.degree_level;const gpaValue=String(educationData.gpa??'').trim();if(!validGpa(gpaValue)){setMessage(t('GPA must be between 0 and 4.','يجب أن يكون المعدل بين 0 و4.'));return;}if(!educationForm.institution_country_code){setMessage(t('Choose the country of study first.','اختر دولة الدراسة أولًا.'));return;}if(!educationForm.institution_name?.trim()){setMessage(t('Choose or enter your university.','اختر الجامعة أو اكتب اسمها.'));return;}return saveCollection('profile_education',{...educationData,degree_level:degreeLevel||'',gpa:gpaValue===''?null:Number(gpaValue),grade:gpaValue===''?(educationData.grade||''):gpaValue,start_year:educationData.start_year?Number(educationData.start_year):null,end_year:educationData.is_current?null:(educationData.end_year?Number(educationData.end_year):null)},educationEditId,'education')}}>
               <Field label={t('Country of study','دولة الدراسة')} className="pb-field-wide">
-                <div className="pb-country-picker">
-                  <input value={educationCountryQuery} onFocus={()=>setEducationCountryOpen(true)} onChange={event=>{setEducationCountryQuery(event.target.value);setEducationCountryOpen(true)}} placeholder={t('Search for a country…','ابحث عن دولة…')} aria-label={t('Search for a country','ابحث عن دولة')} autoComplete="off"/>
-                  {educationCountryOpen&&<div className="pb-country-results" role="listbox">{countries.filter(item=>!educationCountryQuery.trim()||(String(item.name_en||'')+' '+String(item.name_ar||'')+' '+String(item.code||'')).toLowerCase().includes(educationCountryQuery.toLowerCase())).slice(0,12).map(item=><button type="button" key={item.code} role="option" aria-selected={educationForm.institution_country_code===item.code} onClick={()=>{setEducationForm(current=>({...current,institution_country_code:item.code,institution_name:'',institution_name_en:'',institution_source_id:'',institution_logo_url:'',institution_website:'',institution_city:'',institution_classification:'',institution_ownership:'',field_of_study:''}));setEducationCountryQuery('');setEducationCountryOpen(false);setProgramOptions([])}}><img className="pb-country-flag" src={countryFlag(item.code)} alt="" loading="lazy"/><span>{item[ar?'name_ar':'name_en']}</span><small>{item.code}</small></button>)}</div>}
+                <div className="pb-country-field" ref={educationCountryPickerRef}>
+                  <div className={'pb-country-picker'+(educationCountryOpen?' is-open':'')}>
+                    <input id="pb-education-country" value={educationCountryQuery}
+                      onFocus={()=>setEducationCountryOpen(true)}
+                      onChange={event=>{setEducationCountryQuery(event.target.value);setEducationCountryOpen(true)}}
+                      onKeyDown={event=>{
+                        if(event.key==='ArrowDown'){event.preventDefault();event.currentTarget.closest('.pb-country-picker')?.querySelector('[role="option"]')?.focus();}
+                        if(event.key==='Escape'){setEducationCountryOpen(false);}
+                      }}
+                      aria-label={t('Search for a country','ابحث عن دولة')}
+                      aria-expanded={educationCountryOpen}
+                      aria-controls="pb-education-country-results"
+                      placeholder={t('Search by country name or ISO code…','ابحث باسم الدولة أو رمزها…')}
+                      autoComplete="off"/>
+                    {educationCountryOpen&&<div id="pb-education-country-results" className="pb-country-results" role="listbox">
+                      {countries.filter(item=>{
+                        const query=normalizeCountrySearch(educationCountryQuery);
+                        return !query||[item.name_en,item.name_ar,item.code].some(value=>normalizeCountrySearch(value).includes(query));
+                      }).sort((left,right)=>String(left[ar?'name_ar':'name_en']).localeCompare(String(right[ar?'name_ar':'name_en']),ar?'ar':'en')).map(item=>
+                        <button type="button" className="pb-country-option" key={item.code} role="option" aria-selected={educationForm.institution_country_code===item.code}
+                          onClick={()=>{
+                            setEducationForm(current=>({...current,institution_country_code:item.code,institution_name:'',institution_name_en:'',institution_source_id:'',institution_logo_url:'',institution_website:'',institution_city:'',institution_classification:'',institution_ownership:'',field_of_study:''}));
+                            setEducationCountryQuery('');
+                            setEducationCountryOpen(false);
+                            setProgramOptions([]);
+                          }}>
+                          <img className="pb-country-flag" src={countryFlag(item.code)} alt="" loading="lazy"/>
+                          <span>{item[ar?'name_ar':'name_en']}</span><small>{item.code}</small>
+                        </button>
+                      )}
+                      {!countries.some(item=>{
+                        const query=normalizeCountrySearch(educationCountryQuery);
+                        return !query||[item.name_en,item.name_ar,item.code].some(value=>normalizeCountrySearch(value).includes(query));
+                      })&&<div className="pb-country-empty">{t('No matching country found.','لم نعثر على دولة مطابقة.')}</div>}
+                    </div>}
+                  </div>
+                  {educationForm.institution_country_code&&<div className="pb-selected-country">
+                    <span><img className="pb-country-flag" src={countryFlag(educationForm.institution_country_code)} alt="" loading="lazy"/> {displayCountry(educationForm.institution_country_code)} <small>{educationForm.institution_country_code}</small></span>
+                    <button type="button" className="pb-selected-country-change" onClick={()=>{setEducationForm(current=>({...current,institution_country_code:'',institution_name:'',institution_name_en:'',institution_source_id:'',institution_logo_url:'',institution_website:'',institution_city:'',institution_classification:'',institution_ownership:'',field_of_study:''}));setProgramOptions([]);setEducationCountryQuery('');setEducationCountryOpen(true);}}>{t('Change','تغيير')}</button>
+                  </div>}
                 </div>
-                {educationForm.institution_country_code&&<div className="pb-selected-country"><span><img className="pb-country-flag" src={countryFlag(educationForm.institution_country_code)} alt="" loading="lazy"/> {displayCountry(educationForm.institution_country_code)}</span><button type="button" onClick={()=>{setEducationForm(current=>({...current,institution_country_code:'',institution_name:'',institution_name_en:'',institution_source_id:'',institution_logo_url:'',institution_website:'',institution_city:'',field_of_study:''}));setProgramOptions([])}}>{t('Change','تغيير')}</button></div>}
               </Field>
               <Field label={t('University / Institution','الجامعة أو المؤسسة التعليمية')} className="pb-field-wide">
                 {educationForm.institution_country_code?<InstitutionPicker value={educationForm.institution_name} countryCode={educationForm.institution_country_code} onSelect={item=>selectInstitution('education',item)} ar={ar} t={t} onSuggest={(name,country)=>setSuggestionForm({...emptySuggestion,name,country_code:country||educationForm.institution_country_code})}/>:<div className="pb-inline-hint">{t('Select a country to search its universities.','اختر الدولة أولًا للبحث عن جامعاتها.')}</div>}
-                {educationForm.institution_name&&<div className="pb-selected-institution">{educationForm.institution_logo_url?<img src={educationForm.institution_logo_url} alt="" loading="lazy" referrerPolicy="no-referrer"/>:<span>{(educationForm.institution_name_en||educationForm.institution_name).charAt(0).toUpperCase()}</span>}<div><strong>{educationForm.institution_name_en||educationForm.institution_name}</strong><small>{[educationForm.institution_city,displayCountry(educationForm.institution_country_code)].filter(Boolean).join(' · ')}</small>{educationForm.institution_website&&<a href={educationForm.institution_website} target="_blank" rel="noreferrer">{t('Official website','الموقع الرسمي')}</a>}</div></div>}
+                {educationForm.institution_name&&<div className="pb-selected-institution">
+                  <span className="pb-selected-institution-fallback" style={{display:educationForm.institution_logo_url?'none':'grid'}}>{(educationForm.institution_name_en||educationForm.institution_name).charAt(0).toUpperCase()}</span>
+                  {educationForm.institution_logo_url&&<img src={educationForm.institution_logo_url} alt="" loading="lazy" referrerPolicy="no-referrer" onError={event=>{event.currentTarget.hidden=true;const fallback=event.currentTarget.previousElementSibling;if(fallback)fallback.style.display='grid';}}/>}
+                  <div><strong>{educationForm.institution_name_en||educationForm.institution_name}</strong>
+                    <small className="pb-education-location">{educationForm.institution_city&&<span>{educationForm.institution_city}</span>}<span className="pb-education-country"><img className="pb-country-flag" src={countryFlag(educationForm.institution_country_code)} alt="" loading="lazy"/> {displayCountry(educationForm.institution_country_code)}</span></small>
+                    {educationForm.institution_website&&<a href={educationForm.institution_website} target="_blank" rel="noreferrer">{t('Official website','الموقع الرسمي')}</a>}
+                  </div>
+                </div>}
               </Field>
               <Field label={t('Major / Field of study','التخصص')} className="pb-field-wide">
-                <input required list="pb-verified-program-options" value={educationForm.field_of_study} onChange={event=>setEducationForm(current=>({...current,field_of_study:event.target.value}))} placeholder={t('Search a university major or enter it manually','ابحث عن تخصص أو اكتبه بنفسك')}/>
-                <datalist id="pb-verified-program-options">{programOptions.map((item,index)=><option key={item.program_name+index} value={item.program_name}>{item.program_name_ar||item.program_name}</option>)}</datalist>
-                {programLoading?<small role="status">{t('Loading verified university majors…','جارٍ تحميل التخصصات المعتمدة…')}</small>:programOptions.length===0&&educationForm.institution_source_id?<small>{t('No verified major is listed for this university yet. You can enter your major manually.','لا توجد تخصصات معتمدة مسجلة لهذه الجامعة حاليًا. يمكنك كتابة تخصصك يدويًا.')}</small>:null}
+                {educationForm.institution_name?<>
+                  <input required list="pb-verified-program-options" value={educationForm.field_of_study} onChange={event=>setEducationForm(current=>({...current,field_of_study:event.target.value}))} placeholder={t('Choose a listed major or type your own','اختر تخصصًا من القائمة أو اكتبه بنفسك')} autoComplete="off"/>
+                  <datalist id="pb-verified-program-options">{programOptions.filter(item=>!item.degree_level||!educationForm.degree_level||item.degree_level===educationForm.degree_level||educationForm.degree_level==='Other').map((item,index)=><option key={item.program_name+index} value={item.program_name}>{item.program_name_ar||item.program_name}</option>)}</datalist>
+                  {programLoading?<small role="status">{t('Loading verified programs for this university…','جارٍ تحميل تخصصات الجامعة الموثقة…')}</small>:programOptions.length===0?<small>{t('No verified program list is available for this university yet. You can enter the major manually.','لا توجد قائمة تخصصات موثقة لهذه الجامعة حتى الآن. يمكنك كتابة التخصص يدويًا.')}</small>:<small>{t('Suggestions are based on the selected university and degree. You can also enter a custom major.','الاقتراحات مرتبطة بالجامعة والدرجة المختارة، ويمكنك كتابة تخصص مخصص.')}</small>}
+                </>:<div className="pb-inline-hint">{t('Choose a university first to load its available majors.','اختر الجامعة أولًا لعرض التخصصات المتاحة بها.')}</div>}
               </Field>
               <Field label={t('Degree / Qualification','الدرجة العلمية')}><select required value={educationForm.degree_level} onChange={event=>setEducationForm(current=>({...current,degree_level:event.target.value}))}><option value="">{t('Choose degree','اختر الدرجة')}</option>{taxonomy.degreeLevels.map(item=><option key={item.value} value={item.value}>{item[ar?'ar':'en']}</option>)}</select></Field>
               {educationForm.degree_level==='Other'&&<Field label={t('Specify qualification','حدد الدرجة العلمية')}><input required value={educationForm.degree_other} onChange={event=>setEducationForm(current=>({...current,degree_other:event.target.value}))} placeholder={t('Write your qualification','اكتب مؤهلك العلمي')}/></Field>}
               <Field label={t('Start year','سنة البداية')}><input type="number" min="1950" max="2200" value={educationForm.start_year} onChange={event=>setEducationForm(current=>({...current,start_year:event.target.value}))} placeholder="2022"/></Field>
               <Field label={t('End year / Expected graduation','سنة التخرج / المتوقعة')}><input type="number" min="1950" max="2200" value={educationForm.end_year} disabled={educationForm.is_current} onChange={event=>setEducationForm(current=>({...current,end_year:event.target.value}))} placeholder="2026"/></Field>
-              <Field label={t('GPA (0–4)','المعدل (من 0 إلى 4)')} hint={t('Enter a value from 0 to 4. Decimal values are supported.','أدخل قيمة من 0 إلى 4، مع دعم الكسور العشرية.')}><input type="number" min="0" max="4" step="0.01" inputMode="decimal" value={educationForm.gpa} onChange={event=>{const value=event.target.value;if(validGpa(value))setEducationForm(current=>({...current,gpa:value}));}} placeholder="3.75"/></Field>
+              <Field label={t('GPA (0–4)','المعدل (من 0 إلى 4)')} hint={t('Enter any decimal value from 0 to 4. Values outside this range are rejected.','أدخل أي قيمة عشرية من 0 إلى 4، وأي قيمة خارج النطاق مرفوضة.')}><input type="number" min="0" max="4" step="any" inputMode="decimal" value={educationForm.gpa} onChange={event=>setEducationForm(current=>({...current,gpa:event.target.value}))} placeholder="3.75"/></Field>
               <Field label={t('Additional details','تفاصيل إضافية')} className="pb-field-wide"><textarea rows="3" value={educationForm.description} onChange={event=>setEducationForm(current=>({...current,description:event.target.value}))} placeholder={t('Activities, achievements or relevant coursework…','أنشطة أو إنجازات أو مواد دراسية ذات صلة…')}/></Field>
               <label className="pb-check pb-field-wide"><input type="checkbox" checked={educationForm.is_current} onChange={event=>setEducationForm(current=>({...current,is_current:event.target.checked,end_year:event.target.checked?'':current.end_year}))}/><span>{t('I am currently studying here','ما زلت أدرس في هذه المؤسسة')}</span></label>
               <div className="pb-form-actions pb-field-wide"><button className="pb-button" disabled={saving}>{educationEditId?t('Update education','تحديث المؤهل'):t('Add education','إضافة المؤهل')}</button>{educationEditId&&<button type="button" className="pb-button pb-button-ghost" onClick={()=>{setEducationForm(emptyEducation);setEducationEditId('')}}>{t('Cancel','إلغاء')}</button>}</div>
@@ -1080,5 +1173,27 @@ export default function ProfileBuilder({ db, user, profile, onProfileUpdate, onC
       <Field label={t('Official website','الموقع الرسمي')} className="pb-field-wide"><input value={suggestionForm.website} onChange={event=>setSuggestionForm(current=>({...current,website:event.target.value}))} placeholder="https://"/></Field>
       <Field label={t('Additional information','معلومات إضافية')} className="pb-field-wide"><textarea rows="3" value={suggestionForm.notes} onChange={event=>setSuggestionForm(current=>({...current,notes:event.target.value}))}/></Field>
     </div><div className="pb-form-actions"><button type="button" className="pb-button pb-button-ghost" onClick={()=>setSuggestionForm(null)}>{t('Cancel','إلغاء')}</button><button type="button" className="pb-button" disabled={suggestionSaving||!suggestionForm.name.trim()} onClick={suggestInstitution}>{suggestionSaving?t('Sending…','جاري الإرسال…'):t('Send for review','إرسال للمراجعة')}</button></div></section></div>}
+    {educationDeleteTarget&&<div className="pb-modal-backdrop" role="presentation" onMouseDown={event=>{if(event.target===event.currentTarget&&!saving)setEducationDeleteTarget(null)}}>
+      <section className="pb-modal pb-education-delete-modal" role="alertdialog" aria-modal="true" aria-labelledby="pb-education-delete-title" aria-describedby="pb-education-delete-description">
+        <div className="pb-modal-heading">
+          <div className="pb-education-delete-icon"><AdminIcon name="trash" size={19}/></div>
+          <div className="pb-education-delete-copy">
+            <h3 id="pb-education-delete-title">{t('Delete education record?','حذف المؤهل التعليمي؟')}</h3>
+            <p id="pb-education-delete-description">{t('This will permanently remove this education entry from your profile.','سيؤدي هذا إلى حذف المؤهل التعليمي من ملفك الشخصي نهائيًا.')}</p>
+          </div>
+          <button type="button" className="pb-modal-close" aria-label={t('Close','إغلاق')} disabled={saving} onClick={()=>setEducationDeleteTarget(null)}>×</button>
+        </div>
+        <div className="pb-education-delete-summary">
+          <strong>{educationDeleteTarget.institution_name||educationDeleteTarget.institution_name_en}</strong>
+          <small>{[educationDeleteTarget.degree_level,educationDeleteTarget.field_of_study].filter(Boolean).join(' · ')}</small>
+        </div>
+        <div className="pb-form-actions">
+          <button type="button" className="secondary" disabled={saving} onClick={()=>setEducationDeleteTarget(null)}>{t('Cancel','إلغاء')}</button>
+          <button type="button" className="pb-education-delete-confirm" disabled={saving} onClick={async()=>{const deleted=await deleteCollection('profile_education',educationDeleteTarget.id,'education',true);if(deleted)setEducationDeleteTarget(null);}}>
+            {saving?t('Deleting…','جارٍ الحذف…'):t('Delete education','حذف المؤهل')}
+          </button>
+        </div>
+      </section>
+    </div>}
   </div>;
 }

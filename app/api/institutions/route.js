@@ -1,5 +1,5 @@
 import { NextResponse } from 'next/server';
-import { searchEgyptInstitutions, normalizeOpenAlexInstitution, normalizeRorInstitution, normalizeApprovedInstitutionSuggestion } from '../../../lib/profile-directory.mjs';
+import { searchEgyptInstitutions, normalizeOpenAlexInstitution, normalizeRorInstitution, normalizeApprovedInstitutionSuggestion, mergeInstitutionDirectoryRecords } from '../../../lib/profile-directory.mjs';
 
 export const runtime = 'nodejs';
 export const dynamic = 'force-dynamic';
@@ -34,7 +34,7 @@ export async function GET(request) {
       community=(await communityResponse.json()).map(normalizeApprovedInstitutionSuggestion);
     }catch(error){directoryErrors.push('FORSA: '+(error?.message||'temporarily unavailable'))}
   }
-  const shouldQueryOpenAlex = searchTerm.length >= 2 || (countryCode.length === 2 && countryCode !== 'EG') || (!query && !countryCode && (!type || type === 'university' || type === 'college') && (!ownership || ownership === 'unknown'));
+  const shouldQueryOpenAlex = searchTerm.length >= 2 || countryCode.length === 2 || (!query && !countryCode && (!type || type === 'university' || type === 'college') && (!ownership || ownership === 'unknown'));
   let global = [];
 
   if (shouldQueryOpenAlex) {
@@ -83,15 +83,7 @@ export async function GET(request) {
     }
   }
 
-  const seen = new Set();
-  const results = [];
-  for (const record of [...local, ...community, ...global]) {
-    const key = `${record.country_code}:${String(record.name || '').normalize('NFKC').toLocaleLowerCase().replace(/[\sـ]+/g, ' ').trim()}`;
-    if (!record.name || seen.has(key)) continue;
-    seen.add(key);
-    results.push(record);
-    if (results.length >= limit) break;
-  }
+  const results = mergeInstitutionDirectoryRecords([...local, ...community, ...global],limit);
 
   return NextResponse.json({
     results,

@@ -2,7 +2,7 @@ import test from 'node:test';
 import assert from 'node:assert/strict';
 import countries from '../data/countries.json' with { type: 'json' };
 import egyptInstitutions from '../data/egypt-institutions.json' with { type: 'json' };
-import { normalizeDirectoryText, searchEgyptInstitutions, normalizeOpenAlexInstitution, normalizeRorInstitution, normalizeApprovedInstitutionSuggestion, getInstitutionSourceLabel } from '../lib/profile-directory.mjs';
+import { normalizeDirectoryText, searchEgyptInstitutions, normalizeOpenAlexInstitution, normalizeRorInstitution, normalizeApprovedInstitutionSuggestion, mergeInstitutionDirectoryRecords, getInstitutionSourceLabel } from '../lib/profile-directory.mjs';
 
 test('country directory contains the ISO country list in Arabic and English', () => {
   assert.equal(countries.length, 249);
@@ -62,4 +62,33 @@ test('FORSA-approved institution submissions enter the searchable directory with
  assert.equal(record.ownership,'private');
  assert.equal(record.recognition_status,'admin_approved');
  assert.equal(record.classification,'custom');
+});
+
+
+test('official local institution records are enriched with global logos and websites without losing official status',()=>{
+ const official={
+  id:'EG:1',name:'جامعة القاهرة',name_ar:'جامعة القاهرة',name_en:'Cairo University',country_code:'EG',
+  recognition_status:'officially_listed',classification:'public_university',ownership:'public',source:'Egypt official directory'
+ };
+ const global=normalizeOpenAlexInstitution({
+  id:'https://openalex.org/I123456',display_name:'Cairo University',country_code:'EG',
+  homepage_url:'https://cu.edu.eg',image_url:'https://cu.edu.eg/logo.png',geo:{city:'Giza'}
+ });
+ const [merged]=mergeInstitutionDirectoryRecords([official,global],20);
+ assert.equal(merged.id,'EG:1');
+ assert.equal(merged.recognition_status,'officially_listed');
+ assert.equal(merged.classification,'public_university');
+ assert.equal(merged.name_ar,'جامعة القاهرة');
+ assert.equal(merged.institution_logo_url,'https://cu.edu.eg/logo.png');
+ assert.equal(merged.website,'https://cu.edu.eg');
+ assert.equal(merged.source_id,'https://openalex.org/I123456');
+ assert.equal(merged.city,'Giza');
+});
+
+test('institution directory merging does not collapse same-name institutions from different countries',()=>{
+ const first={id:'A',name:'Central University',name_en:'Central University',country_code:'US',recognition_status:'directory_record'};
+ const second={id:'B',name:'Central University',name_en:'Central University',country_code:'GB',recognition_status:'directory_record'};
+ const merged=mergeInstitutionDirectoryRecords([first,second],20);
+ assert.equal(merged.length,2);
+ assert.deepEqual(merged.map(item=>item.country_code),['US','GB']);
 });
