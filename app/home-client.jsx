@@ -38,6 +38,18 @@ function MatchBreakdown({result,t}){
  </section>;
 }
 function CategoryIcon({type}){const paths={scholarship:<><path d="m2 10 10-5 10 5-10 5-10-5Z"/><path d="M6 12v5c4 3 8 3 12 0v-5M22 10v6"/></>,internship:<><rect x="3" y="7" width="18" height="14" rx="2"/><path d="M8 7V4h8v3M3 13h18M10 13v2h4v-2"/></>,job:<><rect x="4" y="3" width="16" height="18" rx="2"/><path d="M8 7h2m4 0h2M8 11h2m4 0h2M8 15h2m4 0h2m-6 6v-3h4v3"/></>,course:<><path d="M12 6C8 3 4 4 3 5v14c3-1 6-1 9 1 3-2 6-2 9-1V5c-1-1-5-2-9 1Zm0 0v14"/></>,program:<><path d="M12 3v18M3 12h18M5.6 5.6l12.8 12.8M18.4 5.6 5.6 18.4"/><circle cx="12" cy="12" r="9"/></>,competition:<><path d="M8 3h8v7a4 4 0 0 1-8 0V3Zm0 2H4v2c0 3 2 4 4 4m8-6h4v2c0 3-2 4-4 4m-4 3v5m-5 2h10"/></>};return <svg width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="1.6" strokeLinecap="round" strokeLinejoin="round" aria-hidden="true">{paths[type]||paths.program}</svg>}
+function MatchingFeatureIcon({name}) {
+ const shapes={
+  target:<><circle cx="12" cy="12" r="8.5"/><circle cx="12" cy="12" r="4.2"/><path d="M12 2v2m10 8h-2"/></>,
+  spark:<><path d="m12 2 2.3 6.7L21 11l-6.7 2.3L12 20l-2.3-6.7L3 11l6.7-2.3L12 2Z"/><path d="m19 15 1.2 2.8L23 19l-2.8 1.2L19 23l-1.2-2.8L15 19l2.8-1.2L19 15Z"/></>,
+  trusted:<><path d="m12 3 9 5-9 5-9-5 9-5Z"/><path d="m3 12 9 5 9-5M3 16l9 5 9-5"/></>,
+  alerts:<><path d="M18 9a6 6 0 0 0-12 0c0 7-3 7-3 9h18c0-2-3-2-3-9Z"/><path d="M10 21h4"/></>,
+  personalized:<><path d="M13 2 4 14h7l-1 8 10-13h-7l0-7Z"/></>,
+  arrow:<><path d="M4 12h15"/><path d="m13 5 7 7-7 7"/></>,
+  play:<><path d="m9 6 10 6-10 6V6Z" fill="currentColor" stroke="none"/></>
+ };
+ return <svg className="matching-feature-svg" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="1.8" strokeLinecap="round" strokeLinejoin="round" aria-hidden="true">{shapes[name]||shapes.spark}</svg>;
+}
 function SearchIcon(){return <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="1.8" aria-hidden="true"><circle cx="10.5" cy="10.5" r="6.5"/><path d="m16 16 5 5"/></svg>}
 const destinations=[['United States','الولايات المتحدة','US'],['United Kingdom','بريطانيا','GB'],['Australia','أستراليا','AU'],['Canada','كندا','CA'],['Germany','ألمانيا','DE'],['France','فرنسا','FR'],['Netherlands','هولندا','NL'],['Japan','اليابان','JP'],['Turkey','تركيا','TR'],['South Korea','كوريا الجنوبية','KR'],['Italy','إيطاليا','IT'],['Sweden','السويد','SE'],['Egypt','مصر','EG'],['Saudi Arabia','السعودية','SA'],['United Arab Emirates','الإمارات','AE'],['Qatar','قطر','QA']];
 const descriptions={scholarship:['Explore funding and study opportunities','اكتشف المنح والتمويل الدراسي'],internship:['Gain practical experience','اكتسب خبرة عملية'],job:['Find your next career step','اعثر على خطوتك المهنية التالية'],course:['Learn and develop new skills','تعلّم وطوّر مهاراتك'],program:['Exchange, fellowships and more','التبادل والزمالات والبرامج'],competition:['Challenges and competitions','المسابقات والتحديات']};
@@ -276,7 +288,36 @@ export default function Home({initialPath='/'}){
   <div className="home-category-grid">{activeCategories.map(c=><button className="home-category-tile" key={c} title={descriptions[c]?.[ar?1:0]} onClick={()=>browse(c)}><span className="home-category-icon"><CategoryIcon type={c}/></span><strong>{cat(c)}</strong></button>)}</div>
  </section>
  <section data-section="countries" className="home-band country-band"><div className="home-section"><div className="section-heading"><div><h2>{t('Explore opportunities around the world','اكتشف وجهات الفرص حول العالم')}</h2><p className="muted">{t('Choose a country to see available opportunities.','اختر الدولة لاستكشاف الفرص المتاحة فيها.')}</p></div><button className="secondary" onClick={()=>browse()}>{t('View all opportunities','عرض جميع الفرص')}</button></div><div className="country-grid">{destinations.slice(0,allCountries?destinations.length:12).map(([en,arabic,code])=><button key={code} className="country-button" onClick={()=>browse('','',en)}><span className="country-code">{code}</span><span>{t(en,arabic)}</span><span className="country-arrow"><AdminIcon name="external" size={13}/></span></button>)}</div><button className="ghost country-toggle" onClick={()=>setAllCountries(!allCountries)} aria-expanded={allCountries}>{allCountries?t('Show fewer countries','عرض دول أقل'):t('Show all destinations','عرض كل الوجهات')+' ('+destinations.length+')'}</button></div></section>
- <section data-section="matching" className="home-band"><div className="home-section"><div className="feature-banner matching-banner"><div className="feature-copy"><span className="eyebrow">{t('PERSONALIZED DISCOVERY','اكتشاف مخصص')}</span><h2>{t('Discover what matches your ambitions','اكتشف الفرص التي تتوافق مع طموحاتك')}</h2><p>{t('Your education, interests and eligibility help FORSA identify relevant opportunities. Matching is an initial guide, not a guarantee of acceptance.','يساعد ملفك وتعليمك واهتماماتك فرصة في تحديد الفرص المناسبة. التطابق مؤشر مبدئي وليس ضمانًا للقبول.')}</p><button onClick={()=>{user?go('dashboard'):goAuth('signup')}}>{t('See my recommendations','اكتشف ترشيحاتي')} <AdminIcon name="external" size={13}/></button><div className="feature-points"><span>✓ {t('Personal preferences','تفضيلاتك الشخصية')}</span><span>✓ {t('Eligibility checks','فحص الأهلية')}</span></div><small className="feature-note">{t('Personality assessment is not available yet.','اختبار الشخصية غير متاح حاليًا.')}</small></div><div className="matching-art" aria-hidden="true"><div className="match-ring"><img src="/brand/symbol.svg" alt=""/></div><div className="match-chip match-a"><CategoryIcon type="scholarship"/>{t('Education','التعليم')}</div><div className="match-chip match-b"><CategoryIcon type="job"/>{t('Career','المهنة')}</div><div className="match-chip match-c"><CategoryIcon type="course"/>{t('Interests','الاهتمامات')}</div></div></div></div></section>
+ <section data-section="matching" className="home-band matching-opportunity-band">
+  <div className="home-section">
+   <div className="feature-banner matching-banner matching-banner-v2" aria-labelledby="matching-opportunities-title">
+    <span className="matching-profile-badge"><MatchingFeatureIcon name="spark"/><span>{t('Using your professional profile','باستخدام ملفك المهني')}</span></span>
+    <div className="matching-copy">
+     <span className="eyebrow matching-eyebrow"><MatchingFeatureIcon name="target"/>{t('Discover opportunities','اكتشاف الفرص')}</span>
+     <h2 id="matching-opportunities-title">{t('Discover opportunities that match your ambitions','اكتشف الفرص التي تتوافق مع طموحاتك')}</h2>
+     <p>{t('We surface jobs, internships and courses that fit your professional profile and interests.','نقترح عليك فرص العمل، والتدريب، والدورات المناسبة بناءً على ملفك المهني واهتماماتك.')}</p>
+    </div>
+    <div className="matching-art" aria-hidden="true">
+     <span className="matching-art-glow"/>
+     <img src="/illustrations/forsa-opportunity-match.webp" alt="" width="384" height="384" loading="lazy" decoding="async"/>
+    </div>
+    <div className="matching-feature-grid">
+     {[
+      ['trusted',t('Trusted sources','من مصادر موثوقة'),t('Verified opportunities from official sources','فرص معتمدة ومحدثة دائمًا')],
+      ['alerts',t('Smart alerts','تنبيهات ذكية'),t('For every new opportunity','لكل فرصة جديدة')],
+      ['personalized',t('Personalized opportunities','فرص مخصصة'),t('Recommendations tailored to your skills','توصيات تناسب مهاراتك')]
+     ].map(([icon,title,description])=><article className="matching-feature-card" key={icon}>
+      <span className="matching-feature-icon"><MatchingFeatureIcon name={icon}/></span>
+      <span className="matching-feature-copy"><strong>{title}</strong><small>{description}</small></span>
+     </article>)}
+    </div>
+    <div className="matching-actions">
+     <button type="button" className="matching-action-primary" onClick={()=>{user?go('dashboard'):goAuth('signup')}}>{t('Discover opportunities now','اكتشف الفرص الآن')}<MatchingFeatureIcon name="arrow"/></button>
+     <button type="button" className="matching-action-secondary" onClick={()=>go('faq')}>{t('How do recommendations work?','كيف تعمل التوصيات؟')}<MatchingFeatureIcon name="play"/></button>
+    </div>
+   </div>
+  </div>
+ </section>
  <section data-section="learn" className="home-section"><div className="section-heading"><div><h2>{t('Learn and prepare','تعلّم واستعد')}</h2><p className="muted">{t('Practical tips for your next application.','نصائح عملية لتجهيز طلبك القادم.')}</p></div></div><div className="guide-grid">{[[t('How to find a scholarship','كيف تبحث عن منحة دراسية؟'),t('Start with your degree and preferred country, then read the official eligibility rules and deadline before preparing your documents.','ابدأ بالدرجة العلمية والدولة المفضلة، ثم راجع شروط الأهلية والموعد النهائي من المصدر الرسمي قبل تجهيز المستندات.'),'scholarship'],[t('Prepare for your first internship','استعد لأول تدريب مهني'),t('List your relevant skills and projects, tailor your CV to the role, and follow the official application instructions.','حدد مهاراتك ومشاريعك ذات الصلة، وخصص سيرتك الذاتية للفرصة، واتبع تعليمات التقديم الرسمية.'),'internship'],[t('Keep track of applications','تابع طلبات التقديم'),t('Save relevant listings, check deadlines regularly, and update your application status as you progress.','احفظ الفرص المناسبة وراجع المواعيد بانتظام وحدّث حالة التقديم كلما تقدمت.'),'job']].map(([title,body,c])=><article className="guide-card" key={c}><div className="guide-cover"><CategoryIcon type={c}/></div><div className="guide-body"><h3>{title}</h3><details><summary>{t('Read guide','اقرأ النصيحة')}</summary><p>{body}</p></details><button className="ghost" onClick={()=>browse(c)}>{t('Explore opportunities','استكشف الفرص')} <AdminIcon name="external" size={13}/></button></div></article>)}</div></section>
  
  {['scholarship','internship','job','program','competition'].filter(c=>active.some(o=>o.category===c)).map(c=><section key={c} className="home-section"><div className="section-heading"><h2>{cat(c)}</h2><button className="secondary" onClick={()=>browse(c)}>{t('View all','عرض المزيد')} <AdminIcon name="external" size={13}/></button></div><HomeRail label={cat(c)}>{cards(active.filter(o=>o.category===c).slice(0,12))}</HomeRail></section>)}
