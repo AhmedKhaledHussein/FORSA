@@ -54,7 +54,9 @@ test('mobile profile uses SVG icons for all new visual controls', () => {
 test('mobile profile cards support both themes, responsive spacing and the installed-app dock', () => {
   assert.ok(styles.includes('html[data-theme=dark] .pb-mobile-overview'));
   assert.ok(styles.includes('html[data-theme=light] .pb-mobile-overview'));
-  assert.ok(pwaStyles.includes('.mobile-nav-indicator{'));\n  assert.ok(pwaStyles.includes('.mobile-nav-item.mobile-active'));\n  assert.ok(!styles.includes('.app:has(.pb-mobile-overview) .mobile-nav .mobile-active .mobile-nav-icon'));
+  assert.ok(pwaStyles.includes('.mobile-nav-indicator{'));
+  assert.ok(pwaStyles.includes('.mobile-nav-item.mobile-active'));
+  assert.ok(!styles.includes('.app:has(.pb-mobile-overview) .mobile-nav .mobile-active .mobile-nav-icon'));
   assert.ok(pwaStyles.includes('env(safe-area-inset-bottom)'));
   assert.ok(styles.includes('.pb-ref-group-row'));
 });
