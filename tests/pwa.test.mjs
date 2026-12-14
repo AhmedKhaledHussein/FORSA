@@ -94,3 +94,24 @@ test('service worker rejects redirected, private or wrong MIME static assets',()
  assert.ok(s.includes("type.includes('image/svg+xml')"));assert.ok(s.includes('Offline fallback not verified'));
  assert.ok(!s.includes('cache.addAll('));
 });
+
+test('profile mobile dock keeps the shared glass indicator without a purple icon capsule',()=>{
+ const css=read('app/experience.css'),pwa=read('app/pwa.css'),ui=read('app/pwa-ui.jsx');
+ assert.ok(!css.includes('.app:has(.pb-mobile-overview) .mobile-nav .mobile-active .mobile-nav-icon'));
+ assert.ok(pwa.includes('.mobile-nav-indicator{'));
+ assert.ok(ui.includes('<span className="mobile-nav-indicator"'));
+});
+test('release version includes the generated build ID and version endpoints bypass caches',()=>{
+ const generator=read('scripts/generate-pwa-assets.mjs'),worker=read('scripts/service-worker.template.js'),config=read('next.config.mjs'),profile=read('app/profile-builder.jsx');
+ assert.ok(generator.includes("const releaseVersion=releasePackage.version+'+'+version.slice(0,8)"));
+ assert.ok(generator.includes("replaceAll('__APP_VERSION__',releaseVersion)"));
+ assert.ok(generator.includes('version:releaseVersion,baseVersion:releasePackage.version,build:version'));
+ assert.ok(generator.includes('JSON.stringify(releaseVersion)'));
+ assert.ok(worker.includes("const APP_VERSION='__APP_VERSION__'"));
+ assert.ok(config.includes("source:'/app-version.json'"));
+ assert.ok(config.includes("source:'/update-manifest.json'"));
+ assert.ok((config.match(/no-store, max-age=0, must-revalidate/g)||[]).length>=2);
+ assert.ok(profile.includes("event.data?.type==='VERSION_INFO'"));
+ assert.ok(profile.includes('workerInfo?.version'));
+ assert.ok(profile.includes('detectInstalled()'));
+});

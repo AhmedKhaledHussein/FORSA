@@ -5,7 +5,20 @@ import { createPortal } from 'react-dom';
 import countries from '../data/countries.json' with { type: 'json' };
 import taxonomy from '../data/profile-taxonomy.json' with { type: 'json' };
 import { AdminIcon } from './admin-console';
+import { detectInstalled } from '../lib/pwa.mjs';
 
+function requestInstalledRelease(worker,timeout=1800){
+  return new Promise(resolve=>{
+    if(!worker||typeof MessageChannel==='undefined'){resolve(null);return}
+    const channel=new MessageChannel();
+    let settled=false;
+    const finish=value=>{if(settled)return;settled=true;window.clearTimeout(timer);channel.port1.close();resolve(value)};
+    const timer=window.setTimeout(()=>finish(null),timeout);
+    channel.port1.onmessage=event=>finish(event.data?.type==='VERSION_INFO'?event.data:null);
+    try{worker.postMessage({type:'GET_VERSION'},[channel.port2])}
+    catch{try{channel.port2.close()}catch{}finish(null)}
+  });
+}
 const emptyEducation = { institution_name:'', institution_name_en:'', institution_country_code:'', institution_source_id:'', institution_logo_url:'', institution_website:'', institution_city:'', institution_classification:'', institution_ownership:'', degree_level:'', degree_other:'', field_of_study:'', start_year:'', end_year:'', is_current:false, gpa:'', grade:'', description:'' };
 const emptyExperience = { experience_type:'job', role_title:'', organization_name:'', location:'', employment_type:'', start_date:'', end_date:'', is_current:false, description:'', skills_used:[] };
 const emptyProject = { title:'', description:'', role:'', technologies:'', repository_url:'', live_url:'', cover_image_url:'', start_date:'', end_date:'', is_featured:false };
@@ -303,11 +316,25 @@ export default function ProfileBuilder({ db, user, profile, onProfileUpdate, onC
   const [appVersion,setAppVersion]=useState('—');
   useEffect(()=>{
     let active=true;
-    fetch('/app-version.json',{cache:'no-store'}).then(response=>{if(!response.ok)throw new Error('Version metadata unavailable');return response.json()}).then(payload=>{
-      let installedVersion='';
-      try{if(navigator.serviceWorker?.controller)installedVersion=localStorage.getItem('forsa-installed-version')||''}catch{}
-      if(active)setAppVersion(installedVersion||payload.version||'—');
-    }).catch(()=>{});
+    const loadVersion=async()=>{
+      try{
+        const response=await fetch('/app-version.json',{cache:'no-store',credentials:'same-origin'});
+        if(!response.ok)throw new Error('Version metadata unavailable');
+        const payload=await response.json();
+        let installedVersion='';
+        if(detectInstalled()){
+          try{installedVersion=localStorage.getItem('forsa-installed-version')||''}catch{}
+          try{
+            const registration=await navigator.serviceWorker?.getRegistration('/');
+            const worker=navigator.serviceWorker?.controller||registration?.active||null;
+            const workerInfo=await requestInstalledRelease(worker);
+            installedVersion=workerInfo?.version||installedVersion;
+          }catch{}
+        }
+        if(active)setAppVersion(installedVersion||payload.version||'—');
+      }catch{}
+    };
+    loadVersion();
     return()=>{active=false};
   },[]);
   const [editorOpen,setEditorOpen]=useState(onboarding);
