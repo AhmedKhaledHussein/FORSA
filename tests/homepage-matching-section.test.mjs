@@ -31,7 +31,7 @@ test('matching features expose trusted sources, smart alerts and personalized re
 test('matching section has dedicated desktop, tablet, mobile and light-theme layouts', () => {
   assert.match(styles, /matching-banner-v2[\s\S]*grid-template-areas:"copy art"/);
   assert.match(styles, /@media\(max-width:850px\)[\s\S]*grid-template-areas:"copy" "art" "features" "actions"/);
-  assert.match(styles, /@media\(max-width:650px\)[\s\S]*matching-feature-grid\{grid-template-columns:1fr\}/);
+  assert.match(styles, /@media\(max-width:650px\)[\s\S]*\.matching-feature-grid\{grid-template-columns:1fr;/);
   assert.match(styles, /html\[data-theme=light\] \.home-layout \.matching-banner-v2/);
   assert.match(styles, /prefers-reduced-motion:reduce\)\{\.home-layout \.matching-art img\{animation:none\}\}/);
 });
