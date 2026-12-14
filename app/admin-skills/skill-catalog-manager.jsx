@@ -192,9 +192,11 @@ export default function SkillCatalogManager() {
       if(!response.ok)throw new Error(t('Could not load the bundled taxonomy.','تعذر تحميل قاموس المهارات المرفق.'));
       const taxonomy=await response.json();
       const upsertChunks=async(table,rows,onConflict='id')=>{
-        for(let i=0;i<rows.length;i+=100){
-          setProgress(table+' '+Math.min(i+100,rows.length)+' / '+rows.length);
-          const result=await db.from(table).upsert(rows.slice(i,i+100),{onConflict});
+        let completed=0;
+        for(const batch of chunk(rows,500)){
+          completed+=batch.length;
+          setProgress(table+' '+completed+' / '+rows.length);
+          const result=await db.from(table).upsert(batch,{onConflict});
           if(result.error)throw result.error;
         }
       };

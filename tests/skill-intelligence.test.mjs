@@ -7,6 +7,8 @@ const taxonomy = JSON.parse(read('../data/forrsa_skill_taxonomy.json'));
 const manager = read('../app/admin-skills/skill-catalog-manager.jsx');
 const route = read('../app/api/skills/catalog/route.js');
 const migration = read('../supabase/migrations/20261214002724_forsa_skill_intelligence_catalog.sql');
+const importer = read('../scripts/ingest-official-skill-sources.py');
+const sourceDocs = read('../docs/SKILL_INTELLIGENCE.md');
 const home = read('../app/home-client.jsx');
 const builder = read('../app/profile-builder.jsx');
 
@@ -49,6 +51,11 @@ test('admin importer upserts the hierarchy and relationship graph without deleti
   assert.ok(manager.includes("upsertChunks('skill_role_skills'"));
   assert.ok(manager.includes("forsa_admin_my_permissions"));
   assert.ok(route.includes('forrsa_skill_taxonomy.json'));
+  assert.ok(importer.includes('--esco-dir'));
+  assert.ok(importer.includes('--onet-dir'));
+  assert.ok(importer.includes('ESCO'));
+  assert.ok(importer.includes('O*NET 31.0'));
+  assert.ok(sourceDocs.includes('13,939 skills'));
   assert.ok(home.includes("page==='admin-skills'&&<SkillCatalogManager/>"));
 });
 
