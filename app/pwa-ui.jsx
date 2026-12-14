@@ -2,7 +2,7 @@
 import {useEffect,useRef,useState} from 'react';
 import {createPortal} from 'react-dom';
 import {Icon} from './navigation-ui';
-import {detectInstalled} from '../lib/pwa.mjs';
+import {detectInstalled,normalizeAppVersion} from '../lib/pwa.mjs';
 import {RELEASE_BUILD,RELEASE_VERSION} from '../lib/release.mjs';
 
 const MIN_UPDATE_SCREEN_MS=6000;
@@ -90,8 +90,8 @@ export function usePwa(){
    if(currentInfo?.build&&currentInfo.build===newInfo.build){W(null);return}
    let savedCurrent='',savedBuild='';
    try{savedCurrent=localStorage.getItem('forsa-installed-version')||'';savedBuild=localStorage.getItem('forsa-installed-build')||''}catch{}
-   const currentVersion=currentInfo?.version||savedCurrent||RELEASE_VERSION||'—';
-   const newVersion=newInfo.version||'—';
+   const currentVersion=normalizeAppVersion(currentInfo?.version||savedCurrent||RELEASE_VERSION);
+   const newVersion=normalizeAppVersion(newInfo.version||'—');
    const manifestValid=validReleaseManifest(manifest,newInfo);
    updateVersion.current=newVersion;updateBuild.current=newInfo.build||'';
    updateWorker.current=worker;W(worker);

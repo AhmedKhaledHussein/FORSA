@@ -5,7 +5,7 @@ import { createPortal } from 'react-dom';
 import countries from '../data/countries.json' with { type: 'json' };
 import taxonomy from '../data/profile-taxonomy.json' with { type: 'json' };
 import { AdminIcon } from './admin-console';
-import { detectInstalled } from '../lib/pwa.mjs';
+import { detectInstalled, normalizeAppVersion } from '../lib/pwa.mjs';
 
 function requestInstalledRelease(worker,timeout=1800){
   return new Promise(resolve=>{
@@ -331,7 +331,7 @@ export default function ProfileBuilder({ db, user, profile, onProfileUpdate, onC
             installedVersion=workerInfo?.version||installedVersion;
           }catch{}
         }
-        if(active)setAppVersion(installedVersion||payload.version||'—');
+        if(active)setAppVersion(normalizeAppVersion(installedVersion||payload.version||'—'));
       }catch{}
     };
     loadVersion();

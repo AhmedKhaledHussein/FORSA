@@ -1,7 +1,7 @@
 import test from 'node:test';
 import assert from 'node:assert/strict';
 import {readFileSync} from 'node:fs';
-import {safeDestination,base64UrlBytes} from '../lib/pwa.mjs';
+import {safeDestination,base64UrlBytes,normalizeAppVersion} from '../lib/pwa.mjs';
 const read=p=>readFileSync(new URL('../'+p,import.meta.url),'utf8');
 
 test('manifest has stable root scope, standalone and maskable icons',()=>{
@@ -101,17 +101,27 @@ test('profile mobile dock keeps the shared glass indicator without a purple icon
  assert.ok(pwa.includes('.mobile-nav-indicator{'));
  assert.ok(ui.includes('<span className="mobile-nav-indicator"'));
 });
-test('release version includes the generated build ID and version endpoints bypass caches',()=>{
- const generator=read('scripts/generate-pwa-assets.mjs'),worker=read('scripts/service-worker.template.js'),config=read('next.config.mjs'),profile=read('app/profile-builder.jsx');
- assert.ok(generator.includes("const releaseVersion=releasePackage.version+'+'+version.slice(0,8)"));
+test('release display version is semantic while the unique build ID stays separate',()=>{
+ const generator=read('scripts/generate-pwa-assets.mjs'),worker=read('scripts/service-worker.template.js'),config=read('next.config.mjs'),profile=read('app/profile-builder.jsx'),ui=read('app/pwa-ui.jsx');
+ assert.ok(generator.includes('const releaseVersion=releasePackage.version;'));
+ assert.ok(!generator.includes("releasePackage.version+'+'"));
  assert.ok(generator.includes("replaceAll('__APP_VERSION__',releaseVersion)"));
- assert.ok(generator.includes('version:releaseVersion,baseVersion:releasePackage.version,build:version'));
+ assert.ok(generator.includes('version:releaseVersion,build:version'));
  assert.ok(generator.includes('JSON.stringify(releaseVersion)'));
+ assert.ok(generator.includes('JSON.stringify(version)'));
  assert.ok(worker.includes("const APP_VERSION='__APP_VERSION__'"));
  assert.ok(config.includes("source:'/app-version.json'"));
  assert.ok(config.includes("source:'/update-manifest.json'"));
  assert.ok((config.match(/no-store, max-age=0, must-revalidate/g)||[]).length>=2);
  assert.ok(profile.includes("event.data?.type==='VERSION_INFO'"));
- assert.ok(profile.includes('workerInfo?.version'));
- assert.ok(profile.includes('detectInstalled()'));
+ assert.ok(profile.includes('normalizeAppVersion(installedVersion||payload.version||'));
+ assert.ok(ui.includes('normalizeAppVersion(currentInfo?.version||savedCurrent||RELEASE_VERSION)'));
+ assert.ok(ui.includes("normalizeAppVersion(newInfo.version||'—')"));
+});
+test('legacy build metadata is never shown as part of the public app version',()=>{
+ assert.equal(normalizeAppVersion('0.1.3+d7e9a41c'),'0.1.3');
+ assert.equal(normalizeAppVersion('v0.1.3+d7e9a41c'),'0.1.3');
+ assert.equal(normalizeAppVersion('1.2.3-beta.2+abcdef12'),'1.2.3-beta.2');
+ assert.equal(normalizeAppVersion('0.1.4'),'0.1.4');
+ assert.equal(normalizeAppVersion('generated-at-build'),'—');
 });
