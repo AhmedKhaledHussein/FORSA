@@ -141,7 +141,7 @@ body{min-width:320px}
 
 
 /* FORSA Liquid Glass dock — one glass surface, one moving lens, scroll-aware sizing. */
-@media(max-width:900px){
+@media(max-width:1024px){
  .app{padding-block-end:var(--forsa-dock-height,0px)}
  .mobile-dock{
   display:flex!important;flex-direction:column;align-items:center;gap:10px;
@@ -256,15 +256,15 @@ html[data-theme=light] .mobile-nav{
  .mobile-nav{height:60px;min-height:60px}
  .mobile-nav-indicator{top:4px;bottom:4px}
 }
-@media(min-width:901px){.mobile-dock{display:none!important}}
+@media(min-width:1025px){.mobile-dock{display:none!important}}
 @supports not (backdrop-filter:blur(1px)){
- @media(max-width:900px){
+ @media(max-width:1024px){
   .mobile-nav{background:rgba(13,11,22,.98)}
   html[data-theme=light] .mobile-nav{background:rgba(250,249,253,.98)}
  }
 }
 @media(prefers-reduced-transparency:reduce){
- @media(max-width:900px){
+ @media(max-width:1024px){
   .mobile-nav{-webkit-backdrop-filter:none;backdrop-filter:none;background:rgba(13,11,22,.98)}
   html[data-theme=light] .mobile-nav{background:rgba(250,249,253,.98)}
  }
@@ -274,8 +274,28 @@ html[data-theme=light] .mobile-nav{
  .mobile-nav-indicator,.mobile-nav-icon{transition:none!important;animation:none!important}
 }
 
-/* Finger-driven glass dock selection. */
-@media(max-width:900px){.mobile-nav{touch-action:none;overscroll-behavior:contain;-webkit-user-select:none;user-select:none}.mobile-nav-item{touch-action:none;-webkit-user-select:none;user-select:none}.mobile-nav-indicator{pointer-events:none;filter:none}}
+/* Finger-driven magnetic glass dock selection. */
+@media(max-width:1024px){
+ .mobile-nav{touch-action:none;overscroll-behavior:contain;-webkit-user-select:none;user-select:none;cursor:grab}
+ .mobile-nav:active{cursor:grabbing}
+ .mobile-nav-item{touch-action:none;-webkit-user-select:none;user-select:none}
+ .mobile-nav-indicator{pointer-events:none;filter:none}
+ .mobile-nav-indicator[data-dragging="true"]{
+  transition:none!important;transform:scaleX(1.055);filter:brightness(1.12) saturate(1.08);
+  box-shadow:inset 0 1px 0 rgba(255,255,255,.3),0 8px 22px rgba(0,0,0,.2);
+ }
+ .mobile-nav-indicator[data-settling="true"]{
+  transition:left .62s cubic-bezier(.34,1.56,.64,1),width .36s cubic-bezier(.22,1,.36,1),transform .48s cubic-bezier(.22,1,.36,1),filter .3s ease;
+  transform:scaleX(1);
+ }
+ .mobile-nav-item.mobile-drag-near .mobile-nav-icon{
+  transform:scale(1.16);filter:drop-shadow(0 2px 7px rgba(160,120,255,.38));
+ }
+}
+@media(prefers-reduced-motion:reduce){
+ .mobile-nav-indicator[data-settling="true"]{transition:none!important}
+ .mobile-nav-item.mobile-drag-near .mobile-nav-icon{transform:none!important;filter:none!important}
+}
 
 .forsa-update-screen{position:fixed;inset:0;z-index:100000;display:grid;place-items:center;padding:calc(22px + env(safe-area-inset-top)) max(16px,env(safe-area-inset-right)) calc(22px + env(safe-area-inset-bottom)) max(16px,env(safe-area-inset-left));overflow-y:auto;overscroll-behavior:contain;background:radial-gradient(ellipse at 50% 28%,rgba(113,60,255,.22),transparent 58%),#0b0920;color:#f5f2ff}
 .forsa-update-card{width:min(100%,420px);max-height:100%;overflow:auto;text-align:center;padding:clamp(24px,5vw,36px) clamp(18px,5vw,30px);border:1px solid rgba(155,101,255,.28);border-radius:30px;background:rgba(20,16,37,.96);box-shadow:0 28px 90px rgba(0,0,0,.34);-webkit-backdrop-filter:blur(24px);backdrop-filter:blur(24px)}
