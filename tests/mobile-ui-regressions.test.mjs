@@ -34,10 +34,10 @@ test('English mobile homepage hero matches the Arabic two-line layout and lower 
   assert.ok(workspace.includes('englishHeroTitleParts'));
   assert.ok(workspace.includes('className="hero-title-line"'));
   const englishHero=heroStyles.slice(heroStyles.lastIndexOf('/* English mobile homepage hero mirrors the Arabic two-line composition'));
-  assert.match(englishHero,/hero-banner--ltr \.hero-copy \.eyebrow[\\s\\S]*display:none!important/);
-  assert.match(englishHero,/hero-banner--ltr \.hero-copy h1 \.hero-title-line[\\s\\S]*display:block!important/);
-  assert.match(englishHero,/hero-banner--ltr \.hero-copy \.hero-search[\\s\\S]*margin:0!important/);
-  assert.match(englishHero,/padding:30px 20px max\\(58px,env\\(safe-area-inset-bottom\\)\\)/);
+  assert.match(englishHero,/hero-banner--ltr \.hero-copy \.eyebrow[\s\S]*display:none!important/);
+  assert.match(englishHero,/hero-banner--ltr \.hero-copy h1 \.hero-title-line[\s\S]*display:block!important/);
+  assert.match(englishHero,/hero-banner--ltr \.hero-copy \.hero-search[\s\S]*margin:0!important/);
+  assert.match(englishHero,/padding:30px 20px max\(58px,env\(safe-area-inset-bottom\)\)/);
 });
 
 
