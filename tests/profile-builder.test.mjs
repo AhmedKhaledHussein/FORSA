@@ -25,3 +25,19 @@ test('public profile identity is included only when overview is selected', () =>
   assert.ok(publicProfile.includes("const displayName=p.full_name||'Professional Profile'"));
   assert.ok(publicProfile.includes('<h1>{displayName}</h1>'));
 });
+
+test('selected skills and suggested skills use matching chip components with proficiency and inline removal', () => {
+  assert.match(builder, /className="pb-selected-skill"/);
+  assert.match(builder, /className="pb-suggested-skill"/);
+  assert.match(builder, /pb-selected-skill-copy/);
+  assert.match(builder, /className="pb-chip-remove"/);
+  assert.match(read('../app/profile-refinements.css'), /\.pb-selected-skill,\.pb-suggested-skill/);
+});
+
+test('social platform picker renders a portal menu with separated theme-aware options', () => {
+  assert.match(builder, /createPortal\(/);
+  assert.match(builder, /role="listbox"/);
+  assert.match(builder, /role="option"/);
+  assert.match(read('../app/profile-refinements.css'), /\.pb-social-picker-menu>button\[role=option\]/);
+  assert.match(read('../app/profile-refinements.css'), /html\[data-theme=light\] \.pb-social-picker-menu/);
+});

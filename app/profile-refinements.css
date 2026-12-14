@@ -106,3 +106,41 @@
 .pb-social-record-actions .pb-icon-button.danger{background:rgba(205,75,82,.07);border-color:rgba(205,75,82,.18);color:#c35a60}
 .pb-social-record-actions .pb-icon-button.danger:hover{background:rgba(205,75,82,.14);border-color:rgba(205,75,82,.34);color:#b53f48}
 @media(max-width:640px){.pb-social-record{align-items:flex-start;flex-direction:column;gap:12px}.pb-social-record-main{width:100%}.pb-social-record-actions{width:100%;justify-content:flex-end}.pb-social-action{margin-inline-end:auto}}
+
+
+/* Unified skill chips: selected and suggested skills share one visual language. */
+.pb-selected-skill-list,.pb-suggestion-cloud{display:flex;flex-wrap:wrap;align-items:center;gap:9px}
+.pb-selected-skill,.pb-suggested-skill{display:inline-flex;align-items:center;gap:9px;min-height:42px;padding:6px 12px;border:1px solid #8054ff;border-radius:999px;background:#713cff;color:#fff;box-shadow:0 2px 8px rgba(70,35,160,.12);font-size:12px;font-weight:650;line-height:1.25;transition:background .18s,border-color .18s,transform .18s,box-shadow .18s}
+.pb-selected-skill{min-height:46px;padding:6px 10px 6px 13px}
+.pb-selected-skill-copy{display:flex;flex-direction:column;gap:2px;min-width:0}
+.pb-selected-skill-copy strong{color:#fff;font-size:12px;font-weight:700;line-height:1.25;overflow-wrap:anywhere}
+.pb-selected-skill-copy small{color:rgba(255,255,255,.78);font-size:9px;font-weight:500;line-height:1.2}
+.pb-suggested-skill{cursor:pointer;white-space:normal}
+.pb-suggested-skill:hover,.pb-selected-skill:hover{background:#6030e8;border-color:#9a78ff;transform:translateY(-1px);box-shadow:0 5px 14px rgba(70,35,160,.2)}
+.pb-suggested-skill svg{color:#fff;flex:0 0 auto}
+.pb-skill-pin-button{display:inline-grid;place-items:center;width:19px;height:22px;flex:0 0 19px;padding:0;border:0;border-radius:0;background:transparent!important;color:rgba(255,255,255,.58)!important;cursor:pointer;opacity:.85}
+.pb-skill-pin-button:hover:not(:disabled),.pb-skill-pin-button.active{background:transparent!important;color:#fff!important;opacity:1}
+.pb-skill-pin-button:disabled{opacity:.25;cursor:not-allowed}
+.pb-chip-remove{display:inline-grid;place-items:center;width:20px;height:24px;flex:0 0 20px;padding:0;border:0;border-radius:0;background:transparent!important;color:#fff!important;cursor:pointer;opacity:.9}
+.pb-chip-remove:hover{background:transparent!important;color:#fff!important;opacity:1;transform:scale(1.12)}
+.pb-selected-skill-list .pb-selected-skill{max-width:100%}
+.pb-selected-skill-copy strong{max-width:100%}
+
+/* Portal-based social platform menu avoids clipping and overrides global button paint. */
+.pb-social-picker{position:relative;width:100%;z-index:2}
+.pb-social-picker-menu{position:fixed;z-index:10000;box-sizing:border-box;overflow-y:auto;overscroll-behavior:contain;padding:7px;border:1px solid #3b3152;border-radius:15px;background:#171421;box-shadow:0 18px 50px rgba(0,0,0,.42);scrollbar-width:thin}
+.pb-social-picker-menu>button[role=option]{display:flex!important;align-items:center!important;gap:11px!important;width:100%!important;min-height:42px!important;margin:2px 0!important;padding:6px 10px!important;border:1px solid transparent!important;border-radius:10px!important;background:transparent!important;color:#eee9fa!important;font:inherit!important;font-size:12px!important;font-weight:600!important;text-align:start!important;box-shadow:none!important;transform:none!important;cursor:pointer!important}
+.pb-social-picker-menu>button[role=option]:hover{background:rgba(126,82,255,.14)!important;border-color:rgba(151,119,255,.2)!important;color:#fff!important}
+.pb-social-picker-menu>button[role=option].is-selected{background:rgba(126,82,255,.2)!important;border-color:rgba(151,119,255,.35)!important;color:#fff!important}
+.pb-social-picker-menu .pb-social-picker-brand{width:30px;height:30px;flex:0 0 30px;border-radius:9px;background:#211b31;color:#bda6ff}
+.pb-social-picker-menu>button[role=option]>span:nth-child(2){flex:1;font-size:12px;font-weight:650}
+.pb-social-picker-menu .pb-social-picker-check{display:grid;place-items:center;width:20px;height:20px;flex:0 0 20px;border-radius:50%;background:#713cff;color:white;font-size:12px;font-weight:800}
+.pb-social-picker-trigger{display:flex!important;align-items:center!important;gap:11px!important;width:100%!important;min-height:46px!important;padding:8px 12px!important;border:1px solid var(--line)!important;border-radius:12px!important;background:var(--surface)!important;color:var(--fg)!important;font:inherit!important;text-align:start!important;box-shadow:none!important}
+.pb-social-picker-trigger:hover,.pb-social-picker-trigger[aria-expanded=true]{border-color:var(--accent)!important;box-shadow:0 0 0 3px color-mix(in srgb,var(--accent) 12%,transparent)!important}
+html[data-theme=light] .pb-social-picker-menu{background:#fff;border-color:#e4dced;box-shadow:0 18px 48px rgba(37,20,60,.16)}
+html[data-theme=light] .pb-social-picker-menu>button[role=option]{color:#2b2140!important}
+html[data-theme=light] .pb-social-picker-menu>button[role=option]:hover{background:#f2ecff!important;border-color:#e6d9ff!important;color:#3210e8!important}
+html[data-theme=light] .pb-social-picker-menu>button[role=option].is-selected{background:#eee7ff!important;border-color:#d8c7ff!important;color:#3210e8!important}
+html[data-theme=light] .pb-social-picker-menu .pb-social-picker-brand{background:#f2edfb;color:#5730c7}
+html[data-theme=light] .pb-social-picker-menu .pb-social-picker-check{background:#713cff;color:#fff}
+@media(max-width:640px){.pb-selected-skill,.pb-suggested-skill{font-size:11px;gap:7px;padding-inline:10px}.pb-social-picker-menu{max-height:calc(100dvh - 24px)}}

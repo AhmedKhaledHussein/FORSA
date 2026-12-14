@@ -43,9 +43,42 @@ function SocialPlatformIcon({platform,size=22}){
  return <svg viewBox="0 0 24 24" width={size} height={size} fill="none" stroke="currentColor" strokeWidth="1.8" strokeLinecap="round" strokeLinejoin="round" aria-hidden="true">{paths[platform]||paths.other}</svg>;
 }
 function SocialPlatformPicker({value,onChange,t}){
- const [open,setOpen]=useState(false),selected=SOCIAL_PLATFORMS.find(([key])=>key===value)||SOCIAL_PLATFORMS[0];
- useEffect(()=>{if(!open)return;const outside=e=>{if(!e.target.closest?.('.pb-social-picker'))setOpen(false)};const key=e=>{if(e.key==='Escape')setOpen(false)};document.addEventListener('pointerdown',outside);document.addEventListener('keydown',key);return()=>{document.removeEventListener('pointerdown',outside);document.removeEventListener('keydown',key)}},[open]);
- return <div className="pb-social-picker"><button type="button" className="pb-social-picker-trigger" aria-haspopup="listbox" aria-expanded={open} onClick={()=>setOpen(v=>!v)}><span className="pb-social-picker-brand"><SocialPlatformIcon platform={selected[0]} size={20}/></span><span>{selected[1]}</span><span className="pb-social-picker-chevron">⌄</span></button>{open&&<div className="pb-social-picker-menu" role="listbox" aria-label={t('Choose a platform','اختر المنصة')}>{SOCIAL_PLATFORMS.map(([key,label])=><button type="button" role="option" aria-selected={value===key} className={value===key?'is-selected':''} key={key} onClick={()=>{onChange(key);setOpen(false)}}><span className="pb-social-picker-brand"><SocialPlatformIcon platform={key} size={19}/></span><span>{label}</span>{value===key&&<span className="pb-social-picker-check">✓</span>}</button>)}</div>}</div>;
+ const [open,setOpen]=useState(false),[position,setPosition]=useState(null);
+ const rootRef=useRef(null),triggerRef=useRef(null),menuRef=useRef(null);
+ const selected=SOCIAL_PLATFORMS.find(([key])=>key===value)||SOCIAL_PLATFORMS[0];
+ const measure=useCallback(()=>{
+  const rect=triggerRef.current?.getBoundingClientRect();if(!rect)return;
+  const gap=7,pad=12,availableBelow=window.innerHeight-rect.bottom-pad,availableAbove=rect.top-pad;
+  const desired=Math.min(14*43+12,Math.max(180,window.innerHeight-pad*2));
+  const placeAbove=availableBelow<Math.min(desired,250)&&availableAbove>availableBelow;
+  const maxHeight=Math.max(150,Math.min(desired,(placeAbove?availableAbove:availableBelow)-gap));
+  const width=Math.min(rect.width,window.innerWidth-pad*2);
+  const left=Math.max(pad,Math.min(rect.left,window.innerWidth-width-pad));
+  setPosition({position:'fixed',left,top:placeAbove?Math.max(pad,rect.top-gap-maxHeight):Math.min(window.innerHeight-maxHeight-pad,rect.bottom+gap),width,maxHeight});
+ },[]);
+ useEffect(()=>{
+  if(!open)return;
+  measure();
+  const outside=event=>{if(!rootRef.current?.contains(event.target)&&!menuRef.current?.contains(event.target))setOpen(false)};
+  const escape=event=>{if(event.key==='Escape'){setOpen(false);triggerRef.current?.focus()}};
+  const reposition=()=>measure();
+  document.addEventListener('pointerdown',outside);document.addEventListener('keydown',escape);
+  window.addEventListener('resize',reposition);window.addEventListener('scroll',reposition,true);
+  return()=>{document.removeEventListener('pointerdown',outside);document.removeEventListener('keydown',escape);window.removeEventListener('resize',reposition);window.removeEventListener('scroll',reposition,true)};
+ },[open,measure]);
+ const choose=key=>{onChange(key);setOpen(false);triggerRef.current?.focus()};
+ return <div className="pb-social-picker" ref={rootRef}>
+  <button ref={triggerRef} type="button" className="pb-social-picker-trigger" aria-haspopup="listbox" aria-expanded={open} onClick={()=>setOpen(v=>!v)} onKeyDown={event=>{if(event.key==='ArrowDown'||event.key==='Enter'||event.key===' '){event.preventDefault();setOpen(true);requestAnimationFrame(()=>menuRef.current?.querySelector('button')?.focus())}}}>
+   <span className="pb-social-picker-brand"><SocialPlatformIcon platform={selected[0]} size={20}/></span><span>{selected[1]}</span><span className="pb-social-picker-chevron" aria-hidden="true">⌄</span>
+  </button>
+  {open&&position&&typeof document!=='undefined'&&createPortal(
+   <div ref={menuRef} className="pb-social-picker-menu" role="listbox" aria-label={t('Choose a platform','اختر المنصة')} style={position}>
+    {SOCIAL_PLATFORMS.map(([key,label])=><button type="button" role="option" aria-selected={value===key} className={value===key?'is-selected':''} key={key} onClick={()=>choose(key)} onKeyDown={event=>{if(event.key==='ArrowDown'||event.key==='ArrowUp'){event.preventDefault();const options=[...menuRef.current.querySelectorAll('[role=option]')];const index=options.indexOf(event.currentTarget);options[(index+(event.key==='ArrowDown'?1:-1)+options.length)%options.length]?.focus()}else if(event.key==='Home'||event.key==='End'){event.preventDefault();const options=menuRef.current.querySelectorAll('[role=option]');options[event.key==='Home'?0:options.length-1]?.focus()}}}>
+     <span className="pb-social-picker-brand"><SocialPlatformIcon platform={key} size={19}/></span><span>{label}</span>{value===key&&<span className="pb-social-picker-check" aria-hidden="true">✓</span>}
+    </button>)}
+   </div>,document.body
+  )}
+ </div>;
 }
 function ProfileActionIcon({name,size=16}){
   const paths={
@@ -907,8 +940,8 @@ export default function ProfileBuilder({ db, user, profile, onProfileUpdate, onC
             <div className="pb-card-heading"><div><h3>{t('Your skills','مهاراتك')}</h3><p>{t('Keep your skills in one consistent list. Pin up to three strengths and remove the rest with one tap.','احتفظ بمهاراتك في قائمة موحدة، وثبّت أهم ثلاث مهارات واحذف أي مهارة بضغطة واحدة.')}</p></div><span className="pb-step-tag">{collections.skills.length}</span></div>
             {collections.skills.length?<div className="pb-selected-skill-list">{collections.skills.map(item=><div className="pb-selected-skill" key={item.id}>
               <span className="pb-selected-skill-copy"><strong>{item.skill_name}</strong><small>{labelOption(taxonomy.proficiency,item.proficiency)}</small></span>
-              <button type="button" className={'pb-icon-button '+(item.is_featured?'active':'')} disabled={!item.is_featured&&collections.skills.filter(skill=>skill.is_featured).length>=3} aria-label={item.is_featured?t('Unpin skill','إلغاء تثبيت المهارة'):t('Pin skill','تثبيت المهارة')} title={item.is_featured?t('Featured skill','مهارة مثبتة'):t('Pin in top skills','تثبيت ضمن أهم المهارات')} onClick={()=>saveCollection('profile_skills',{skill_name:item.skill_name,skill_id:item.skill_id||null,is_custom:item.is_custom===true,proficiency:item.proficiency,is_featured:!item.is_featured,sort_order:item.sort_order},item.id,'skills')}><AdminIcon name="bookmark" size={14}/></button>
-              <button type="button" className="pb-chip-remove" aria-label={t('Remove skill','حذف المهارة')} title={t('Remove','حذف')} onClick={()=>deleteCollection('profile_skills',item.id,'skills')}><ProfileActionIcon name="close" size={13}/></button>
+              <button type="button" className={'pb-skill-pin-button '+(item.is_featured?'active':'')} disabled={!item.is_featured&&collections.skills.filter(skill=>skill.is_featured).length>=3} aria-label={item.is_featured?t('Unpin skill','إلغاء تثبيت المهارة'):t('Pin skill','تثبيت المهارة')} title={item.is_featured?t('Featured skill','مهارة مثبتة'):t('Pin in top skills','تثبيت ضمن أهم المهارات')} onClick={()=>saveCollection('profile_skills',{skill_name:item.skill_name,skill_id:item.skill_id||null,is_custom:item.is_custom===true,proficiency:item.proficiency,is_featured:!item.is_featured,sort_order:item.sort_order},item.id,'skills')}><AdminIcon name="bookmark" size={13}/></button>
+              <button type="button" className="pb-chip-remove" aria-label={t('Remove skill','حذف المهارة')} title={t('Remove','حذف')} onClick={()=>deleteCollection('profile_skills',item.id,'skills')}><ProfileActionIcon name="close" size={14}/></button>
             </div>)}</div>:<EmptyState title={t('No skills added yet','لم تضف مهارات بعد')} description={t('Add skills you can demonstrate through your study, work or projects.','أضف المهارات التي تستطيع إثباتها من خلال الدراسة أو العمل أو المشاريع.')}/>}
           </section>
           <section className="pb-card">
