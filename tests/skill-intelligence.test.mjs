@@ -6,7 +6,7 @@ const read = path => readFileSync(new URL(path, import.meta.url), 'utf8');
 const taxonomy = JSON.parse(read('../data/forrsa_skill_taxonomy.json'));
 const manager = read('../app/admin-skills/skill-catalog-manager.jsx');
 const route = read('../app/api/skills/catalog/route.js');
-const migration = read('../supabase/migrations/20261214020000_forsa_skill_intelligence_catalog.sql');
+const migration = read('../supabase/migrations/20261214002724_forsa_skill_intelligence_catalog.sql');
 const home = read('../app/home-client.jsx');
 const builder = read('../app/profile-builder.jsx');
 
