@@ -78,6 +78,23 @@ export default function Home({initialPath='/'}){
  const evaluate=(profileData,opportunity)=>evaluateMatch(profileData,opportunity,matchingWeights||WEIGHTS);
  const canAdminPage=p=>canAccessAdminPage(p,role,adminPermissions);
  const homeCopy=(key,en,arabic)=>homeContent[key]?.[ar?'ar':'en']||(ar?arabic:en);
+ const englishHeroTitle=homeCopy('hero_title','Discover the right opportunities for your','اكتشف أفضل الفرص التعليمية والمهنية');
+ const englishHeroAccent=homeCopy('hero_accent','next chapter.','لمستقبلك.');
+ const englishHeroTitleParts=(()=>{
+  const title=String(englishHeroTitle||'').trim();
+  const preferred=title.match(/^(.*?)(\\s+for\\s+your\\b.*)$/i);
+  if(preferred)return [preferred[1].trim(),preferred[2].trim()];
+  const words=title.split(/\\s+/).filter(Boolean);
+  if(words.length<2)return [title,''];
+  let split=1,best=Infinity;
+  for(let i=1;i<words.length;i++){
+   const first=words.slice(0,i).join(' ');
+   const second=words.slice(i).join(' ')+' '+englishHeroAccent;
+   const score=Math.abs(first.length-second.length);
+   if(score<best){best=score;split=i}
+  }
+  return [words.slice(0,split).join(' '),words.slice(split).join(' ')];
+ })();
  function go(p,path){setOpportunityEditor(null);P(p);SEL(null);N('');E('');setSideOpen(false);if(typeof window!=='undefined'){window.history.pushState(null,'',path||paths[p]||'/');if(p==='profile')window.dispatchEvent(new Event('forsa:profile-home'));window.scrollTo(0,0)}}
  function navigateNotification(path){const r=resolveRoute(path);if(r.page==='not-found')return go('notifications');if(r.id)setDetailId(r.id);C(r.category||'');Q(r.query||'');CO(r.country||'');go(r.page,path)}
  useEffect(()=>{if(!authReady||!user)return;let id;try{id=new URLSearchParams(location.search).get('forsa_notification')||sessionStorage.getItem('forsa-pending-notification');if(!id)return;sessionStorage.removeItem('forsa-pending-notification')}catch{return}inbox.incoming(id).then(path=>{if(path)navigateNotification(path);else if(location.search.includes('forsa_notification'))history.replaceState(null,'','/workspace/notifications')}).catch(()=>{})},[authReady,user?.id]);
@@ -236,7 +253,7 @@ export default function Home({initialPath='/'}){
  </section>}
  {adminArea&&shell&&allowed&&currentAdminHub?.pages.length>1&&<nav className="admin-hub-tabs" aria-label={currentAdminHub.label}>{currentAdminHub.pages.map(p=>{const entry=adminNav.find(item=>item[0]===p);return <a key={p} href={paths[p]} className={page===p?'active':''} aria-current={page===p?'page':undefined} onClick={event=>{if(!event.metaKey&&!event.ctrlKey&&!event.shiftKey&&!event.altKey){event.preventDefault();go(p)}}}><AdminIcon name={entry[1]} size={15}/>{entry[2]}</a>})}</nav>}
  {page==='home'&&<HomeOrder config={homeConfig}>
- <div className="home-intro" data-section="intro"><section className={`hero hero-new hero-banner ${ar?'hero-banner--rtl':'hero-banner--ltr'}`}><picture className="hero-banner-media" aria-hidden="true"><source media="(max-width: 750px)" srcSet="/hero/forsa-home-hero-mobile.webp" width="1122" height="1402"/><img src="/hero/forsa-home-hero.webp" alt="" width="2032" height="774" sizes="100vw" loading="eager" fetchPriority="high" decoding="async"/></picture><div className="hero-copy"><span className="eyebrow">{homeCopy('hero_eyebrow','DISCOVER. CONNECT. GROW.','اكتشف. تواصل. تطور.')}</span><h1>{homeCopy('hero_title','Discover the right opportunities for your','اكتشف أفضل الفرص التعليمية والمهنية')} <em>{homeCopy('hero_accent','next chapter.','لمستقبلك.')}</em></h1><p>{homeCopy('hero_description','Explore verified scholarships, internships, jobs and learning opportunities from official sources — all in one place.','اكتشف المنح الدراسية والتدريبات والوظائف والفرص التعليمية الموثقة من مصادرها الرسمية، في مكان واحد.')}</p><form className="hero-search" onSubmit={e=>{e.preventDefault();browse('',query)}}><SearchIcon/><input aria-label={t('Search opportunities','البحث عن الفرص')} placeholder={homeCopy('hero_search_placeholder','Search scholarships, jobs, courses, organizations…','ابحث عن منح، وظائف، دورات، جهات…')} value={query} onChange={e=>Q(e.target.value)}/><button>{t('Search','ابحث')}</button></form></div>
+ <div className="home-intro" data-section="intro"><section className={`hero hero-new hero-banner ${ar?'hero-banner--rtl':'hero-banner--ltr'}`}><picture className="hero-banner-media" aria-hidden="true"><source media="(max-width: 750px)" srcSet="/hero/forsa-home-hero-mobile.webp" width="1122" height="1402"/><img src="/hero/forsa-home-hero.webp" alt="" width="2032" height="774" sizes="100vw" loading="eager" fetchPriority="high" decoding="async"/></picture><div className="hero-copy"><span className="eyebrow">{homeCopy('hero_eyebrow','DISCOVER. CONNECT. GROW.','اكتشف. تواصل. تطور.')}</span><h1>{ar?<>{homeCopy('hero_title','Discover the right opportunities for your','اكتشف أفضل الفرص التعليمية والمهنية')} <em>{homeCopy('hero_accent','next chapter.','لمستقبلك.')}</em></>:<><span className="hero-title-line">{englishHeroTitleParts[0]}</span>{' '}<span className="hero-title-line">{englishHeroTitleParts[1]} <em>{englishHeroAccent}</em></span></>}</h1><p>{homeCopy('hero_description','Explore verified scholarships, internships, jobs and learning opportunities from official sources — all in one place.','اكتشف المنح الدراسية والتدريبات والوظائف والفرص التعليمية الموثقة من مصادرها الرسمية، في مكان واحد.')}</p><form className="hero-search" onSubmit={e=>{e.preventDefault();browse('',query)}}><SearchIcon/><input aria-label={t('Search opportunities','البحث عن الفرص')} placeholder={homeCopy('hero_search_placeholder','Search scholarships, jobs, courses, organizations…','ابحث عن منح، وظائف، دورات، جهات…')} value={query} onChange={e=>Q(e.target.value)}/><button>{t('Search','ابحث')}</button></form></div>
  </section></div>
  <section data-section="latest" className="home-section opportunity-collections">
   <div className="opportunity-shelf">
