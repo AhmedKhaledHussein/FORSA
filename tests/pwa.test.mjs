@@ -99,7 +99,7 @@ test('profile mobile dock keeps the shared glass indicator without a purple icon
  const css=read('app/experience.css'),pwa=read('app/pwa.css'),ui=read('app/pwa-ui.jsx');
  assert.ok(!css.includes('.app:has(.pb-mobile-overview) .mobile-nav .mobile-active .mobile-nav-icon'));
  assert.ok(pwa.includes('.mobile-nav-indicator{'));
- assert.ok(ui.includes('<span className="mobile-nav-indicator"'));
+ assert.ok(ui.includes('<span ref={indicatorRef} className="mobile-nav-indicator"'));
 });
 test('release display version is semantic while the unique build ID stays separate',()=>{
  const generator=read('scripts/generate-pwa-assets.mjs'),worker=read('scripts/service-worker.template.js'),config=read('next.config.mjs'),profile=read('app/profile-builder.jsx'),ui=read('app/pwa-ui.jsx');
