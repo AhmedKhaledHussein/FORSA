@@ -89,7 +89,7 @@ test('mobile glass dock supports direct indicator dragging, magnetic targeting a
   assert.ok(dock.includes('indicatorRef=useRef(null)'));
   assert.ok(dock.includes('const dockMetrics=()=>'));
   assert.ok(dock.includes('const nearestDockItem=clientX=>'));
-  assert.ok(dock.includes('const magnetRange=cellWidth*.38'));
+  assert.ok(dock.includes('magnetRange=cellWidth*.38'));
   assert.ok(dock.includes("lens.dataset.dragging='true'"));
   assert.ok(dock.includes('data-settling={indicator.settling?'));
   assert.ok(dock.includes('setDragNearId(nearest.id)'));
