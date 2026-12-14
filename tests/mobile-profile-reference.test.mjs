@@ -14,18 +14,20 @@ test('mobile profile follows the centered reference hierarchy without replacing 
   assert.ok(profile.includes("t('About me','عني')"));
   assert.ok(profile.includes("t('Quick information','معلومات سريعة')"));
   assert.ok(profile.includes("t('Skills','المهارات')"));
-  assert.ok(profile.includes("t('Skill challenge','تحدي المهارات')"));
+  assert.ok(!profile.includes('pb-ref-card pb-ref-challenge'));
   assert.ok(profile.includes("if(mobileViewport&&!editorOpen&&!onboarding)"));
   assert.ok(profile.includes('pb-mobile-editor-mode'));
 });
 
 test('all existing profile collections remain reachable through grouped mobile sections', () => {
-  for (const group of ['skills','experience-projects','education-certifications','languages','social-links','availability','settings']) {
+  for (const group of ['experience-projects','education-certifications','languages','social-links','availability','settings']) {
     assert.ok(profile.includes("key:'"+group+"'"), 'missing profile group: '+group);
   }
   for (const section of ['projects','certifications','privacy']) {
     assert.ok(profile.includes("['"+section+"'") || profile.includes("openEditor('"+section+"')"), 'missing editor section: '+section);
   }
+  assert.ok(profile.includes("t('Skills','المهارات')"));
+  assert.ok(!profile.includes("key:'skills',icon:'spark',title:t('Skills','المهارات')"));
   assert.ok(profile.includes("sectionCounts.education+sectionCounts.certifications"));
   assert.ok(profile.includes("sectionCounts.experience+sectionCounts.projects"));
   assert.ok(profile.includes("sectionCounts.languages"));
@@ -43,7 +45,8 @@ test('mobile profile uses SVG icons for all new visual controls', () => {
   for (const name of ['edit','map-pin','trophy','medal','compass']) {
     assert.ok(icons.includes('shapes.'+name) || icons.includes("shapes['"+name+"']"), 'missing SVG icon: '+name);
   }
-  assert.ok(profile.includes('<AdminIcon name="trophy"'));
+  assert.ok(profile.includes('<ProfileActionIcon name="plus"'));
+  assert.ok(profile.includes('<ProfileActionIcon name="close"'));
   assert.ok(profile.includes("icon:'map-pin'"));
   assert.doesNotMatch(profile, /[\u{1F300}-\u{1FAFF}]/u);
 });

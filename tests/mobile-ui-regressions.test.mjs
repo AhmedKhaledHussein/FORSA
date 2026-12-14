@@ -59,7 +59,8 @@ test('mobile profile overview is a vertical profile and editor is a separate vie
   assert.ok(profile.includes('pb-mobile-editor-mode'));
   assert.ok(profile.includes("const openEditor=(section='overview')"));
   assert.ok(profile.includes('Back to profile'));
-  assert.ok(profile.includes("key:'skills'"));
+  assert.ok(!profile.includes("key:'skills'"));
+  assert.ok(profile.includes("t('Skills','المهارات')"));
   assert.ok(profile.includes("key:'experience-projects'"));
   assert.ok(profile.includes("key:'education-certifications'"));
   assert.ok(profile.includes("key:'languages'"));
