@@ -274,11 +274,12 @@ function MobileDockGlyph({name,active}) {
  return <Icon name={name} size={26}/>;
 }
 export function MobileDock({pwa,t,user,page,adminArea,authArea,hidden,go,browse,signIn}){
- const ref=useRef(null),navRef=useRef(null),frameRef=useRef(0),settleTimerRef=useRef(0);
+ const ref=useRef(null),navRef=useRef(null),indicatorRef=useRef(null),frameRef=useRef(0),settleTimerRef=useRef(0);
  const lastActiveIdRef=useRef(undefined),lastIndicatorXRef=useRef(null);
- const [indicator,setIndicator]=useState({x:0,width:0,ready:false,moving:false});
+ const [indicator,setIndicator]=useState({x:0,width:0,ready:false,moving:false,settling:false});
+ const [dragNearId,setDragNearId]=useState(null);
  const [compact,setCompact]=useState(false);
- const dragRef=useRef({pointerId:null,startX:0,startY:0,lastId:null,moved:false,suppressClick:false});
+ const dragRef=useRef({pointerId:null,startX:0,startY:0,lastId:null,moved:false,dragging:false,suppressClick:false,width:0});
  const banner=pwa.mobile&&!pwa.installed&&!pwa.dismissed&&(pwa.canPrompt||pwa.ios)&&!authArea&&!adminArea&&!pwa.help;
  const visible=!authArea&&!hidden&&!pwa.keyboard&&!pwa.help&&(banner||!adminArea);
  const items=[['home','home',t('Home','الرئيسية')],['explore','search',t('Explore','استكشف')],['for-you','sparkles',t('For you','فرص لك')],['saved','bookmark',t('Saved','المحفوظات')],['profile','user',t('Profile','حسابي')]];
@@ -396,16 +397,80 @@ export function MobileDock({pwa,t,user,page,adminArea,authArea,hidden,go,browse,
 
  if(!visible)return null;
  const open=id=>id==='explore'?browse():['for-you','saved','profile'].includes(id)&&!user?signIn():go(id);
- const itemAtPoint=(x,y)=>document.elementFromPoint(x,y)?.closest?.('[data-nav-id]')?.getAttribute('data-nav-id')||null;
- const onDockPointerDown=e=>{if(e.pointerType==='mouse'&&e.button!==0)return;const id=itemAtPoint(e.clientX,e.clientY);if(!id)return;dragRef.current={pointerId:e.pointerId,startX:e.clientX,startY:e.clientY,lastId:id,moved:false,suppressClick:false};try{e.currentTarget.setPointerCapture(e.pointerId)}catch{}};
- const onDockPointerMove=e=>{const d=dragRef.current;if(d.pointerId!==e.pointerId)return;const id=itemAtPoint(e.clientX,e.clientY);if(!id)return;if(Math.abs(e.clientX-d.startX)>7||Math.abs(e.clientY-d.startY)>7)d.moved=true;d.lastId=id;};
+ const dockMetrics=()=>{
+  const nav=navRef.current;
+  if(!nav)return null;
+  const rect=nav.getBoundingClientRect(),scale=nav.offsetWidth>0?rect.width/nav.offsetWidth:1,inset=nav.clientLeft||0;
+  const positions=Array.from(nav.querySelectorAll('[data-nav-id]')).map(node=>{
+   const itemRect=node.getBoundingClientRect(),left=(itemRect.left-rect.left)/scale-inset+5,width=Math.max(0,itemRect.width/scale-10);
+   return {id:node.getAttribute('data-nav-id'),left,width,center:left+width/2};
+  });
+  return {nav,rect,scale,inset,positions};
+ };
+ const nearestDockItem=clientX=>{
+  const metrics=dockMetrics();
+  if(!metrics||!metrics.positions.length)return null;
+  const raw=(clientX-metrics.rect.left)/metrics.scale-metrics.inset;
+  const min=Math.min(...metrics.positions.map(item=>item.center)),max=Math.max(...metrics.positions.map(item=>item.center));
+  const localX=Math.max(min,Math.min(max,raw));
+  let nearest=metrics.positions[0],distance=Math.abs(localX-nearest.center);
+  for(const item of metrics.positions.slice(1)){
+   const nextDistance=Math.abs(localX-item.center);
+   if(nextDistance<distance){nearest=item;distance=nextDistance;}
+  }
+  return {...nearest,localX,distance,metrics};
+ };
+ const clearDockSettle=()=>{if(settleTimerRef.current)window.clearTimeout(settleTimerRef.current)};
+ const onDockPointerDown=e=>{
+  if(e.pointerType==='mouse'&&e.button!==0)return;
+  const lens=indicatorRef.current,rect=lens?.getBoundingClientRect();
+  if(!lens||!rect||indicator.width<=0||e.clientX<rect.left||e.clientX>rect.right||e.clientY<rect.top||e.clientY>rect.bottom)return;
+  const active=navRef.current?.querySelector('[data-nav-active="true"]')?.getAttribute('data-nav-id')||activeId;
+  if(!active)return;
+  clearDockSettle();
+  dragRef.current={pointerId:e.pointerId,startX:e.clientX,startY:e.clientY,lastId:active,moved:false,dragging:false,suppressClick:false,width:lens.offsetWidth||indicator.width};
+  setDragNearId(active);
+  try{e.currentTarget.setPointerCapture(e.pointerId)}catch{}
+ };
+ const onDockPointerMove=e=>{
+  const d=dragRef.current;
+  if(d.pointerId!==e.pointerId)return;
+  if(!d.moved&&Math.abs(e.clientX-d.startX)>7)d.moved=true;
+  if(!d.moved)return;
+  d.dragging=true;
+  const nearest=nearestDockItem(e.clientX),lens=indicatorRef.current;
+  if(!nearest||!lens)return;
+  const {metrics}=nearest,cellWidth=metrics.nav.clientWidth/metrics.positions.length,magnetRange=cellWidth*.38;
+  const magnet=nearest.distance<magnetRange?(1-nearest.distance/magnetRange)*.3:0;
+  const visualCenter=nearest.localX+(nearest.center-nearest.localX)*magnet;
+  const left=Math.max(0,Math.min(metrics.nav.clientWidth-d.width,visualCenter-d.width/2));
+  lens.dataset.dragging='true';lens.dataset.settling='false';
+  lens.style.left=left+'px';lens.style.width=d.width+'px';
+  d.lastId=nearest.id;d.currentLeft=left;
+  if(dragNearId!==nearest.id)setDragNearId(nearest.id);
+ };
  const onDockPointerUp=e=>{
   const d=dragRef.current;
   if(d.pointerId!==e.pointerId)return;
-  const id=itemAtPoint(e.clientX,e.clientY)||d.lastId;
-  dragRef.current={pointerId:null,startX:0,startY:0,lastId:null,moved:false,suppressClick:!!id};
+  const nearest=d.moved?nearestDockItem(e.clientX):null;
+  const id=(nearest?.id||d.lastId||activeId);
+  const lens=indicatorRef.current;
+  dragRef.current={pointerId:null,startX:0,startY:0,lastId:null,moved:false,dragging:false,suppressClick:!!id,width:0};
+  setDragNearId(null);
+  if(id&&d.moved&&nearest){
+   const target=nearest.metrics.positions.find(item=>item.id===id);
+   if(target){
+    if(lens){lens.dataset.dragging='false';lens.dataset.settling='true'}
+    lastIndicatorXRef.current=target.left;
+    setIndicator({x:target.left,width:target.width,ready:true,moving:true,settling:true});
+    clearDockSettle();
+    settleTimerRef.current=window.setTimeout(()=>setIndicator(current=>({...current,moving:false,settling:false})),640);
+   }
+   e.preventDefault();
+  }else if(lens){
+   lens.dataset.dragging='false';lens.dataset.settling='false';
+  }
   if(id){
-   if(d.moved)e.preventDefault();
    open(id);
    window.setTimeout(()=>{dragRef.current.suppressClick=false},350);
   }
@@ -413,14 +478,20 @@ export function MobileDock({pwa,t,user,page,adminArea,authArea,hidden,go,browse,
  const onDockPointerCancel=e=>{
   const d=dragRef.current;
   if(d.pointerId!==e.pointerId)return;
-  dragRef.current={pointerId:null,startX:0,startY:0,lastId:null,moved:false,suppressClick:false};
+  dragRef.current={pointerId:null,startX:0,startY:0,lastId:null,moved:false,dragging:false,suppressClick:false,width:0};
+  setDragNearId(null);
+  const lens=indicatorRef.current;
+  if(lens){lens.dataset.dragging='false';lens.dataset.settling='true';lens.style.left=indicator.x+'px';lens.style.width=indicator.width+'px'}
+  setIndicator(current=>({...current,settling:true,moving:false}));
+  clearDockSettle();
+  settleTimerRef.current=window.setTimeout(()=>setIndicator(current=>({...current,settling:false})),640);
  };
  const onDockClick=id=>{if(dragRef.current.suppressClick){dragRef.current.suppressClick=false;return;}open(id);};
  return <div className="mobile-dock" ref={ref}>
   {banner&&<section className="install-banner"><img src="/pwa/icon-dark-192.png" alt="FORSA"/><div><strong>{t('Stay closer to your next opportunity.','خليك أقرب لفرصتك')}</strong><small>{t('Install FORSA for quicker access.','ثبّت فرصة للوصول السريع إلى فرصك.')}</small><button className="install-action" onClick={pwa.install}><Icon name="download" size={16}/><span>{t('Install app','تثبيت التطبيق')}</span></button></div><button className="ghost pwa-close" aria-label={t('Dismiss','إغلاق')} onClick={pwa.dismiss}>×</button></section>}
   {!adminArea&&<nav ref={navRef} className="mobile-nav" data-compact={compact?'true':'false'} aria-label={t('Mobile navigation','التنقل على الهاتف')} onPointerDown={onDockPointerDown} onPointerMove={onDockPointerMove} onPointerUp={onDockPointerUp} onPointerCancel={onDockPointerCancel}>
-   <span className="mobile-nav-indicator" aria-hidden="true" data-ready={indicator.ready?'true':'false'} data-moving={indicator.moving?'true':'false'} style={{left:indicator.x+'px',width:indicator.width+'px'}}/>
-   {items.map(([id,icon,label])=>{const active=activeId===id;return <button type="button" key={id} className={'ghost mobile-nav-item '+(active?'mobile-active':'')} data-nav-id={id} data-nav-active={active?'true':'false'} aria-label={label} title={label} aria-current={active?'page':undefined} onClick={()=>onDockClick(id)}><span className="mobile-nav-icon"><MobileDockGlyph name={icon} active={active}/></span><span className="sr-only">{label}</span></button>})}
+   <span ref={indicatorRef} className="mobile-nav-indicator" aria-hidden="true" data-ready={indicator.ready?'true':'false'} data-moving={indicator.moving?'true':'false'} data-dragging="false" data-settling={indicator.settling?'true':'false'} style={{left:indicator.x+'px',width:indicator.width+'px'}}/>
+   {items.map(([id,icon,label])=>{const active=activeId===id,near=dragNearId===id;return <button type="button" key={id} className={'ghost mobile-nav-item '+(active?'mobile-active ':'')+(near?'mobile-drag-near':'')} data-nav-id={id} data-nav-active={active?'true':'false'} aria-label={label} title={label} aria-current={active?'page':undefined} onClick={()=>onDockClick(id)}><span className="mobile-nav-icon"><MobileDockGlyph name={icon} active={active}/></span><span className="sr-only">{label}</span></button>})}
   </nav>}
  </div>
 }
