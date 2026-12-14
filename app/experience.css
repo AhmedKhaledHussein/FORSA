@@ -1496,6 +1496,7 @@ html[data-theme] .pb-institution-results .pb-suggest-link:hover{background:var(-
 .pb-privacy-icon-action{width:38px;height:38px;min-width:38px;display:inline-grid;place-items:center;flex:0 0 38px;padding:0!important;border:1px solid var(--line)!important;border-radius:11px!important;background:var(--surface)!important;color:var(--accent)!important;text-decoration:none}
 .pb-privacy-icon-action:hover:not(:disabled){border-color:var(--accent)!important;background:var(--soft)!important}
 .pb-privacy-icon-action:disabled{opacity:.38;cursor:not-allowed}
+.pb-privacy-link-actions{display:flex;align-items:center;gap:6px;flex:0 0 auto}
 .pb-privacy-slug-edit{display:flex;align-items:center;gap:5px;flex:1;min-width:0;overflow:hidden;color:var(--muted);font-size:10px}
 .pb-privacy-slug-edit>span{flex:0 0 auto;white-space:nowrap}
 .pb-privacy-slug-edit>input{width:100%;min-width:0;min-height:34px;padding:6px 8px;border:1px solid var(--line);border-radius:8px;background:var(--surface)!important;color:var(--fg)!important;font:inherit;font-size:11px;outline:none}
@@ -1567,13 +1568,12 @@ html[data-theme] .pb-institution-results .pb-suggest-link:hover{background:var(-
  .pb-privacy-choice-copy small{font-size:9px;line-height:1.6}
  .pb-privacy-choice-radio{width:17px;height:17px}
  .pb-privacy-choice-radio i{width:7px;height:7px}
- .pb-privacy-link-row{display:grid;grid-template-columns:auto minmax(0,1fr) auto auto;gap:7px;padding:8px}
+ .pb-privacy-link-row{display:grid;grid-template-columns:auto minmax(0,1fr) auto;gap:7px;padding:8px}
  .pb-privacy-copy-action{grid-column:1/-1;width:100%;min-height:38px!important}
  .pb-privacy-link-value,.pb-privacy-slug-edit{grid-column:2;grid-row:2}
  .pb-privacy-link-globe{grid-column:1;grid-row:2}
- .pb-privacy-icon-action{width:34px;height:34px;min-width:34px;flex-basis:34px}
- .pb-privacy-link-row>.pb-privacy-icon-action:nth-last-child(2){grid-column:3;grid-row:2}
- .pb-privacy-link-row>.pb-privacy-icon-action:last-child{grid-column:4;grid-row:2}
+ .pb-privacy-link-actions{grid-column:3;grid-row:2;gap:4px}
+ .pb-privacy-icon-action{width:32px;height:34px;min-width:32px;flex-basis:32px}
  .pb-privacy-link-value a,.pb-privacy-link-value span{font-size:10px}
  .pb-privacy-slug-edit{font-size:8px}
  .pb-privacy-slug-edit>input{font-size:10px}

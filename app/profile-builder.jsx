@@ -115,6 +115,7 @@ function PrivacyIcon({name,size=20}){
     globe:<><circle cx="12" cy="12" r="9"/><path d="M3 12h18M12 3a15 15 0 0 1 0 18M12 3a15 15 0 0 0 0 18"/></>,
     eye:<><path d="M2 12s3.5-6 10-6 10 6 10 6-3.5 6-10 6S2 12 2 12Z"/><circle cx="12" cy="12" r="2.6"/></>,
     back:<><path d="M19 12H5"/><path d="m12 5-7 7 7 7"/></>,
+    edit:<><path d="M4 16.5V20h3.5L19 8.5 15.5 5 4 16.5Z"/><path d="m13.5 7 3.5 3.5"/></>,
     external:<><path d="M14 4h6v6"/><path d="m20 4-9 9"/><path d="M18 13v5a2 2 0 0 1-2 2H6a2 2 0 0 1-2-2V8a2 2 0 0 1 2-2h5"/></>,
     check:<path d="m5 12 4 4L19 6"/>,
     refresh:<><path d="M20 11a8 8 0 0 0-14-5L4 8"/><path d="M4 4v4h4"/><path d="M4 13a8 8 0 0 0 14 5l2-2"/><path d="M20 20v-4h-4"/></>,
@@ -1241,10 +1242,13 @@ export default function ProfileBuilder({ db, user, profile, onProfileUpdate, onC
                 ? <div className="pb-privacy-slug-edit" dir="ltr"><span>{typeof window!=='undefined'?window.location.origin:''}/profile/</span><input aria-label={t('Profile link name','اسم رابط الملف')} value={draft.public_profile_slug||''} maxLength={90} onChange={event=>updateDraft('public_profile_slug',event.target.value.toLowerCase().replace(/[^a-z0-9-]/g,'-').replace(/-+/g,'-'))} placeholder={createProfileSlug(draft.full_name,user?.id)}/></div>
                 : <div className="pb-privacy-link-value" dir="ltr">{draft.profile_visibility==='public'&&draft.public_profile_slug?<a href={publicProfileUrl()} target="_blank" rel="noreferrer">{publicProfileUrl()}</a>:<span>{publicProfileUrl()}</span>}</div>}
               <span className="pb-privacy-link-globe"><PrivacyIcon name="globe" size={19}/></span>
-              <button type="button" className="pb-privacy-icon-action" aria-label={privacySlugEditing?t('Finish editing link','إنهاء تعديل الرابط'):t('Edit profile link','تعديل رابط الملف')} title={privacySlugEditing?t('Finish editing link','إنهاء تعديل الرابط'):t('Edit profile link','تعديل رابط الملف')} onClick={()=>setPrivacySlugEditing(value=>!value)}><PrivacyIcon name={privacySlugEditing?'check':'edit'} size={16}/></button>
-              {draft.profile_visibility==='public'&&draft.public_profile_slug
-                ? <a className="pb-privacy-icon-action" href={publicProfileUrl()} target="_blank" rel="noreferrer" aria-label={t('Open public profile','فتح الملف العام')} title={t('Open public profile','فتح الملف العام')}><PrivacyIcon name="external" size={16}/></a>
-                : <button type="button" className="pb-privacy-icon-action" disabled aria-label={t('Open public profile','فتح الملف العام')} title={t('Save and make your profile public to activate this link','احفظ واجعل ملفك عامًا لتفعيل الرابط')}><PrivacyIcon name="external" size={16}/></button>}
+              <div className="pb-privacy-link-actions">
+                <button type="button" className="pb-privacy-icon-action" aria-label={privacySlugEditing?t('Finish editing link','إنهاء تعديل الرابط'):t('Edit profile link','تعديل رابط الملف')} title={privacySlugEditing?t('Finish editing link','إنهاء تعديل الرابط'):t('Edit profile link','تعديل رابط الملف')} onClick={()=>setPrivacySlugEditing(value=>!value)}><PrivacyIcon name={privacySlugEditing?'check':'edit'} size={16}/></button>
+                <button type="button" className="pb-privacy-icon-action" disabled={draft.profile_visibility!=='public'||!draft.public_profile_slug} aria-label={t('Share profile','مشاركة الملف')} title={t('Share profile','مشاركة الملف')} onClick={sharePublicProfileLink}><ProfileActionIcon name="share" size={16}/></button>
+                {draft.profile_visibility==='public'&&draft.public_profile_slug
+                  ? <a className="pb-privacy-icon-action" href={publicProfileUrl()} target="_blank" rel="noreferrer" aria-label={t('Open public profile','فتح الملف العام')} title={t('Open public profile','فتح الملف العام')}><PrivacyIcon name="external" size={16}/></a>
+                  : <button type="button" className="pb-privacy-icon-action" disabled aria-label={t('Open public profile','فتح الملف العام')} title={t('Save and make your profile public to activate this link','احفظ واجعل ملفك عامًا لتفعيل الرابط')}><PrivacyIcon name="external" size={16}/></button>}
+              </div>
             </div>
             {draft.profile_visibility!=='public'&&<div className="pb-privacy-link-status"><PrivacyIcon name="lock" size={16}/><span>{t('Your profile is private. Make it public and save your settings to activate this link.','ملفك خاص حاليًا. اجعله عامًا واحفظ الإعدادات لتفعيل الرابط.')}</span></div>}
             {draft.profile_visibility==='public'&&!draft.public_profile_slug&&<div className="pb-privacy-link-status"><PrivacyIcon name="info" size={16}/><span>{t('Save your privacy settings to activate this profile link.','احفظ إعدادات الخصوصية لتفعيل رابط الملف.')}</span></div>}
