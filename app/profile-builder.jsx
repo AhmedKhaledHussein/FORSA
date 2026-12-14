@@ -107,6 +107,34 @@ function ProfileActionIcon({name,size=16}){
   return <svg viewBox="0 0 24 24" width={size} height={size} fill="none" stroke="currentColor" strokeWidth="1.8" strokeLinecap="round" strokeLinejoin="round" aria-hidden="true">{paths[name]||paths.info}</svg>;
 }
 
+
+function PrivacyIcon({name,size=20}){
+  const paths={
+    shield:<><path d="M12 3 19 6v5c0 4.7-2.8 8-7 10-4.2-2-7-5.3-7-10V6l7-3Z"/><path d="m9 12 2 2 4-4"/></>,
+    lock:<><rect x="4" y="10" width="16" height="11" rx="2"/><path d="M8 10V7a4 4 0 0 1 8 0v3m-4 4v3"/></>,
+    globe:<><circle cx="12" cy="12" r="9"/><path d="M3 12h18M12 3a15 15 0 0 1 0 18M12 3a15 15 0 0 0 0 18"/></>,
+    eye:<><path d="M2 12s3.5-6 10-6 10 6 10 6-3.5 6-10 6S2 12 2 12Z"/><circle cx="12" cy="12" r="2.6"/></>,
+    back:<><path d="M19 12H5"/><path d="m12 5-7 7 7 7"/></>,
+    external:<><path d="M14 4h6v6"/><path d="m20 4-9 9"/><path d="M18 13v5a2 2 0 0 1-2 2H6a2 2 0 0 1-2-2V8a2 2 0 0 1 2-2h5"/></>,
+    check:<path d="m5 12 4 4L19 6"/>,
+    refresh:<><path d="M20 11a8 8 0 0 0-14-5L4 8"/><path d="M4 4v4h4"/><path d="M4 13a8 8 0 0 0 14 5l2-2"/><path d="M20 20v-4h-4"/></>,
+    info:<><circle cx="12" cy="12" r="9"/><path d="M12 11v5m0-8h.01"/></>
+  };
+  return <svg viewBox="0 0 24 24" width={size} height={size} fill="none" stroke="currentColor" strokeWidth="1.8" strokeLinecap="round" strokeLinejoin="round" aria-hidden="true">{paths[name]||paths.info}</svg>;
+}
+function PrivacyChoiceIllustration({kind}){
+  const publicProfile=kind==='public';
+  return <span className="pb-privacy-choice-art" aria-hidden="true">
+    <svg viewBox="0 0 76 76" fill="none">
+      <rect x="8" y="11" width="59" height="48" rx="9" stroke="currentColor" strokeWidth="2"/>
+      <circle cx="26" cy="28" r="7" fill="currentColor" opacity=".2" stroke="currentColor" strokeWidth="1.8"/>
+      <path d="M15 48c1.8-7 6.5-10.5 11-10.5S35.2 41 37 48" fill="currentColor" opacity=".16" stroke="currentColor" strokeWidth="1.8" strokeLinecap="round"/>
+      <path d="M43 25h14M43 33h11M43 42h9" stroke="currentColor" strokeWidth="2" strokeLinecap="round" opacity=".75"/>
+      <path d="M15 54h27" stroke="currentColor" strokeWidth="1.6" strokeLinecap="round" opacity=".45"/>
+    </svg>
+    <span className="pb-privacy-choice-art-badge"><PrivacyIcon name={publicProfile?'globe':'lock'} size={17}/></span>
+  </span>;
+}
 const sectionDefinitions = [
   ['overview','Overview','نظرة عامة','target'],['education','Education','التعليم','graduation'],['experience','Experience','الخبرات','briefcase'],['skills','Skills','المهارات','spark'],['projects','Projects','المشاريع','layers'],['certifications','Certificates','الشهادات','check-circle'],['languages','Languages','اللغات','language'],['links','Social links','مواقع التواصل الاجتماعي','external'],['availability','Availability','أوقات التفرغ','calendar'],['preferences','Career goals','الأهداف المهنية','sliders'],['privacy','Privacy & sharing','الخصوصية والمشاركة','shield']
 ];
@@ -318,6 +346,7 @@ export default function ProfileBuilder({ db, user, profile, onProfileUpdate, onC
   const [suggestionForm,setSuggestionForm]=useState(null);
   const [suggestionSaving,setSuggestionSaving]=useState(false);
   const [preview,setPreview]=useState(false);
+  const [privacySlugEditing,setPrivacySlugEditing]=useState(false);
   const editorHistoryRef=useRef(false);
   const profileScrollRef=useRef(0);
 
@@ -621,7 +650,7 @@ export default function ProfileBuilder({ db, user, profile, onProfileUpdate, onC
   }
 
   async function savePrivacy(){
-    await runSave(async()=>{
+    const saved=await runSave(async()=>{
       const visibility=draft.profile_visibility==='public'?'public':'private';
       const slug=(draft.public_profile_slug||'').trim().toLowerCase().replace(/[^a-z0-9-]+/g,'-').replace(/-+/g,'-').replace(/^-|-$/g,'')||createProfileSlug(draft.full_name,user.id);
       if(visibility==='public'&&!draft.full_name?.trim())throw new Error(t('Add your name before publishing your profile.','أضف اسمك قبل نشر ملفك الشخصي.'));
@@ -629,7 +658,16 @@ export default function ProfileBuilder({ db, user, profile, onProfileUpdate, onC
       const {error}=await db.from('profiles').upsert({...persistableProfile(next),user_id:user.id});if(error)throw error;
       setDraft(next);onProfileUpdate?.(next);
     },t('Privacy and sharing settings saved.','تم حفظ إعدادات الخصوصية والمشاركة.'));
+    if(saved)setPrivacySlugEditing(false);
+    return saved;
   }
+  const cancelPrivacyChanges=()=>{
+    const saved=profile||{};
+    setDraft(current=>({...current,profile_visibility:saved.profile_visibility==='public'?'public':'private',public_profile_slug:saved.public_profile_slug||'',public_profile_sections:safeArray(saved.public_profile_sections)}));
+    setPrivacySlugEditing(false);
+    setPreview(false);
+    setMessage('');
+  };
   async function suggestInstitution(){
     if(!suggestionForm?.name?.trim())return;
     setSuggestionSaving(true);setMessage('');
@@ -872,8 +910,8 @@ export default function ProfileBuilder({ db, user, profile, onProfileUpdate, onC
     </div>;
   }
 
-  return <div className={'profile-builder '+(mobileViewport&&editorOpen&&!onboarding?'pb-mobile-editor-mode':'')} dir={ar?'rtl':'ltr'}>
-    {mobileViewport&&editorOpen&&!onboarding&&<div className="pb-mobile-editor-head"><button type="button" onClick={closeEditor}><span aria-hidden="true">‹</span>{t('Back to profile','العودة للملف')}</button><div><small>{t('PROFILE EDITOR','محرر الملف الشخصي')}</small><strong>{sectionTitle}</strong></div></div>}
+  return <div className={'profile-builder '+(mobileViewport&&editorOpen&&!onboarding?'pb-mobile-editor-mode ':'')+(activeSection==='privacy'?'pb-privacy-mode':'')} dir={ar?'rtl':'ltr'}>
+    {mobileViewport&&editorOpen&&!onboarding&&activeSection!=='privacy'&&<div className="pb-mobile-editor-head"><button type="button" onClick={closeEditor}><span aria-hidden="true">‹</span>{t('Back to profile','العودة للملف')}</button><div><small>{t('PROFILE EDITOR','محرر الملف الشخصي')}</small><strong>{sectionTitle}</strong></div></div>}
     <section className="pb-hero">
       <div className="pb-hero-main">
         <div className="pb-avatar-wrap">
@@ -897,7 +935,16 @@ export default function ProfileBuilder({ db, user, profile, onProfileUpdate, onC
       </aside>
 
       <section className="pb-main">
-        <div className="pb-section-heading"><div><span className="pb-eyebrow">{t('PROFILE BUILDER','منشئ الملف الشخصي')}</span><h2>{sectionTitle}</h2></div><div className="pb-heading-actions"><button type="button" className="pb-button pb-button-ghost" onClick={()=>setPreview(value=>!value)}>{preview?t('Edit profile','تعديل الملف'):t('Preview profile','معاينة الملف')}</button></div></div>
+        {activeSection==='privacy'?<div className="pb-privacy-page-heading">
+          <div className="pb-privacy-heading-copy">
+            <div className="pb-privacy-breadcrumb"><span>{t('Profile settings','إعدادات الملف الشخصي')}</span><span aria-hidden="true">›</span><strong>{t('Privacy & sharing','الخصوصية والمشاركة')}</strong></div>
+            <div className="pb-privacy-title-row"><span className="pb-privacy-title-icon"><PrivacyIcon name="shield" size={29}/></span><div><h2>{t('Privacy & sharing','الخصوصية والمشاركة')}</h2><p>{t('Control who can see your profile and information.','تحكم في من يمكنه رؤية معلوماتك ومشاركتها.')}</p></div></div>
+          </div>
+          <div className="pb-privacy-header-actions">
+            <button type="button" className="pb-privacy-header-button" onClick={()=>{setPreview(false);setPrivacySlugEditing(false);if(mobileViewport&&!onboarding&&editorOpen){closeEditor();return;}setActiveSection('overview');setMessage('');}}><PrivacyIcon name="back" size={17}/>{t('Back','العودة')}</button>
+            <button type="button" className="pb-privacy-header-button is-primary" onClick={()=>setPreview(value=>!value)}><PrivacyIcon name="eye" size={17}/>{preview?t('Edit settings','تعديل الإعدادات'):t('Preview profile','معاينة الملف')}</button>
+          </div>
+        </div>:<div className="pb-section-heading"><div><span className="pb-eyebrow">{t('PROFILE BUILDER','منشئ الملف الشخصي')}</span><h2>{sectionTitle}</h2></div><div className="pb-heading-actions"><button type="button" className="pb-button pb-button-ghost" onClick={()=>setPreview(value=>!value)}>{preview?t('Edit profile','تعديل الملف'):t('Preview profile','معاينة الملف')}</button></div></div>}
         {message&&<div className={`pb-message ${/error|could not|تعذر|خطأ/i.test(message)?'is-error':'is-success'}`} role="status">{message}</div>}
 
         {preview?<section className="pb-card pb-preview-card"><div className="pb-preview-top">{avatarUrl?<img src={avatarUrl} alt=""/>:<span className="pb-preview-avatar">{(draft.full_name||'F').charAt(0)}</span>}<div><h3>{draft.full_name||t('Your name','اسمك')}</h3><p>{draft.headline}</p><small>{[draft.city,draft.country].filter(Boolean).join(' · ')}</small></div></div><p className="pb-preview-summary">{draft.summary||t('Your professional summary will appear here.','ستظهر نبذتك المهنية هنا.')}</p><h4>{t('Top skills','أهم المهارات')}</h4><div className="pb-chip-list">{collections.skills.filter(item=>item.is_featured).map(item=><span className="pb-chip" key={item.id}>{item.skill_name}</span>)}</div><h4>{t('Featured projects','المشاريع المميزة')}</h4><div className="pb-preview-projects">{collections.projects.filter(item=>item.is_featured).map(item=><article key={item.id}><strong>{item.title}</strong><p>{item.description}</p></article>)}</div><h4>{t('Education','التعليم')}</h4>{collections.education.map(item=><p className="pb-preview-line" key={item.id}>{item.degree_level} · {item.institution_name} · {item.field_of_study}</p>)}<h4>{t('Experience','الخبرات')}</h4>{collections.experience.map(item=><p className="pb-preview-line" key={item.id}>{item.role_title}{item.organization_name?` · ${item.organization_name}`:''}</p>)}<h4>{t('Professional links','الروابط المهنية')}</h4><div className="pb-project-links">{collections.links.map(item=><a key={item.id} href={item.url} target="_blank" rel="noreferrer">{item.label||item.platform} ↗</a>)}</div><p className="pb-preview-private">{t('This is a private preview. Your profile is not publicly listed.','هذه معاينة خاصة. ملفك غير منشور للعامة.')}</p></section>:<>
@@ -1161,20 +1208,80 @@ export default function ProfileBuilder({ db, user, profile, onProfileUpdate, onC
           <div className="pb-preference-group"><h4>{t('Preferred work modes','أنماط العمل المفضلة')}</h4><div className="pb-option-grid">{taxonomy.workModes.map(value=><label className="pb-check" key={value}><input type="checkbox" checked={safeArray(draft.preferred_work_modes).includes(value)} onChange={()=>toggleValue('preferred_work_modes',value)}/><span>{value}</span></label>)}</div></div>
           <div className="pb-card-footer"><span>{t('These preferences help rank recommendations; they do not determine eligibility.','تساعد هذه التفضيلات في ترتيب الترشيحات ولا تحدد الأهلية.')}</span><button className="pb-button" onClick={savePreferences} disabled={saving}>{t('Save preferences','حفظ التفضيلات')}</button></div>
         </section>}
-        {activeSection==='privacy'&&<section className="pb-card pb-privacy-card">
-          <div className="pb-card-heading"><div><h3>{t('Privacy & public profile','الخصوصية والملف العام')}</h3><p>{t('Choose what other people can see. Your email, account data and uploaded CV always stay private.','حدد ما يمكن للآخرين رؤيته. بريدك وبيانات حسابك والسيرة الذاتية المرفوعة تظل خاصة دائمًا.')}</p></div><span className="pb-step-tag">10</span></div>
-          <div className="pb-privacy-options">
-            <label className="pb-privacy-option"><input type="radio" name="profile-visibility" checked={(draft.profile_visibility||'private')==='private'} onChange={()=>updateDraft('profile_visibility','private')}/><span className="pb-privacy-option-icon"><ProfileActionIcon name="lock" size={19}/></span><span><strong>{t('Private profile','ملف خاص')}</strong><small>{t('Only you and authorized FORSA administrators can view your profile details.','أنت وإدارة FORSA المصرح لها فقط يمكنكم رؤية تفاصيل ملفك.')}</small></span></label>
-            <label className="pb-privacy-option"><input type="radio" name="profile-visibility" checked={draft.profile_visibility==='public'} onChange={()=>updateDraft('profile_visibility','public')}/><span className="pb-privacy-option-icon"><AdminIcon name="globe" size={19}/></span><span><strong>{t('Public profile','ملف عام')}</strong><small>{t('Anyone with your profile link can view only the sections you choose below.','يمكن لأي شخص لديه رابط ملفك رؤية الأقسام التي تختارها فقط.')}</small></span></label>
+        {activeSection==='privacy'&&<div className="pb-privacy-page">
+          <section className="pb-privacy-panel pb-privacy-general">
+            <div className="pb-privacy-panel-heading">
+              <span className="pb-privacy-panel-icon"><PrivacyIcon name="lock" size={20}/></span>
+              <div><h3>{t('General profile privacy','الخصوصية العامة للملف')}</h3><p>{t('Choose who can view your professional profile and the information you decide to share.','حدد من يمكنه رؤية ملفك المهني والمعلومات التي تختار مشاركتها.')}</p></div>
+            </div>
+            <div className="pb-privacy-choices">
+              <label className={'pb-privacy-choice '+((draft.profile_visibility||'private')==='private'?'is-active':'')}>
+                <input type="radio" name="profile-visibility" value="private" checked={(draft.profile_visibility||'private')==='private'} onChange={()=>updateDraft('profile_visibility','private')}/>
+                <PrivacyChoiceIllustration kind="private"/>
+                <span className="pb-privacy-choice-copy"><strong>{t('Private profile','ملف خاص')}</strong><small>{t('Only you and authorized FORSA administrators can view your profile details.','أنت وإدارة FORSA المصرح لها فقط يمكنكم رؤية تفاصيل ملفك.')}</small></span>
+                <span className="pb-privacy-choice-radio" aria-hidden="true"><i/></span>
+              </label>
+              <label className={'pb-privacy-choice '+(draft.profile_visibility==='public'?'is-active':'')}>
+                <input type="radio" name="profile-visibility" value="public" checked={draft.profile_visibility==='public'} onChange={()=>updateDraft('profile_visibility','public')}/>
+                <PrivacyChoiceIllustration kind="public"/>
+                <span className="pb-privacy-choice-copy"><strong>{t('Public profile','ملف عام')}</strong><small>{t('Anyone with your profile link can view only the sections you choose below.','يمكن لأي شخص لديه رابط ملفك رؤية الأقسام التي تختارها فقط.')}</small></span>
+                <span className="pb-privacy-choice-radio" aria-hidden="true"><i/></span>
+              </label>
+            </div>
+          </section>
+
+          <section className="pb-privacy-panel pb-privacy-link-panel">
+            <div className="pb-privacy-panel-heading">
+              <span className="pb-privacy-panel-icon"><PrivacyIcon name="globe" size={20}/></span>
+              <div><h3>{t('Your profile link','رابط ملفك الشخصي')}</h3><p>{t('Share your profile with others so they can discover your professional background.','شارك رابط ملفك مع الآخرين لعرض ملفك المهني.')}</p></div>
+            </div>
+            <div className="pb-privacy-link-row">
+              <button type="button" className="pb-privacy-copy-action" disabled={draft.profile_visibility!=='public'||!draft.public_profile_slug} onClick={copyPublicProfileLink}><ProfileActionIcon name="copy" size={16}/>{t('Copy link','نسخ الرابط')}</button>
+              {privacySlugEditing
+                ? <div className="pb-privacy-slug-edit" dir="ltr"><span>{typeof window!=='undefined'?window.location.origin:''}/profile/</span><input aria-label={t('Profile link name','اسم رابط الملف')} value={draft.public_profile_slug||''} maxLength={90} onChange={event=>updateDraft('public_profile_slug',event.target.value.toLowerCase().replace(/[^a-z0-9-]/g,'-').replace(/-+/g,'-'))} placeholder={createProfileSlug(draft.full_name,user?.id)}/></div>
+                : <div className="pb-privacy-link-value" dir="ltr">{draft.profile_visibility==='public'&&draft.public_profile_slug?<a href={publicProfileUrl()} target="_blank" rel="noreferrer">{publicProfileUrl()}</a>:<span>{publicProfileUrl()}</span>}</div>}
+              <span className="pb-privacy-link-globe"><PrivacyIcon name="globe" size={19}/></span>
+              <button type="button" className="pb-privacy-icon-action" aria-label={privacySlugEditing?t('Finish editing link','إنهاء تعديل الرابط'):t('Edit profile link','تعديل رابط الملف')} title={privacySlugEditing?t('Finish editing link','إنهاء تعديل الرابط'):t('Edit profile link','تعديل رابط الملف')} onClick={()=>setPrivacySlugEditing(value=>!value)}><PrivacyIcon name={privacySlugEditing?'check':'edit'} size={16}/></button>
+              {draft.profile_visibility==='public'&&draft.public_profile_slug
+                ? <a className="pb-privacy-icon-action" href={publicProfileUrl()} target="_blank" rel="noreferrer" aria-label={t('Open public profile','فتح الملف العام')} title={t('Open public profile','فتح الملف العام')}><PrivacyIcon name="external" size={16}/></a>
+                : <button type="button" className="pb-privacy-icon-action" disabled aria-label={t('Open public profile','فتح الملف العام')} title={t('Save and make your profile public to activate this link','احفظ واجعل ملفك عامًا لتفعيل الرابط')}><PrivacyIcon name="external" size={16}/></button>}
+            </div>
+            {draft.profile_visibility!=='public'&&<div className="pb-privacy-link-status"><PrivacyIcon name="lock" size={16}/><span>{t('Your profile is private. Make it public and save your settings to activate this link.','ملفك خاص حاليًا. اجعله عامًا واحفظ الإعدادات لتفعيل الرابط.')}</span></div>}
+            {draft.profile_visibility==='public'&&!draft.public_profile_slug&&<div className="pb-privacy-link-status"><PrivacyIcon name="info" size={16}/><span>{t('Save your privacy settings to activate this profile link.','احفظ إعدادات الخصوصية لتفعيل رابط الملف.')}</span></div>}
+          </section>
+
+          <section className="pb-privacy-panel pb-privacy-sections-panel">
+            <div className="pb-privacy-panel-heading">
+              <span className="pb-privacy-panel-icon"><PrivacyIcon name="eye" size={20}/></span>
+              <div><h3>{t('Sections visible on your public profile','الأقسام الظاهرة في ملفك العام')}</h3><p>{t('Select only the sections you are comfortable sharing.','اختر فقط الأقسام التي ترغب في مشاركتها.')}</p></div>
+            </div>
+            <div className="pb-privacy-sections-grid">{[['overview','Profile overview','النبذة الأساسية','target'],['education','Education','التعليم','graduation'],['experience','Experience','الخبرات','briefcase'],['skills','Skills','المهارات','spark'],['projects','Projects','المشاريع','layers'],['certifications','Certificates','الشهادات','check-circle'],['languages','Languages','اللغات','language'],['links','Professional links','الروابط المهنية','external']].map(([value,en,arLabel,icon])=>{
+              const selected=safeArray(draft.public_profile_sections).includes(value);
+              return <label className={'pb-privacy-section-chip '+(selected?'is-selected':'')} key={value}>
+                <input type="checkbox" checked={selected} onChange={()=>toggleValue('public_profile_sections',value)}/>
+                <span className="pb-privacy-section-icon"><AdminIcon name={icon} size={18}/></span>
+                <span className="pb-privacy-section-label">{t(en,arLabel)}</span>
+                <span className="pb-privacy-section-check"><PrivacyIcon name="check" size={13}/></span>
+              </label>;
+            })}</div>
+          </section>
+
+          <section className="pb-privacy-panel pb-privacy-always-private">
+            <div className="pb-privacy-always-copy">
+              <span className="pb-privacy-always-icon"><PrivacyIcon name="shield" size={21}/></span>
+              <div><h3>{t('Always private','تظل خاصة دائمًا')}</h3><p>{t('Your email address, uploaded CV, account identifiers and private application activity are never shown on your public profile.','لن يظهر بريدك الإلكتروني أو سيرتك الذاتية المرفوعة أو معرّفات حسابك أو نشاط التقديمات الخاصة على ملفك العام.')}</p></div>
+            </div>
+            <span className="pb-privacy-static-switch" role="switch" aria-checked="true" aria-label={t('Always private information protection is enabled','حماية المعلومات الخاصة مفعّلة')}><i/></span>
+          </section>
+
+          <div className="pb-privacy-footer">
+            <div className="pb-privacy-footer-actions">
+              <button type="button" className="pb-privacy-save-button" onClick={savePrivacy} disabled={saving}><PrivacyIcon name="check" size={17}/>{saving?t('Saving…','جارٍ الحفظ…'):t('Save privacy settings','حفظ إعدادات الخصوصية')}</button>
+              <button type="button" className="pb-privacy-cancel-button" onClick={cancelPrivacyChanges} disabled={saving}><PrivacyIcon name="refresh" size={16}/>{t('Cancel changes','إلغاء التغييرات')}</button>
+            </div>
+            <div className="pb-privacy-footer-note"><PrivacyIcon name="info" size={17}/><span>{draft.profile_visibility==='public'?t('Your public profile will become available after saving.','سيصبح ملفك العام متاحًا بعد الحفظ.'):t('Your profile is currently private. Changes will be applied after saving.','ملفك خاص حاليًا. سيتم تطبيق التغييرات بعد الحفظ.')}</span></div>
           </div>
-          <Field label={t('Public profile link','رابط الملف العام')} className="pb-field-wide"><div className="pb-public-slug"><span>{typeof window!=='undefined'?window.location.origin:''}/profile/</span><input value={draft.public_profile_slug||''} maxLength={90} onChange={event=>updateDraft('public_profile_slug',event.target.value.toLowerCase().replace(/[^a-z0-9-]/g,'-').replace(/-+/g,'-'))} placeholder={createProfileSlug(draft.full_name,user?.id)}/></div></Field>
-          {draft.profile_visibility==='public'?<div className="pb-public-link-box"><div className="pb-public-link-copy"><small>{t('Your shareable profile URL','رابط ملفك القابل للمشاركة')}</small><a href={draft.public_profile_slug?publicProfileUrl():'#'} onClick={event=>{if(!draft.public_profile_slug)event.preventDefault()}}>{draft.public_profile_slug?publicProfileUrl():t('Save settings to generate your link','احفظ الإعدادات لإنشاء الرابط')}</a></div><button type="button" className="pb-icon-button" disabled={!draft.public_profile_slug} onClick={copyPublicProfileLink} aria-label={t('Copy link','نسخ الرابط')} title={t('Copy link','نسخ الرابط')}><ProfileActionIcon name="copy" size={15}/></button><button type="button" className="pb-icon-button" disabled={!draft.public_profile_slug} onClick={sharePublicProfileLink} aria-label={t('Share profile','مشاركة الملف')} title={t('Share profile','مشاركة الملف')}><ProfileActionIcon name="share" size={15}/></button></div>:<div className="pb-private-profile-note"><ProfileActionIcon name="lock" size={17}/><div><strong>{t('This profile is private','هذا الملف الشخصي خاص')}</strong><span>{t('Make it public to create a shareable link and let friends preview the sections you choose.','اجعل الملف عامًا لإنشاء رابط قابل للمشاركة والسماح لأصدقائك بمعاينة الأقسام التي تختارها.')}</span></div><button type="button" className="pb-button pb-button-ghost" onClick={()=>updateDraft('profile_visibility','public')}>{t('Make profile public','اجعل الملف عامًا')}</button></div>}
-          <div className="pb-privacy-sections"><h4>{t('Sections visible on your public profile','الأقسام الظاهرة في ملفك العام')}</h4><p>{t('Select only the sections you are comfortable sharing.','اختر فقط الأقسام التي ترغب في مشاركتها.')}</p>
-            <div className="pb-option-grid">{[['overview','Profile overview','النبذة الأساسية'],['education','Education','التعليم'],['experience','Experience','الخبرات'],['skills','Skills','المهارات'],['projects','Projects','المشاريع'],['certifications','Certificates','الشهادات'],['languages','Languages','اللغات'],['links','Professional links','الروابط المهنية']].map(([value,en,arLabel])=><label className="pb-check" key={value}><input type="checkbox" checked={safeArray(draft.public_profile_sections).includes(value)} onChange={()=>toggleValue('public_profile_sections',value)}/><span>{t(en,arLabel)}</span></label>)}</div>
-          </div>
-          <div className="pb-privacy-note"><strong>{t('Always private','تظل خاصة دائمًا')}</strong><span>{t('Email address · CV / Resume · account identifiers · private application activity','البريد الإلكتروني · السيرة الذاتية · معرّفات الحساب · نشاط التقديمات الخاصة')}</span></div>
-          <div className="pb-card-footer"><span>{draft.profile_visibility==='public'?t('Your public profile will be available after saving.','سيصبح ملفك العام متاحًا بعد الحفظ.'):t('Your profile is currently private.','ملفك خاص حاليًا.')}</span><div className="pb-form-actions">{draft.profile_visibility==='public'&&draft.public_profile_slug&&<a className="pb-button pb-button-ghost" href={'/profile/'+draft.public_profile_slug} target="_blank" rel="noreferrer">{t('Open public profile','فتح الملف العام')} ↗</a>}<button className="pb-button" onClick={savePrivacy} disabled={saving}>{saving?t('Saving…','جارٍ الحفظ…'):t('Save privacy settings','حفظ إعدادات الخصوصية')}</button></div></div>
-        </section>}
+        </div>}
         </>}
       </section>
     </div>

@@ -52,6 +52,26 @@ test('selected skill chips stay compact and readable in light mode without hover
 });
 
 
+test('privacy and sharing uses a dedicated reference-style layout while preserving FORSA theme tokens and saved profile fields', () => {
+  const styles=read('../app/experience.css');
+  assert.match(builder, /pb-privacy-mode/);
+  assert.match(builder, /pb-privacy-page-heading/);
+  assert.match(builder, /PrivacyChoiceIllustration/);
+  assert.match(builder, /pb-privacy-section-chip/);
+  assert.match(builder, /cancelPrivacyChanges/);
+  assert.match(builder, /savePrivacy/);
+  assert.match(builder, /copyPublicProfileLink/);
+  assert.match(builder, /sharePublicProfileLink/);
+  assert.match(builder, /profile_visibility:visibility/);
+  assert.match(builder, /public_profile_sections:safeArray\\(draft\\.public_profile_sections\\)/);
+  assert.match(styles, /\\.pb-privacy-panel\\{[^}]*var\\(--surface\\)/);
+  assert.match(styles, /\\.pb-privacy-choice\\.is-active\\{[^}]*var\\(--accent\\)/);
+  assert.match(styles, /\\.pb-privacy-section-chip\\.is-selected/);
+  assert.match(styles, /@media\\(max-width:600px\\)[\\s\\S]*?\\.pb-privacy-choices\\{grid-template-columns:1fr\\}/);
+  assert.match(styles, /\\.profile-builder\\.pb-privacy-mode \\.pb-sidebar\\{display:none\\}/);
+});
+
+
 test('education country picker exposes the complete searchable country directory with theme-safe options', () => {
   const styles=read('../app/profile-refinements.css');
   assert.match(builder, /pb-education-country-results/);
