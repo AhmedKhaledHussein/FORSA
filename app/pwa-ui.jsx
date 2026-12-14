@@ -280,6 +280,7 @@ export function MobileDock({pwa,t,user,page,adminArea,authArea,hidden,go,browse,
  const [dragNearId,setDragNearId]=useState(null);
  const [compact,setCompact]=useState(false);
  const dragRef=useRef({pointerId:null,startX:0,startY:0,lastId:null,moved:false,dragging:false,suppressClick:false,width:0});
+ useEffect(()=>()=>{if(dragSettleTimerRef.current)window.clearTimeout(dragSettleTimerRef.current)},[]);
  const banner=pwa.mobile&&!pwa.installed&&!pwa.dismissed&&(pwa.canPrompt||pwa.ios)&&!authArea&&!adminArea&&!pwa.help;
  const visible=!authArea&&!hidden&&!pwa.keyboard&&!pwa.help&&(banner||!adminArea);
  const items=[['home','home',t('Home','الرئيسية')],['explore','search',t('Explore','استكشف')],['for-you','sparkles',t('For you','فرص لك')],['saved','bookmark',t('Saved','المحفوظات')],['profile','user',t('Profile','حسابي')]];
