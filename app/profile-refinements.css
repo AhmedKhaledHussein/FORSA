@@ -144,3 +144,55 @@ html[data-theme=light] .pb-social-picker-menu>button[role=option].is-selected{ba
 html[data-theme=light] .pb-social-picker-menu .pb-social-picker-brand{background:#f2edfb;color:#5730c7}
 html[data-theme=light] .pb-social-picker-menu .pb-social-picker-check{background:#713cff;color:#fff}
 @media(max-width:640px){.pb-selected-skill,.pb-suggested-skill{font-size:11px;gap:7px;padding-inline:10px}.pb-social-picker-menu{max-height:calc(100dvh - 24px)}}
+
+
+/* Final selected-skill chip polish: compact, calm, and readable in both themes. */
+.pb-selected-skill{
+  min-height:36px;
+  gap:5px;
+  padding:4px 8px 4px 10px;
+  box-shadow:none!important;
+  transition:none!important;
+}
+.pb-selected-skill:hover{
+  transform:none!important;
+  box-shadow:none!important;
+}
+.pb-selected-skill-copy{gap:1px}
+.pb-selected-skill-copy strong{font-size:11px;line-height:1.2}
+.pb-selected-skill-copy small{font-size:9px;line-height:1.15}
+.pb-skill-pin-button,.pb-chip-remove{transition:none!important;transform:none!important}
+.pb-skill-pin-button:hover:not(:disabled),.pb-chip-remove:hover{
+  transform:none!important;
+  box-shadow:none!important;
+}
+.pb-chip-remove{color:#d98b91!important}
+.pb-chip-remove:hover{color:#c96d76!important;opacity:1!important}
+html[data-theme=light] .pb-selected-skill{
+  background:#f0eaff!important;
+  border:1px solid #dfd1ff!important;
+  color:#29213a!important;
+  box-shadow:none!important;
+}
+html[data-theme=light] .pb-selected-skill:hover{
+  background:#f0eaff!important;
+  border-color:#dfd1ff!important;
+  color:#29213a!important;
+  transform:none!important;
+  box-shadow:none!important;
+}
+html[data-theme=light] .pb-selected-skill-copy strong{color:#29213a!important}
+html[data-theme=light] .pb-selected-skill-copy small{color:#716781!important}
+html[data-theme=light] .pb-skill-pin-button,
+html[data-theme=light] .pb-skill-pin-button:hover:not(:disabled),
+html[data-theme=light] .pb-skill-pin-button.active{
+  color:#78649e!important;
+  background:transparent!important;
+  box-shadow:none!important;
+}
+html[data-theme=light] .pb-chip-remove,
+html[data-theme=light] .pb-chip-remove:hover{
+  color:#c97880!important;
+  background:transparent!important;
+  box-shadow:none!important;
+}

@@ -41,3 +41,12 @@ test('social platform picker renders a portal menu with separated theme-aware op
   assert.match(read('../app/profile-refinements.css'), /\.pb-social-picker-menu>button\[role=option\]/);
   assert.match(read('../app/profile-refinements.css'), /html\[data-theme=light\] \.pb-social-picker-menu/);
 });
+
+test('selected skill chips stay compact and readable in light mode without hover shadows', () => {
+  const styles=read('../app/profile-refinements.css');
+  assert.match(styles, /html\[data-theme=light\] \.pb-selected-skill\{/);
+  assert.match(styles, /background:#f0eaff!important/);
+  assert.match(styles, /html\[data-theme=light\] \.pb-selected-skill-copy strong\{color:#29213a!important\}/);
+  assert.match(styles, /html\[data-theme=light\] \.pb-chip-remove/);
+  assert.match(styles, /\.pb-selected-skill:hover\{[\s\S]*?box-shadow:none!important/);
+});
