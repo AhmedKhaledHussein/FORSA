@@ -347,3 +347,19 @@ html[data-theme] .alert.error{background:color-mix(in srgb,var(--danger) 12%,var
   .home-layout .hero-banner--ltr .hero-copy{direction:ltr!important;align-items:flex-start!important}
   .home-layout .hero-banner--ltr .hero-copy>*{text-align:left!important}
 }
+
+
+/* Match the mobile hero frame to the supplied 1122 × 1402 reference image. */
+@media (max-width:750px){
+  .home-layout .hero-new.hero-banner{
+    width:100%!important;
+    height:auto!important;
+    min-height:0!important;
+    aspect-ratio:1122 / 1402!important;
+  }
+  .home-layout .hero-banner-media,
+  .home-layout .hero-banner-media img{
+    width:100%!important;
+    height:100%!important;
+  }
+}
