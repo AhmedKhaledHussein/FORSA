@@ -106,3 +106,12 @@ test('education delete action uses an accessible branded confirmation dialog', (
   assert.match(styles, /\.pb-education-delete-modal/);
   assert.match(styles, /\.pb-icon-button\.danger/);
 });
+
+
+test('privacy and sharing sections use a compact consistent vertical rhythm on desktop and mobile',()=>{
+ const styles=read('../app/experience.css');
+ assert.match(styles,/\.profile-builder\.pb-privacy-mode \.pb-privacy-page\{[\s\S]*?gap:10px!important/);
+ assert.match(styles,/\.profile-builder\.pb-privacy-mode \.pb-privacy-page>section[\s\S]*?margin-block:0!important/);
+ assert.match(styles,/\.profile-builder\.pb-privacy-mode \.pb-privacy-page-heading\{[\s\S]*?margin-bottom:14px!important/);
+ assert.match(styles,/@media\(max-width:600px\)[\s\S]*?\.profile-builder\.pb-privacy-mode \.pb-privacy-page\{gap:8px!important/);
+});

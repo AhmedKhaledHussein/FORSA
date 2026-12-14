@@ -44,3 +44,28 @@ test('header notification popover is viewport-anchored, animated and isolated fr
  assert.ok(styles.includes('.notification-preview{min-height:180px;border-radius:20px;background:linear-gradient'));
  assert.ok(bell.indexOf('navigate(destination)')<bell.indexOf("update(item.id,'click')"),'navigation must not wait for the read-status update');
 });
+
+
+test('workspace notification center matches the four-tab dashboard structure and keeps live notification actions',()=>{
+ const ui=read('app/notification-ui.jsx'),styles=read('app/notifications.css'),home=read('app/home-client.jsx');
+ for(const token of ['Notification center','Notification settings','Connected devices','Upcoming deadlines','totalCount','notificationDayLabel','Mark all as read','Mark as unread','safeDestination(path)','NotificationDeadlineList','useNotificationSettings'])assert.ok(ui.includes(token),token);
+ assert.ok(ui.includes("role=\"tablist\""));
+ assert.ok(ui.includes("role=\"menu\""));
+ assert.ok(ui.includes("inbox.update(id,kind)"));
+ assert.ok(home.includes('deadlineRemindersEnabled={!!prefs.deadline_reminders}'));
+ assert.ok(home.includes('onOpenDeadline={openDetail}'));
+ for(const selector of ['.nc-center-tabs','.nc-center-stats','.nc-notification-row','.nc-summary-grid','.nc-device-list'])assert.ok(styles.includes(selector),selector);
+ assert.ok(styles.includes('@media(max-width:760px)'));
+ assert.ok(styles.includes('@media(max-width:440px)'));
+ assert.ok(styles.includes('var(--surface)')&&styles.includes('var(--accent)'));
+});
+
+test('notification preferences and connected devices are separated into dedicated tabs without removing account settings controls',()=>{
+ const ui=read('app/notification-ui.jsx'),home=read('app/home-client.jsx');
+ assert.ok(ui.includes('view="all"'));
+ assert.ok(ui.includes('view="preferences"'));
+ assert.ok(ui.includes('view="devices"'));
+ for(const key of ['opportunity_alerts','application_alerts','system_alerts','marketing_alerts','deadline_reminders','quiet_start','quiet_end','timezone','reminder_hours'])assert.ok(ui.includes(key),key);
+ assert.ok(ui.includes('revokeDevice(db,user,d.id)'));
+ assert.ok(home.includes('<NotificationSettings key={user.id} db={db} user={user} t={t} pwa={pwa}/>'));
+});
