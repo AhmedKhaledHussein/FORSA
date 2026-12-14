@@ -81,7 +81,11 @@ test('mobile dock is a single translucent glass surface with a moving spring len
   assert.ok(dock.includes('upDistance>=18'));
   assert.ok(dock.includes('aria-label={label}'));
   assert.ok(dock.includes('<span className="sr-only">{label}</span>'));
-  assert.ok(pwaStyles.includes('backdrop-filter:blur(32px) saturate(190%) contrast(108%)'));
+  assert.ok(pwaStyles.includes('backdrop-filter:blur(22px) saturate(105%)'));
+  assert.ok(pwaStyles.includes('--mobile-glass-background:rgba(13,11,22,.98)'));
+  assert.ok(pwaStyles.includes('--mobile-glass-background:rgba(250,249,253,.98)'));
+  assert.ok(pwaStyles.includes('mobile-nav-indicator{pointer-events:none;filter:none}'));
+  assert.doesNotMatch(pwaStyles, /filter:drop-shadow\\(0 0 9px rgba\\(142,101,255/);
   assert.ok(pwaStyles.includes('mobile-glass-indicator-stretch'));
   assert.ok(pwaStyles.includes('transform:scale(.86)'));
   assert.ok(pwaStyles.includes('.mobile-nav-item.mobile-active .mobile-nav-icon{'));
