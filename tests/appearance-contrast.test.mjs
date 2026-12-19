@@ -13,7 +13,8 @@ test('homepage hero is full-bleed and switches to the original portrait artwork 
  const home=readFileSync(new URL('../app/home-client.jsx',import.meta.url),'utf8');
  const workspace=readFileSync(new URL('../app/workspace-tools.jsx',import.meta.url),'utf8');
  assert.match(css,/\.home-layout \.hero-new\.hero-banner\{[^}]*width:100%[^}]*border:0[^}]*border-radius:0/);
- assert.ok(home.includes('<picture className="hero-banner-media"'));
+ for(const theme of ['is-dark','is-light'])assert.ok(home.includes('<picture className="hero-banner-media '+theme+'"'));
+ assert.ok(home.includes('src="/hero/forsa-home-hero-light.webp"')&&home.includes('srcSet="/hero/forsa-home-hero-light-mobile.webp"'));
  assert.ok(home.includes('src="/hero/forsa-home-hero.webp"'));
  assert.ok(home.includes('srcSet="/hero/forsa-home-hero-mobile.webp"'));
  assert.ok(home.includes('fetchPriority="high"'));

@@ -28,6 +28,6 @@ for(const filePath of paths){
 assets.sort((a,b)=>a.url.localeCompare(b.url));
 if(!assets.length)throw new Error('No production static assets were found for the update manifest');
 const totalBytes=assets.reduce((sum,asset)=>sum+asset.size,0);
-const manifest={schemaVersion:2,version:release.version,build:release.build,updatedAt:release.updatedAt,assetCount:assets.length,totalBytes,assets};
+const manifest={schemaVersion:2,version:release.version,build:release.build,updatedAt:release.updatedAt,notes:release.notes||null,assetCount:assets.length,totalBytes,assets};
 await writeFile('public/update-manifest.json',JSON.stringify(manifest,null,2)+'\n');
 console.log('FORSA update manifest: '+assets.length+' SHA-256 verified assets, '+totalBytes+' bytes');

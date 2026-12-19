@@ -2,6 +2,7 @@ import test from 'node:test';
 import assert from 'node:assert/strict';
 import {readFileSync} from 'node:fs';
 import {safeDestination,base64UrlBytes,normalizeAppVersion} from '../lib/pwa.mjs';
+import {nextReleaseVersion} from '../lib/release-version.mjs';
 const read=p=>readFileSync(new URL('../'+p,import.meta.url),'utf8');
 
 test('manifest has stable root scope, standalone and maskable icons',()=>{
@@ -106,7 +107,7 @@ test('profile mobile dock keeps the shared glass indicator without a purple icon
 });
 test('release display version is semantic while the unique build ID stays separate',()=>{
  const generator=read('scripts/generate-pwa-assets.mjs'),worker=read('scripts/service-worker.template.js'),config=read('next.config.mjs'),profile=read('app/profile-builder.jsx'),ui=read('app/pwa-ui.jsx');
- assert.ok(generator.includes('const releaseVersion=releasePackage.version;'));
+ assert.ok(generator.includes('nextReleaseVersion({base:releasePackage.version'));
  assert.ok(!generator.includes("releasePackage.version+'+'"));
  assert.ok(generator.includes("replaceAll('__APP_VERSION__',releaseVersion)"));
  assert.ok(generator.includes('version:releaseVersion,build:version'));
@@ -120,6 +121,20 @@ test('release display version is semantic while the unique build ID stays separa
  assert.ok(profile.includes('normalizeAppVersion(installedVersion||payload.version||'));
  assert.ok(ui.includes('normalizeAppVersion(currentInfo?.version||savedCurrent||RELEASE_VERSION)'));
  assert.ok(ui.includes("normalizeAppVersion(newInfo.version||'—')"));
+});
+test('every production release gets a new visible version without anyone editing it',()=>{
+ assert.equal(nextReleaseVersion({base:'0.2.0',live:'0.1.4'}),'0.2.0');
+ assert.equal(nextReleaseVersion({base:'0.2.0',live:'0.2.0'}),'0.2.1');
+ assert.equal(nextReleaseVersion({base:'0.2.0',live:'0.2.9'}),'0.2.10');
+ assert.equal(nextReleaseVersion({base:'0.2.0',live:'0.2.9',sameBuild:true}),'0.2.9');
+ assert.equal(nextReleaseVersion({base:'0.3.0',live:'0.2.9'}),'0.3.0');
+ assert.equal(nextReleaseVersion({base:'0.2.0',live:undefined}),'0.2.0');
+});
+test('installed apps look for releases while open and the update screen is styled',()=>{
+ const ui=read('app/pwa-ui.jsx'),css=read('app/pwa.css');
+ assert.ok(ui.includes('window.setInterval(checkInstalled,INSTALLED_CHECK_MS)'));
+ for(const part of ['.forsa-update-screen{position:fixed','.forsa-update-card{','.forsa-update-track{','.forsa-update-phases{','.forsa-updated{'])assert.ok(css.includes(part),part);
+ const notes=JSON.parse(read('release-notes.json'));assert.ok(notes.ar.length&&notes.ar.length===notes.en.length);
 });
 test('legacy build metadata is never shown as part of the public app version',()=>{
  assert.equal(normalizeAppVersion('0.1.3+d7e9a41c'),'0.1.3');

@@ -1,6 +1,7 @@
 import {readFile,mkdir,writeFile,readdir} from 'node:fs/promises';
 import sharp from 'sharp';
 import {createHash} from 'node:crypto';
+import {nextReleaseVersion} from '../lib/release-version.mjs';
 await mkdir('public/pwa',{recursive:true});
 const svg=await readFile('public/brand/symbol.svg','utf8');
 const light=await readFile('public/brand/symbol-light.svg','utf8');
@@ -51,9 +52,24 @@ const version=hash.digest('hex').slice(0,16);
 // `--dev` (npm run dev) makes the worker skip caching: dev reuses chunk URLs, so a cache-first worker would serve stale code.
 const devMode=process.argv.includes('--dev');
 const releasePackage=JSON.parse(await readFile('package.json','utf8'));
-const releaseVersion=releasePackage.version;
+// Vercel builds continue from the version that is live; elsewhere package.json is used as is.
+const liveSite=process.env.VERCEL?(process.env.NEXT_PUBLIC_SITE_URL||(process.env.VERCEL_PROJECT_PRODUCTION_URL?'https://'+process.env.VERCEL_PROJECT_PRODUCTION_URL:'')):'';
+async function readLive(){
+ if(!liveSite)return null;
+ for(let attempt=0;attempt<3;attempt++){
+  try{const response=await fetch(new URL('/app-version.json',liveSite),{cache:'no-store',signal:AbortSignal.timeout(6000)});if(response.ok)return await response.json()}catch{}
+ }
+ console.warn('FORSA release: the live version could not be read; using '+releasePackage.version);
+ return null;
+}
+const live=await readLive();
+const releaseVersion=nextReleaseVersion({base:releasePackage.version,live:live?.version,sameBuild:live?.build===version});
+const releaseNotes=JSON.parse(await readFile('release-notes.json','utf8'));
+// Notes that are already live describe an earlier release; a routine fix gets none of its own.
+const notesId=createHash('sha256').update(JSON.stringify(releaseNotes)).digest('hex').slice(0,12);
+const notes=live&&live.notesId===notesId&&live.build!==version?null:releaseNotes;
 const worker=sw.replaceAll('__BUILD_VERSION__',version).replaceAll('__APP_VERSION__',releaseVersion).replace('__DEV_MODE__',String(devMode));
 await writeFile('public/sw.js',worker);
 console.log('FORSA PWA assets generated from official SVGs: '+releaseVersion+' ('+version+')');
-await writeFile('public/app-version.json',JSON.stringify({version:releaseVersion,build:version,updatedAt:new Date().toISOString()},null,2)+'\n');
+await writeFile('public/app-version.json',JSON.stringify({version:releaseVersion,build:version,updatedAt:new Date().toISOString(),notesId,notes},null,2)+'\n');
 await writeFile('lib/release.mjs','export const RELEASE_VERSION = '+JSON.stringify(releaseVersion)+';\nexport const RELEASE_BUILD = '+JSON.stringify(version)+';\n');

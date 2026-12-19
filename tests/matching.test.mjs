@@ -64,3 +64,14 @@ test('skills explicitly linked to experience records contribute to skill matchin
  const r=evaluate({experience_history:[{role_title:'Cloud Engineer',skills_used:['Kubernetes','Docker']}]},{required_skills:['Kubernetes','Docker']});
  assert.equal(r.breakdown.skills,65);
 });
+
+test('conditions open to everyone never make a profile ineligible',()=>{
+ const profile={country:'Egypt',education_level:'bachelor',major:'Law',skills:'Python'};
+ const result=evaluate(profile,{category:'course',required_country:'All nationalities',required_education:'All learners',required_major:'Any major',required_skills:'Python'});
+ assert.notEqual(result.status,'Ineligible');assert.equal(result.score,100);
+ for(const open of ['Not specified','Beginner / No prerequisites','Students and non-students'])assert.equal(evaluate(profile,{required_education:open}).checks.length,0,open);
+ assert.equal(evaluate(profile,{required_major:'Computer Science / IT recommended'}).checks.length,0);
+ assert.equal(evaluate(profile,{required_major:'Computer Science'}).status,'Ineligible');
+ assert.equal(evaluate(profile,{required_country:'Germany'}).status,'Ineligible');
+ assert.equal(evaluate({country:'Albania'},{required_country:'Albania'}).checks[0].state,'met');
+});
