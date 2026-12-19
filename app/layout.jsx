@@ -14,7 +14,7 @@ import SocialFollowModal from './social-follow-modal';
 import AppLaunchExperience from './app-launch';
 import { getSiteUrl } from '../lib/share-metadata.mjs';
 
-const platformFont = IBM_Plex_Sans_Arabic({ subsets: ['arabic', 'latin'], weight: ['400', '500', '600', '700'], display: 'swap', variable: '--forsa-platform-font' });
+const platformFont = IBM_Plex_Sans_Arabic({ subsets: ['arabic', 'latin'], weight: ['400', '500', '600', '700'], display: 'swap', preload: true, variable: '--forsa-platform-font' });
 
 export const metadata = {
   metadataBase: new URL(getSiteUrl()),
