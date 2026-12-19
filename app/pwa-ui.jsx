@@ -502,6 +502,6 @@ export function MobileDock({pwa,t,user,page,adminArea,authArea,hidden,go,browse,
    value={activeId}
    onValueChange={open}
    items={items.map(([id,icon,label])=>({value:id,label,icon:<MobileDockGlyph name={icon} active={activeId===id}/> }))}
-  />}}
+  />}
  </div>
 }
