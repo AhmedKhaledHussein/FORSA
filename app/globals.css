@@ -1074,3 +1074,58 @@ html[data-theme="light"] .forsa-liquid-tabbar.lg-tab-bar .lg-tab[data-selected]{
   border:0!important;padding:0!important;margin:0!important;background:transparent!important;box-shadow:none!important
  }
 }
+
+
+/* Root-cause fixes for Glisse dock sizing and native header utility controls. */
+@media(max-width:767px){
+ .home-layout button:not(.lg-button):not(.mobile-nav-item):not(.lg-tab),
+ .admin-page button:not(.lg-button):not(.lg-tab),
+ .admin-shell button:not(.lg-button):not(.lg-tab){ }
+ .home-layout .forsa-liquid-tabbar button.lg-tab,
+ .home-layout .forsa-liquid-tabbar button.lg-tab:hover,
+ .home-layout .forsa-liquid-tabbar button.lg-tab:focus-visible{
+  min-width:0!important;min-height:0!important;width:var(--lg-tab-width)!important;height:var(--lg-tab-height)!important;
+  padding:0!important;margin:0!important;border:0!important;border-radius:999px!important;
+  background:transparent!important;box-shadow:none!important;transform:none!important;
+ }
+ .home-layout .forsa-liquid-tabbar.lg-tab-bar[data-icons]{
+  --lg-tab-width:clamp(54px,calc((100vw - 78px)/5),66px)!important;
+  --lg-tab-height:58px!important;
+  --lg-tab-inset:5px!important;
+  --lg-lens-grow-x:12px!important;
+  --lg-lens-grow-y:10px!important;
+  box-sizing:border-box!important;
+  width:100%!important;max-width:100%!important;min-width:0!important;
+  justify-content:center!important;overflow:visible!important;
+  padding:5px!important;border-radius:999px!important;
+ }
+ .home-layout .forsa-liquid-tabbar .lg-tab-labels,
+ .home-layout .forsa-liquid-tabbar .lg-tab-row{max-width:100%!important}
+ .home-layout .forsa-liquid-tabbar .lg-tab-icon{width:26px;height:26px;display:flex;align-items:center;justify-content:center}
+ .home-layout .forsa-liquid-tabbar .lg-tab-icon svg{width:24px!important;height:24px!important}
+ .home-layout .forsa-liquid-tabbar .lg-tab-copy{width:var(--lg-tab-width)!important;height:var(--lg-tab-height)!important;font-size:10px!important;line-height:1.1!important}
+ .app>header.public-header .headerActions>button,
+ .app>header.public-header .headerActions>.nav-dropdown>.nav-trigger,
+ .app>header.public-header .headerActions .nav-trigger,
+ .app>header.public-header .headerActions .nav-trigger:hover,
+ .app>header.public-header .headerActions .nav-trigger:focus-visible,
+ .app>header.public-header .headerActions>button:hover,
+ .app>header.public-header .headerActions>button:focus-visible{
+  display:inline-flex!important;align-items:center!important;justify-content:center!important;
+  width:auto!important;min-width:36px!important;height:42px!important;min-height:42px!important;
+  padding:2px 5px!important;margin:0!important;gap:4px!important;
+  border:0!important;border-radius:10px!important;background:transparent!important;
+  box-shadow:none!important;transform:none!important;
+ }
+ .app>header.public-header .headerActions .account-dropdown>.nav-trigger{
+  width:42px!important;min-width:42px!important;padding:0!important;
+ }
+ .app>header.public-header .headerActions .nav-chevron{display:none!important}
+ .app>header.public-header .headerActions .nav-avatar{
+  display:grid!important;width:38px!important;height:38px!important;min-width:38px!important;
+  border:1.5px solid var(--accent,#8754ff)!important;border-radius:50%!important;
+  overflow:hidden!important;background:transparent!important;
+ }
+ .app>header.public-header .headerActions .nav-avatar img{width:100%;height:100%;object-fit:cover}
+ .app>header.public-header .brand{border:0!important;background:transparent!important;box-shadow:none!important;padding:0!important}
+}
