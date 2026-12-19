@@ -18,8 +18,8 @@ html[data-theme=light]{color-scheme:light}html[data-theme=light] body{background
 
 /* Platform typography — preserve the original brand wordmark. */
 :root{--font-ar:"IBM Plex Sans Arabic","IBM Plex Sans Arabic Fallback",sans-serif;--font-en:"IBM Plex Sans Arabic","IBM Plex Sans Arabic Fallback",sans-serif}
-.brand{font-family:Outfit,sans-serif}
-html[lang=ar] .brand{font-family:Tajawal,"Noto Sans Arabic",Tahoma,sans-serif}
+.brand{font-family:var(--forsa-brand-latin-font),Outfit,sans-serif}
+html[lang=ar] .brand{font-family:var(--forsa-brand-arabic-font),Tajawal,"Noto Sans Arabic",Tahoma,sans-serif}
 
 
 /* Official FORSA social links */
