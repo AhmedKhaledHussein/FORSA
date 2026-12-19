@@ -525,3 +525,65 @@ html[data-theme=light] .home-layout .matching-action-secondary{background:rgba(2
 .home-layout .course-price--free{border-color:color-mix(in srgb,#16a34a 32%,var(--line));background:color-mix(in srgb,#16a34a 9%,var(--surface));color:var(--success,#15803d)}
 .home-layout .course-price--paid{border-color:color-mix(in srgb,var(--accent) 35%,var(--line));color:var(--accent)}
 .home-layout .opportunity-category-shelf .section-heading{margin-bottom:14px}
+
+
+/* Mobile hero visibility fix: keep media and overlay inside the hero stacking context. */
+@media (max-width:750px){
+  .home-layout .home-intro{
+    display:block!important;
+    visibility:visible!important;
+    opacity:1!important;
+  }
+  .home-layout .home-intro .hero-new.hero-banner{
+    position:relative!important;
+    display:block!important;
+    width:100%!important;
+    max-width:none!important;
+    height:auto!important;
+    min-height:0!important;
+    aspect-ratio:1122 / 1402!important;
+    overflow:hidden!important;
+    isolation:isolate!important;
+    background:#0b0920!important;
+  }
+  .home-layout .home-intro .hero-banner-media{
+    position:absolute!important;
+    inset:0!important;
+    z-index:0!important;
+    display:block!important;
+    width:100%!important;
+    height:100%!important;
+    opacity:1!important;
+    visibility:visible!important;
+  }
+  .home-layout .home-intro .hero-banner-media img{
+    display:block!important;
+    width:100%!important;
+    height:100%!important;
+    object-fit:cover!important;
+    object-position:center 34%!important;
+    aspect-ratio:auto!important;
+  }
+  .home-layout .home-intro .hero-banner::after{
+    content:""!important;
+    display:block!important;
+    position:absolute!important;
+    inset:0!important;
+    z-index:1!important;
+    pointer-events:none!important;
+    background:linear-gradient(to bottom,rgba(8,6,18,.06) 0%,rgba(8,6,18,.08) 32%,rgba(8,6,18,.34) 48%,rgba(8,6,18,.78) 66%,#0b0920 100%)!important;
+  }
+  .home-layout .home-intro .hero-banner .hero-copy{
+    position:absolute!important;
+    inset:0!important;
+    z-index:2!important;
+    display:flex!important;
+    flex-direction:column!important;
+    justify-content:flex-end!important;
+    width:100%!important;
+    max-width:none!important;
+    margin:0!important;
+    padding:30px 20px max(58px,env(safe-area-inset-bottom))!important;
+    background:transparent!important;
+  }
+}
