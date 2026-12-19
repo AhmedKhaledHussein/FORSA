@@ -1,4 +1,5 @@
-import { IBM_Plex_Sans_Arabic, Outfit, Tajawal } from 'next/font/google';
+import { IBM_Plex_Sans_Arabic } from 'next/font/google';
+import localFont from 'next/font/local';
 import './globals.css';
 import './profile-refinements.css';
 import './experience.css';
@@ -15,8 +16,8 @@ import AppLaunchExperience from './app-launch';
 import { getSiteUrl } from '../lib/share-metadata.mjs';
 
 const platformFont = IBM_Plex_Sans_Arabic({ subsets: ['arabic', 'latin'], weight: ['400', '500', '600', '700'], display: 'swap', preload: true, variable: '--forsa-platform-font' });
-const brandLatinFont = Outfit({ subsets: ['latin'], weight: ['400', '500', '600', '700'], display: 'swap', preload: false, variable: '--forsa-brand-latin-font' });
-const brandArabicFont = Tajawal({ subsets: ['arabic', 'latin'], weight: ['400', '500', '600', '700'], display: 'swap', preload: false, variable: '--forsa-brand-arabic-font' });
+const brandLatinFont = localFont({ src: '../public/fonts/Outfit-Bold.ttf', display: 'swap', preload: false, variable: '--forsa-brand-latin-font', weight: '700' });
+const brandArabicFont = localFont({ src: '../public/fonts/Alexandria-Bold.ttf', display: 'swap', preload: false, variable: '--forsa-brand-arabic-font', weight: '700' });
 
 export const metadata = {
   metadataBase: new URL(getSiteUrl()),
