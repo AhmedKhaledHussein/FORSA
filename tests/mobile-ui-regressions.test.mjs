@@ -85,20 +85,13 @@ test('mobile profile overview is a vertical profile and editor is a separate vie
 });
 
 
-test('mobile glass dock supports direct indicator dragging, magnetic targeting and spring snap on tablets',()=>{
-  assert.ok(dock.includes('indicatorRef=useRef(null)'));
-  assert.ok(dock.includes('const dockMetrics=()=>'));
-  assert.ok(dock.includes('const nearestDockItem=clientX=>'));
-  assert.ok(dock.includes('magnetRange=cellWidth*.38'));
-  assert.ok(dock.includes("lens.dataset.dragging='true'"));
-  assert.ok(dock.includes('data-settling={indicator.settling?'));
-  assert.ok(dock.includes('setDragNearId(nearest.id)'));
-  assert.ok(dock.includes('nearest?.id||d.lastId||activeId'));
-  assert.ok(dock.includes('setPointerCapture(e.pointerId)'));
-  assert.ok(pwaStyles.includes('@media(max-width:1024px){'));
-  assert.ok(pwaStyles.includes('mobile-nav-indicator[data-dragging="true"]'));
-  assert.ok(pwaStyles.includes('cubic-bezier(.34,1.56,.64,1)'));
-  assert.ok(pwaStyles.includes('.mobile-nav-item.mobile-drag-near .mobile-nav-icon'));
+test('mobile glass dock delegates the selected lens interaction to Glisse TabBar',()=>{
+  assert.ok(dock.includes("import {TabBar} from 'glisse';"));
+  assert.ok(dock.includes('value={activeId}'));
+  assert.ok(dock.includes('onValueChange={open}'));
+  assert.ok(dock.includes('forsa-liquid-tabbar'));
+  assert.ok(pwaStyles.includes('forsa-liquid-tabbar'));
+  assert.ok(pwaStyles.includes('env(safe-area-inset-bottom)'));
 });
 
 test('mobile dock uses the Glisse Liquid Glass TabBar with accessible navigation',()=>{
