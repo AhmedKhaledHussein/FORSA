@@ -72,6 +72,10 @@ export function AdminIcon({name='grid',size=18}){
  shapes.light=<><circle cx="12" cy="12" r="4"/><path d="M12 2v2m0 16v2M2 12h2m16 0h2M5 5l1.5 1.5m11 11L19 19M5 19l1.5-1.5m11-11L19 5"/></>;
  shapes.dark=<path d="M20.5 14A9 9 0 0 1 10 3.5 9 9 0 1 0 20.5 14Z"/>;
  shapes.sparkles=shapes.spark;
+ shapes.dashboard=shapes.grid;
+ shapes.link=<><path d="M10 14a4.5 4.5 0 0 0 6.4 0l3-3a4.5 4.5 0 0 0-6.4-6.4l-1 1"/><path d="M14 10a4.5 4.5 0 0 0-6.4 0l-3 3A4.5 4.5 0 0 0 11 19.4l1-1"/></>;
+ shapes.info=<><circle cx="12" cy="12" r="9"/><path d="M12 11v5.5M12 7.6h.01"/></>;
+ shapes.lock=<><rect x="5" y="10.5" width="14" height="10" rx="2.5"/><path d="M8 10.5V8a4 4 0 0 1 8 0v2.5"/></>;
  shapes.edit=<><path d="m15 5 4 4"/><path d="M4 20l4.2-.8L20 7.4 16.6 4 4.8 15.8 4 20Z"/><path d="M13.5 6.5 17.5 10.5"/></>;
  shapes['map-pin']=<><path d="M20 10c0 5-8 11-8 11S4 15 4 10a8 8 0 1 1 16 0Z"/><circle cx="12" cy="10" r="2.5"/></>;
  shapes.trophy=<><path d="M7 4h10v5a5 5 0 0 1-10 0V4Z"/><path d="M7 6H4v2a4 4 0 0 0 4 4m9-6h3v2a4 4 0 0 1-4 4M12 14v5m-4 2h8m-7-2h6"/></>;

@@ -3,6 +3,7 @@ import {useEffect,useState} from 'react';
 import AdminUserProfileDetail from './admin-user-profile-detail';
 import {AdminIcon} from './admin-icon';
 import {Action,SwitchRow} from './glass-ui';
+import {GlassSelect} from './glass-menu';
 export const sectionKeys=['intro','latest','courses','matching','categories','career','learn','countries','category_rows','events','cta'];
 export const sectionLabels={intro:'Hero & organizations',latest:'Opportunity collections',courses:'Courses',matching:'Personalized matching',categories:'Categories',career:'Career profile',learn:'Learn',countries:'Countries',category_rows:'Category rows',events:'Events in Egypt',cta:'Call to action'};
 export function HomeOrder({children,config}){const rows=Array.isArray(config)?config:[];const items=(Array.isArray(children)?children:[children]).flat().filter(Boolean);const lookup=new Map(rows.map(r=>[r.section_key,r]));return <div className="home-content">{items.map((child,i)=>({child,i,key:child.props?.['data-section']||'category_rows'})).filter(x=>x.key==='intro'||lookup.get(x.key)?.visible!==false).sort((a,b)=>{if(a.key==='intro')return b.key==='intro'?a.i-b.i:-1;if(b.key==='intro')return 1;return (lookup.get(a.key)?.position??sectionKeys.indexOf(a.key))-(lookup.get(b.key)?.position??sectionKeys.indexOf(b.key))||a.i-b.i}).map(x=><div key={x.key+'-'+x.i} className="home-ordered">{x.child}</div>)}</div>}
@@ -18,7 +19,7 @@ export function CatalogEditor({db,kind,t,entries,onRefresh}){
  }catch(e){M(e.message)}finally{B(false)}}
  return <><form className="panel formgrid" onSubmit={save}>
   <label>{t('Name','الاسم')}<input required maxLength={200} value={draft.name} disabled={kind==='category'&&!!id} onChange={e=>D({...draft,name:e.target.value})}/></label>
-  {kind==='source'&&<><label>{t('Source type','نوع المصدر')}<select value={draft.source_type||'manual'} onChange={e=>D({...draft,source_type:e.target.value})}>{[['manual','Manual'],['api','API'],['rss','RSS'],['partner','Partner']].map(([v,l])=><option key={v} value={v}>{l}</option>)}</select></label><label>{t('Source owner / team','المسؤول عن المصدر')}<input maxLength={160} value={draft.source_owner||''} onChange={e=>D({...draft,source_owner:e.target.value})} placeholder={t('Team or contact','الفريق أو جهة التواصل')}/></label></>}
+  {kind==='source'&&<><label>{t('Source type','نوع المصدر')}<GlassSelect value={draft.source_type||'manual'} onChange={e=>D({...draft,source_type:e.target.value})}>{[['manual','Manual'],['api','API'],['rss','RSS'],['partner','Partner']].map(([v,l])=><option key={v} value={v}>{l}</option>)}</GlassSelect></label><label>{t('Source owner / team','المسؤول عن المصدر')}<input maxLength={160} value={draft.source_owner||''} onChange={e=>D({...draft,source_owner:e.target.value})} placeholder={t('Team or contact','الفريق أو جهة التواصل')}/></label></>}
   <label>{t('Official URL (optional)','الرابط الرسمي (اختياري)')}<input type="url" value={draft.url} onChange={e=>D({...draft,url:e.target.value})}/></label>
   <label className="wide">{t('Description','الوصف')}<textarea maxLength={4000} value={draft.description} onChange={e=>D({...draft,description:e.target.value})}/></label>
   <SwitchRow checked={draft.enabled} onChange={enabled=>D({...draft,enabled})}>{t('Enabled','مفعّل')}</SwitchRow>
@@ -61,7 +62,7 @@ export function UserDirectory({db,role,user,t,rolesOnly}){
    <td>{[x.country,x.education_level,x.major].filter(Boolean).join(' · ')||'—'}</td>
    <td>{x.created_at?new Date(x.created_at).toLocaleDateString(): '—'}</td>
    <td>{t('Applications: ','التقديمات: ')}{x.applications_count||0} · {t('Saved: ','المحفوظة: ')}{x.saved_count||0}</td>
-   <td>{role==='super_admin'&&x.user_id!==user.id&&x.confirmed?<select aria-label={t('Change account role','تغيير صلاحية الحساب')} disabled={busy} value={x.role} onChange={e=>change(x,e.target.value)}><option value="user">User</option><option value="editor">Editor</option><option value="admin">Admin</option><option value="super_admin">Super Admin</option></select>:<span className="admin-status">{x.role}</span>}</td>
+   <td>{role==='super_admin'&&x.user_id!==user.id&&x.confirmed?<GlassSelect aria-label={t('Change account role','تغيير صلاحية الحساب')} disabled={busy} value={x.role} onChange={e=>change(x,e.target.value)}><option value="user">User</option><option value="editor">Editor</option><option value="admin">Admin</option><option value="super_admin">Super Admin</option></GlassSelect>:<span className="admin-status">{x.role}</span>}</td>
    <td><span className={'admin-status '+(x.confirmed?'success':'warning')}>{x.confirmed?t('Verified','مؤكد'):t('Unverified','غير مؤكد')}</span></td>
    <td><button className="admin-button secondary small" onClick={()=>Select(x)}>{t('View','عرض')}</button></td>
   </tr>)}</tbody></table></div>:<div className="admin-empty"><strong>{t('No accounts found','لم يتم العثور على حسابات')}</strong><p>{t('Try another search or clear the current filter.','جرّب بحثًا آخر أو امسح عامل التصفية الحالي.')}</p></div>}

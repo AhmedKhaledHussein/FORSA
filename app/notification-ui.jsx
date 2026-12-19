@@ -5,7 +5,8 @@ import {Icon} from './navigation-ui';
 import {Glass} from 'glisse';
 import {getNotificationPanelPosition} from '../lib/notification-position.mjs';
 import {notificationRequest,deviceId,platform,supportsPush,enableDevice,revokeDevice,checkPushOwnership,safeDestination,shouldShowNotificationOnboarding} from '../lib/notifications-client.mjs';
-import {Action,SwitchRow} from './glass-ui';
+import {Action,ArrowIcon,SwitchRow} from './glass-ui';
+import {GlassMenu} from './glass-menu';
 const labels={system:['System','النظام'],opportunity:['Opportunities','الفرص'],application:['Applications','التقديمات'],marketing:['Marketing','العروض']};
 const categoryName=(t,key)=>t(...(labels[key]||labels.system));
 const showDate=(value)=>value?new Date(value).toLocaleString(): '—';
@@ -260,11 +261,7 @@ export function NotificationInbox({db,user,t,pwa,inbox,navigate,ar=false,deadlin
    <span className="nc-notification-unread" aria-label={!item.read_at?t('Unread','غير مقروء'):undefined}>{!item.read_at&&<i/>}</span>
    <span className="nc-notification-icon"><Icon name={item.category==='opportunity'?'spark':item.category==='application'?'file':item.category==='marketing'?'send':'bell'} size={21}/></span>
    <div className="nc-notification-copy"><div className="nc-notification-meta"><span>{categoryName(t,item.category)}</span><time dateTime={item.created_at}>{notificationAge(item.created_at,ar)}</time></div><h4 dir={item.language==='ar'?'rtl':'ltr'}>{item.title}</h4><p dir={item.language==='ar'?'rtl':'ltr'}>{item.body}</p></div>
-   <details className="nc-notification-menu"><summary aria-label={t('Notification actions','إجراءات الإشعار')}><Icon name="more" size={19}/></summary><div role="menu">
-    <button type="button" role="menuitem" onClick={()=>act(item.id,'click',item.destination)}>{t('Open','فتح')} <Icon name="external" size={13}/></button>
-    <button type="button" role="menuitem" onClick={()=>act(item.id,item.read_at?'unread':'read')}>{item.read_at?t('Mark as unread','تحديد كغير مقروء'):t('Mark as read','تحديد كمقروء')}</button>
-    <button type="button" role="menuitem" onClick={()=>act(item.id,'delete')}>{t('Delete','حذف')}</button>
-   </div></details>
+   <GlassMenu className="nc-notification-menu" label={t('Notification actions','إجراءات الإشعار')} triggerProps={{className:'ghost nc-notification-more'}} trigger={<Icon name="more" size={19}/>} items={[{key:'open',icon:'external',label:t('Open','فتح'),onSelect:()=>act(item.id,'click',item.destination)},{key:'read',icon:item.read_at?'mail':'check',label:item.read_at?t('Mark as unread','تحديد كغير مقروء'):t('Mark as read','تحديد كمقروء'),onSelect:()=>act(item.id,item.read_at?'unread':'read')},'separator',{key:'delete',icon:'trash',label:t('Delete','حذف'),danger:true,onSelect:()=>act(item.id,'delete')}]}/>
   </article>)}</div></section>)}</div>;
  return <div className="notification-inbox nc-notification-center">
   <div className="notification-center-heading"><span className="notification-center-heading-icon"><Icon name="bell" size={25}/></span><div><h1>{t('Notification center','مركز الإشعارات')}</h1><p>{t('Follow your notifications and important updates in one place.','تابع جميع التنبيهات والتحديثات المهمة في مكان واحد.')}</p></div></div>
@@ -282,10 +279,10 @@ export function NotificationInbox({db,user,t,pwa,inbox,navigate,ar=false,deadlin
     {renderNotificationList()}
    </section>
    <div className="nc-summary-grid">
-    <section className="panel nc-summary-card"><div className="nc-summary-heading"><h2><Icon name="system" size={18}/>{t('Connected devices','الأجهزة المتصلة')}</h2><button type="button" className="ghost" onClick={()=>T('devices')}>{t('Manage devices','إدارة الأجهزة')} <Icon name="external" size={13}/></button></div>
+    <section className="panel nc-summary-card"><div className="nc-summary-heading"><h2><Icon name="system" size={18}/>{t('Connected devices','الأجهزة المتصلة')}</h2><button type="button" className="ghost" onClick={()=>T('devices')}>{t('Manage devices','إدارة الأجهزة')}<ArrowIcon size={15}/></button></div>
      {!status.data&&status.busy?<div className="nc-summary-empty">{t('Loading devices…','جارٍ تحميل الأجهزة…')}</div>:!activeDevices.length?<div className="nc-summary-empty"><Icon name="system" size={23}/><strong>{t('No connected devices','لا توجد أجهزة متصلة')}</strong></div>:<div className="nc-summary-device-list">{activeDevices.slice(0,2).map(device=><div className="nc-summary-device" key={device.id}><span className="nc-summary-device-icon"><Icon name={device.platform==='ios'||device.platform==='android'?'phone':'system'} size={18}/></span><div><strong>{notificationDeviceLabel(device,t)}</strong><small>{t('Last active','آخر نشاط')}: {showDate(device.updated_at)}</small></div><i/></div>)}</div>}
     </section>
-    <section className="panel nc-summary-card"><div className="nc-summary-heading"><h2><Icon name="calendar" size={18}/>{t('Upcoming deadlines','المواعيد القادمة')}</h2><button type="button" className="ghost" onClick={()=>T('deadlines')}>{t('View all','عرض الكل')} <Icon name="external" size={13}/></button></div>
+    <section className="panel nc-summary-card"><div className="nc-summary-heading"><h2><Icon name="calendar" size={18}/>{t('Upcoming deadlines','المواعيد القادمة')}</h2><button type="button" className="ghost" onClick={()=>T('deadlines')}>{t('View all','عرض الكل')}<ArrowIcon size={15}/></button></div>
      {!deadlineRemindersEnabled?<div className="nc-summary-empty"><Icon name="calendar" size={23}/><strong>{t('Deadline reminders are disabled','تذكيرات المواعيد متوقفة')}</strong><button type="button" className="ghost" onClick={()=>T('settings')}>{t('Open settings','فتح الإعدادات')}</button></div>:<NotificationDeadlineList items={deadlineItems.slice(0,3)} t={t} ar={ar} onOpen={onOpenDeadline} compact/>}
     </section>
    </div>

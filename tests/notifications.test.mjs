@@ -50,7 +50,7 @@ test('workspace notification center matches the four-tab dashboard structure and
  const ui=read('app/notification-ui.jsx'),styles=read('app/notifications.css'),home=read('app/home-client.jsx');
  for(const token of ['Notification center','Notification settings','Connected devices','Upcoming deadlines','totalCount','notificationDayLabel','Mark all as read','Mark as unread','safeDestination(path)','NotificationDeadlineList','useNotificationSettings'])assert.ok(ui.includes(token),token);
  assert.ok(ui.includes("role=\"tablist\""));
- assert.ok(ui.includes("role=\"menu\""));
+ assert.ok(ui.includes('<GlassMenu className="nc-notification-menu"'));
  assert.ok(ui.includes("inbox.update(id,kind)"));
  assert.ok(home.includes('deadlineRemindersEnabled={!!prefs.deadline_reminders}'));
  assert.ok(home.includes('onOpenDeadline={openDetail}'));

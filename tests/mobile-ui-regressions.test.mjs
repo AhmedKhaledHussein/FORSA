@@ -108,7 +108,7 @@ const experienceStyles=readFileSync(new URL('../app/experience.css',import.meta.
 test('actions share one Glisse button with finger-sized targets',()=>{
   assert.ok(glassUi.includes("import {Button,Switch} from 'glisse'"));
   assert.match(glassStyles,/--fx-control:44px/);
-  assert.match(glassStyles,/save-opportunity-button[^}]*--fx-control:42px/);
+  assert.match(glassStyles,/fx-card-save\{--fx-control:42px/);
   assert.match(glassStyles,/rail-arrow\.rail-arrow\.rail-arrow\{--fx-control:48px/);
   assert.ok(!homeSource.includes('className="secondary"'));
 });
@@ -120,18 +120,29 @@ test('the Arabic dock reverses its tabs because Glisse positions its selection l
   assert.ok(dock.includes('dir="ltr"'));
   assert.ok(dock.includes('items={rtl?[...items].reverse():items}'));
 });
+test('opportunity cards stay cheap: no live glass, memoised, shelves mounted on approach',()=>{
+  const card=readFileSync(new URL('../app/opportunity-card.jsx',import.meta.url),'utf8');
+  assert.ok(card.includes('memo(function OpportunityCard'));
+  assert.ok(!card.includes("'glisse'")&&!card.includes('<Action'));
+  assert.ok(glassUi.includes('new IntersectionObserver('));
+  assert.ok(homeSource.includes('useDeferredValue(query)'));
+});
 test('long opportunity lists are paged and the clear button reaches the query',()=>{
   assert.match(homeSource,/list\.slice\(0,cardLimit\)/);
   assert.ok(homeSource.includes('onValueChange={Q}'));
 });
 
-test('header dropdowns and notification inbox use Glisse Glass instead of hand-built blur surfaces',()=>{
-  assert.ok(navigationUi.includes("import {Glass} from 'glisse'"));
-  assert.ok(navigationUi.includes('<Glass className="nav-popover"'));
+test('menus and lists share one Glisse glass layer opened over the page',()=>{
+  const menu=readFileSync(new URL('../app/glass-menu.jsx',import.meta.url),'utf8');
+  assert.ok(menu.includes("import {Glass} from 'glisse'"));
+  assert.ok(menu.includes('createPortal('));
+  assert.ok(navigationUi.includes('<GlassMenu'));
   assert.ok(notificationUi.includes('<Glass className={\'notification-bell-panel'));
-  assert.ok(notificationStyles.includes('.notification-bell-panel>section'));
-  assert.doesNotMatch(notificationStyles,/\.notification-bell-panel-pointer/);
-  const glassRules=heroStyles.slice(heroStyles.indexOf('/* Glisse header menus: layout only'));
-  assert.ok(glassRules.includes('.nav-popover{position:absolute'));
-  assert.ok(!glassRules.includes('backdrop-filter'));
+  for(const file of ['home-client','account-pages','profile-builder','admin-console','reports-center','notification-center','opportunity-editor','workspace-tools'])
+    assert.doesNotMatch(readFileSync(new URL('../app/'+file+'.jsx',import.meta.url),'utf8'),/<select\b/,file+' must use GlassSelect');
+});
+test('hover never paints native button colours over Glisse controls',()=>{
+  // iOS keeps :hover after a tap, which left a purple shape behind the pressed tab.
+  assert.match(heroStyles,/@media\(hover:hover\)\{button:where\(:not\(\[class\*="lg-"\]\)\):hover/);
+  assert.match(glassStyles,/\.forsa-glisse-tabbar\.lg-tab-bar\{[^}]*--lg-tab-dispersion:0/);
 });

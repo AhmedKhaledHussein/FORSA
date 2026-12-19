@@ -3,6 +3,7 @@ import {useMemo,useState} from 'react';
 import {SegmentedControl} from 'glisse';
 import {AdminIcon} from './admin-icon';
 import {Action,ArrowIcon,SwitchRow} from './glass-ui';
+import {GlassSelect} from './glass-menu';
 
 // The signed-in visitor's own pages: applications, deadlines, settings and help.
 
@@ -61,7 +62,7 @@ export function ApplicationsPage({apps,ops,notes,setNotes,busy,onStatus,onSaveNo
   <div className="acc-list">{shown.map(a=>{const o=ops.find(x=>x.id===a.opportunity_id),stage=STAGES.find(s=>s[0]===a.status),text=notes[a.opportunity_id]??a.notes??'',changed=text!==(a.notes??'');return <article className="panel acc-application" key={a.opportunity_id}>
    <div className="acc-application-head"><div className="acc-application-title"><h2>{o?.title||t('Unavailable opportunity','فرصة غير متاحة')}</h2>{o?.organization&&<p>{o.organization}</p>}</div><span className={'acc-stage is-'+(stage?.[3]||'info')}>{name(a.status)}</span></div>
    <div className="acc-application-meta">{o?.deadline_at&&<Remaining value={o.deadline_at} t={t}/>}<span>{t('Updated','آخر تحديث')}: {day(a.updated_at)}</span></div>
-   <div className="acc-application-fields"><label>{t('Stage','المرحلة')}<select value={a.status} onChange={e=>onStatus(a,e.target.value)}>{STAGES.map(([key])=><option key={key} value={key}>{name(key)}</option>)}</select></label>
+   <div className="acc-application-fields"><label>{t('Stage','المرحلة')}<GlassSelect value={a.status} onChange={e=>onStatus(a,e.target.value)}>{STAGES.map(([key])=><option key={key} value={key}>{name(key)}</option>)}</GlassSelect></label>
     <label>{t('Notes','ملاحظاتك')}<textarea rows={2} maxLength={5000} placeholder={t('Documents, contacts, next steps…','المستندات، جهات التواصل، الخطوة القادمة…')} value={text} onChange={e=>setNotes(v=>({...v,[a.opportunity_id]:e.target.value}))}/></label></div>
    <div className="actions">{o&&<Action onClick={()=>onOpen(o)}>{t('View opportunity','عرض الفرصة')}</Action>}{changed&&<Action tone="primary" disabled={busy} onClick={()=>onSaveNotes(a)}>{t('Save notes','حفظ الملاحظات')}</Action>}</div>
   </article>})}</div></>}

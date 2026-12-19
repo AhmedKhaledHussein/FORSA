@@ -3,6 +3,7 @@
 import {useEffect, useRef, useState} from 'react';
 import {AdminIcon} from './admin-icon';
 import {notificationRequest} from '../lib/notifications-client.mjs';
+import {GlassSelect} from './glass-menu';
 
 const TITLE_MAX = 100;
 const BODY_MAX = 500; // enforced by the forsa-notifications edge function
@@ -132,13 +133,13 @@ export default function NotificationCenter({db, user, t, ar}) {
           <button type="button" role="tab" aria-selected={tab === key} key={key} className={tab === key ? 'active' : ''} onClick={() => jump(key)}><AdminIcon name={icon} size={16}/>{label}</button>)}</div>
 
         <div ref={sections.content} className="nc-grid">
-          <label className="nc-field wide">{t('Choose a template', 'اختر قالبًا')}<select value={templateId} onChange={e => applyTemplate(e.target.value)}><option value="">{t('Choose from saved templates…', 'اختر من القوالب المحفوظة…')}</option>{data?.templates?.map(x => <option key={x.id} value={x.id}>{t(x.title_en, x.title_ar)}</option>)}</select></label>
+          <label className="nc-field wide">{t('Choose a template', 'اختر قالبًا')}<GlassSelect value={templateId} onChange={e => applyTemplate(e.target.value)}><option value="">{t('Choose from saved templates…', 'اختر من القوالب المحفوظة…')}</option>{data?.templates?.map(x => <option key={x.id} value={x.id}>{t(x.title_en, x.title_ar)}</option>)}</GlassSelect></label>
           <Counted label={t('Arabic title', 'العنوان بالعربية')} value={draft.title_ar} max={TITLE_MAX} dir="rtl" placeholder="اكتب عنوان الإشعار بالعربية…" onChange={v => patch('title_ar', v)}/>
           <Counted label={t('English title', 'العنوان بالإنجليزية')} value={draft.title_en} max={TITLE_MAX} dir="ltr" placeholder="Notification title in English…" onChange={v => patch('title_en', v)}/>
           <Counted multiline label={t('Arabic message', 'المحتوى بالعربية')} value={draft.body_ar} max={BODY_MAX} dir="rtl" placeholder="اكتب محتوى الإشعار بالعربية…" onChange={v => patch('body_ar', v)}/>
           <Counted multiline label={t('English message', 'المحتوى بالإنجليزية')} value={draft.body_en} max={BODY_MAX} dir="ltr" placeholder="Notification message in English…" onChange={v => patch('body_en', v)}/>
-          <label className="nc-field">{t('Category', 'التصنيف')}<select value={draft.category} onChange={e => patch('category', e.target.value)}>{Object.entries(categories).map(([k, [en, a]]) => <option key={k} value={k}>{t(en, a)}</option>)}</select></label>
-          <label className="nc-field">{t('Priority', 'الأولوية')}<select value={draft.priority} onChange={e => patch('priority', e.target.value)}>{[['low', t('Low', 'منخفضة')], ['normal', t('Normal', 'عادية')], ['high', t('High', 'عالية')]].map(([k, v]) => <option key={k} value={k}>{v}</option>)}</select></label>
+          <label className="nc-field">{t('Category', 'التصنيف')}<GlassSelect value={draft.category} onChange={e => patch('category', e.target.value)}>{Object.entries(categories).map(([k, [en, a]]) => <option key={k} value={k}>{t(en, a)}</option>)}</GlassSelect></label>
+          <label className="nc-field">{t('Priority', 'الأولوية')}<GlassSelect value={draft.priority} onChange={e => patch('priority', e.target.value)}>{[['low', t('Low', 'منخفضة')], ['normal', t('Normal', 'عادية')], ['high', t('High', 'عالية')]].map(([k, v]) => <option key={k} value={k}>{v}</option>)}</GlassSelect></label>
         </div>
 
         <div ref={sections.audience} className="nc-subsection">
@@ -146,9 +147,9 @@ export default function NotificationCenter({db, user, t, ar}) {
           <Segmented label={t('Audience', 'الجمهور')} value={audienceMode} onChange={mode => {setDraft(v => ({...v, audience_kind: mode === 'all' ? 'all' : mode === 'user' ? 'user' : 'ios', audience_value: ''})); requestKey.current = null;}}
             options={[['all', t('All users', 'كل المستخدمين'), 'users'], ['user', t('Specific user', 'مستخدم محدد'), 'user'], ['segment', t('Custom segment', 'شريحة مخصصة'), 'filter']]}/>
           <div className="nc-grid four">
-            {audienceMode === 'segment' && <label className="nc-field">{t('Segment', 'الشريحة')}<select value={draft.audience_kind} onChange={e => {setDraft(v => ({...v, audience_kind: e.target.value, audience_value: ''})); requestKey.current = null;}}>{segments.map(([k, en, a]) => <option key={k} value={k}>{t(en, a)}</option>)}</select></label>}
+            {audienceMode === 'segment' && <label className="nc-field">{t('Segment', 'الشريحة')}<GlassSelect value={draft.audience_kind} onChange={e => {setDraft(v => ({...v, audience_kind: e.target.value, audience_value: ''})); requestKey.current = null;}}>{segments.map(([k, en, a]) => <option key={k} value={k}>{t(en, a)}</option>)}</GlassSelect></label>}
             {needsValue && <label className="nc-field">{draft.audience_kind === 'user' ? t('User ID', 'معرّف المستخدم') : draft.audience_kind === 'users' ? t('User IDs (comma separated)', 'معرّفات المستخدمين (مفصولة بفاصلة)') : draft.audience_kind === 'saved' ? t('Opportunity ID', 'معرّف الفرصة') : t('Target value', 'القيمة المستهدفة')}
-              {draft.audience_kind === 'interest' ? <select required value={draft.audience_value} onChange={e => patch('audience_value', e.target.value)}><option value="">—</option>{['scholarship', 'internship', 'job', 'course', 'program', 'competition'].map(x => <option key={x}>{x}</option>)}</select>
+              {draft.audience_kind === 'interest' ? <GlassSelect required value={draft.audience_value} onChange={e => patch('audience_value', e.target.value)}><option value="">—</option>{['scholarship', 'internship', 'job', 'course', 'program', 'competition'].map(x => <option key={x}>{x}</option>)}</GlassSelect>
                 : <input required dir="ltr" value={draft.audience_value} maxLength={3800} placeholder={['user', 'users', 'saved'].includes(draft.audience_kind) ? 'xxxxxxxx-xxxx-xxxx-xxxx-xxxxxxxxxxxx' : ''} onChange={e => patch('audience_value', e.target.value)}/>}</label>}
             <label className="nc-field">{t('Internal destination path', 'مسار الواجهة الداخلي')}<input required dir="ltr" value={draft.destination} maxLength={512} onChange={e => patch('destination', e.target.value)}/></label>
             <div ref={sections.schedule} className="nc-schedule">

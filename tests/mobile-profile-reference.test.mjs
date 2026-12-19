@@ -13,7 +13,7 @@ test('mobile profile follows the centered reference hierarchy without replacing 
   assert.ok(profile.includes('pb-ref-hero'));
   assert.ok(profile.includes('pb-ref-username-row'));
   assert.ok(profile.includes("t('About me','عني')"));
-  assert.ok(profile.includes("t('Quick information','معلومات سريعة')"));
+  assert.ok(profile.includes('quickInformation.map('));
   assert.ok(profile.includes("t('Skills','المهارات')"));
   assert.ok(!profile.includes('pb-ref-card pb-ref-challenge'));
   assert.ok(profile.includes("if(mobileViewport&&!editorOpen&&!onboarding)"));

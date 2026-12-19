@@ -24,7 +24,7 @@ test('PWA manifest, service worker, offline page and generated icons',async({pag
  expect(fallback?.html).toContain("You're offline");
 });
 test('system and purple appearance, mobile dock and guest protected route',async({page})=>{
- await page.setViewportSize({width:390,height:844});await page.emulateMedia({colorScheme:'dark'});await page.addInitScript(()=>localStorage.setItem('forsa-appearance','system'));await page.goto('/');await expect(page.locator('html')).toHaveAttribute('data-theme','dark');await expect(page.locator('.forsa-glisse-tabbar')).toBeVisible();await page.emulateMedia({colorScheme:'light'});await expect(page.locator('html')).toHaveAttribute('data-theme','light');await page.goto('/workspace/notifications');await expect(page.getByRole('heading',{name:'Sign in to continue'})).toBeVisible();
+ await page.setViewportSize({width:390,height:844});await page.emulateMedia({colorScheme:'dark'});await page.addInitScript(()=>localStorage.setItem('forsa-appearance','system'));await page.goto('/');await expect(page.locator('html')).toHaveAttribute('data-theme','dark');await expect(page.locator('.forsa-glisse-tabbar:not([inert])')).toBeVisible();await page.emulateMedia({colorScheme:'light'});await expect(page.locator('html')).toHaveAttribute('data-theme','light');await page.goto('/workspace/notifications');await expect(page.getByRole('heading',{name:'Sign in to continue'})).toBeVisible();
 });
 
 // The selection must sit on the selected tab in both directions: Glisse itself only lays it out from the left.
@@ -33,7 +33,7 @@ for(const lang of ['en','ar'])test('glass dock moves its selection to the open p
  await page.setViewportSize({width:390,height:844});
  await page.addInitScript(lang=>{localStorage.setItem('forsa-language',lang);localStorage.setItem('forsa-appearance','dark');localStorage.setItem('forsa-social-follow-visits-v1','3');sessionStorage.setItem('forsa-social-follow-session-v1','1')},lang);
  await page.goto('/',{waitUntil:'domcontentloaded'});
- const dock=page.locator('.forsa-glisse-tabbar');
+ const dock=page.locator('.forsa-glisse-tabbar:not([inert])');
  await expect(dock).toBeVisible();
  await expect.poll(()=>selectionOffset(dock)).toBeLessThan(2);
  const explore=dock.getByRole('tab',{name:lang==='ar'?'استكشف':'Explore'});
@@ -49,7 +49,7 @@ for(const lang of ['en','ar'])test('finger-driven glass dock selection works in 
  await page.setViewportSize({width:390,height:844});
  await page.addInitScript(lang=>{localStorage.setItem('forsa-language',lang);localStorage.setItem('forsa-appearance','dark');localStorage.setItem('forsa-social-follow-visits-v1','3');sessionStorage.setItem('forsa-social-follow-session-v1','1')},lang);
  await page.goto('/',{waitUntil:'domcontentloaded'});
- const dock=page.locator('.forsa-glisse-tabbar');
+ const dock=page.locator('.forsa-glisse-tabbar:not([inert])');
  await expect(dock).toBeVisible();
  const home=dock.getByRole('tab',{name:lang==='ar'?'الرئيسية':'Home'});
  const explore=dock.getByRole('tab',{name:lang==='ar'?'استكشف':'Explore'});

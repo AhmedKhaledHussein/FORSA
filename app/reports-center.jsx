@@ -2,6 +2,7 @@
 
 import {useEffect, useId, useMemo, useState} from 'react';
 import {AdminIcon} from './admin-icon';
+import {GlassMenu,GlassSelect} from './glass-menu';
 
 // Internal reference target used to flag aging reports. It is a display threshold, not a published SLA.
 const TARGET_HOURS = 48;
@@ -103,17 +104,15 @@ export default function ReportsCenter({db, user, t, ar}) {
   const [selected, setSelected] = useState([]);
   const [editing, setEditing] = useState(null);
   const [creating, setCreating] = useState(null);
-  const [sortOpen, setSortOpen] = useState(false);
-  const [exportOpen, setExportOpen] = useState(false);
 
   useEffect(() => {if (!notice) return; const timer = setTimeout(() => setNotice(''), 4000); return () => clearTimeout(timer);}, [notice]);
 
   useEffect(() => {
-    if (!editing && !creating && !sortOpen && !exportOpen) return;
-    const key = event => {if (event.key === 'Escape') {setEditing(null); setCreating(null); setSortOpen(false); setExportOpen(false);}};
+    if (!editing && !creating) return;
+    const key = event => {if (event.key === 'Escape') {setEditing(null); setCreating(null);}};
     window.addEventListener('keydown', key);
     return () => window.removeEventListener('keydown', key);
-  }, [editing, creating, sortOpen, exportOpen]);
+  }, [editing, creating]);
 
   const set = patch => {setFilters(current => ({...current, ...patch})); setOffset(0);};
 
@@ -276,7 +275,6 @@ export default function ReportsCenter({db, user, t, ar}) {
   }
 
   async function exportCsv(scope = 'filtered') {
-    setExportOpen(false);
     setBusy('export');
     const result = scope === 'page' ? {data: rows, error: null} : await query('id,created_at,updated_at,status,priority,category,assigned_to,opportunity_id,message,resolution_note', {}).limit(5000);
     setBusy('');
@@ -312,8 +310,7 @@ export default function ReportsCenter({db, user, t, ar}) {
       </div>
       <div className="rc-head-actions">
         <button type="button" className="rc-btn primary" onClick={() => setCreating({message: '', category: 'general', priority: 'normal'})}><AdminIcon name="plus" size={16}/>{t('Create ticket', 'إنشاء تذكرة')}</button>
-        <div className="rc-sort"><button type="button" className="rc-btn" aria-expanded={exportOpen} onClick={() => setExportOpen(v => !v)} disabled={busy === 'export'}><AdminIcon name="download" size={16}/>{busy === 'export' ? t('Exporting…', 'جارٍ التصدير…') : t('Export', 'تصدير')}<AdminIcon name="chevron-down" size={14}/></button>
-          {exportOpen && <div className="rc-menu" role="menu"><button type="button" role="menuitem" onClick={() => exportCsv('filtered')}>{t('CSV — all filtered results', 'CSV — كل النتائج المفلترة')}</button><button type="button" role="menuitem" onClick={() => exportCsv('page')}>{t('CSV — current page', 'CSV — الصفحة الحالية')}</button></div>}</div>
+        <GlassMenu className="rc-sort" label={t('Export', 'تصدير')} triggerProps={{className: 'rc-btn', disabled: busy === 'export'}} trigger={<><AdminIcon name="download" size={16}/>{busy === 'export' ? t('Exporting…', 'جارٍ التصدير…') : t('Export', 'تصدير')}<AdminIcon name="chevron-down" size={14}/></>} items={[{key: 'filtered', icon: 'filter', label: t('CSV — all filtered results', 'CSV — كل النتائج المفلترة'), onSelect: () => exportCsv('filtered')}, {key: 'page', icon: 'file', label: t('CSV — current page', 'CSV — الصفحة الحالية'), onSelect: () => exportCsv('page')}]}/>
       </div>
     </div>
 
@@ -331,13 +328,12 @@ export default function ReportsCenter({db, user, t, ar}) {
 
         <div className="rc-filters">
           <label className="rc-search"><AdminIcon name="search" size={16}/><input type="search" value={searchInput} onChange={e => setSearchInput(e.target.value)} placeholder={t('Search reports…', 'البحث في البلاغات…')} aria-label={t('Search reports', 'البحث في البلاغات')}/></label>
-          <label className="rc-select"><AdminIcon name="activity" size={16}/><span><small>{t('Status', 'الحالة')}</small><select value={filters.status} onChange={e => set({status: e.target.value})}><option value="">{t('All statuses', 'كل الحالات')}</option>{Object.entries(labels.status).map(([k, v]) => <option key={k} value={k}>{v}</option>)}</select></span></label>
-          <label className="rc-select"><AdminIcon name="flag" size={16}/><span><small>{t('Priority', 'الأولوية')}</small><select value={filters.priority} onChange={e => set({priority: e.target.value})}><option value="">{t('All priorities', 'كل الأولويات')}</option>{Object.entries(labels.priority).map(([k, v]) => <option key={k} value={k}>{v}</option>)}</select></span></label>
-          <label className="rc-select"><AdminIcon name="tags" size={16}/><span><small>{t('Category', 'الفئة')}</small><select value={filters.category} onChange={e => set({category: e.target.value})}><option value="">{t('All categories', 'كل الفئات')}</option>{summary.categoriesAll.map(k => <option key={k} value={k}>{categoryLabel(k)}</option>)}</select></span></label>
-          <label className="rc-select"><AdminIcon name="user" size={16}/><span><small>{t('Assignee', 'المسؤول')}</small><select value={filters.assignee} onChange={e => set({assignee: e.target.value})}><option value="">{t('All assignees', 'كل المسؤولين')}</option><option value="none">{t('Unassigned', 'غير مسند')}</option>{assignees.map(a => <option key={a.user_id} value={a.user_id}>{a.email.split('@')[0]}</option>)}</select></span></label>
-          <label className="rc-select"><AdminIcon name="calendar" size={16}/><span><small>{t('Period', 'النطاق الزمني')}</small><select value={filters.days} onChange={e => set({days: e.target.value})}><option value="7">{t('Last 7 days', 'آخر 7 أيام')}</option><option value="30">{t('Last 30 days', 'آخر 30 يومًا')}</option><option value="90">{t('Last 90 days', 'آخر 90 يومًا')}</option><option value="all">{t('All time', 'كل الفترات')}</option></select></span></label>
-          <div className="rc-sort"><button type="button" className="rc-btn" aria-expanded={sortOpen} onClick={() => setSortOpen(v => !v)}><AdminIcon name="sort" size={15}/>{t('Sort', 'ترتيب')}</button>
-            {sortOpen && <div className="rc-menu" role="menu">{sorts.map(([k, v]) => <button type="button" role="menuitemradio" aria-checked={filters.sort === k} key={k} className={filters.sort === k ? 'active' : ''} onClick={() => {set({sort: k}); setSortOpen(false);}}>{v}{filters.sort === k && <AdminIcon name="check" size={14}/>}</button>)}</div>}</div>
+          <label className="rc-select"><AdminIcon name="activity" size={16}/><span><small>{t('Status', 'الحالة')}</small><GlassSelect value={filters.status} onChange={e => set({status: e.target.value})}><option value="">{t('All statuses', 'كل الحالات')}</option>{Object.entries(labels.status).map(([k, v]) => <option key={k} value={k}>{v}</option>)}</GlassSelect></span></label>
+          <label className="rc-select"><AdminIcon name="flag" size={16}/><span><small>{t('Priority', 'الأولوية')}</small><GlassSelect value={filters.priority} onChange={e => set({priority: e.target.value})}><option value="">{t('All priorities', 'كل الأولويات')}</option>{Object.entries(labels.priority).map(([k, v]) => <option key={k} value={k}>{v}</option>)}</GlassSelect></span></label>
+          <label className="rc-select"><AdminIcon name="tags" size={16}/><span><small>{t('Category', 'الفئة')}</small><GlassSelect value={filters.category} onChange={e => set({category: e.target.value})}><option value="">{t('All categories', 'كل الفئات')}</option>{summary.categoriesAll.map(k => <option key={k} value={k}>{categoryLabel(k)}</option>)}</GlassSelect></span></label>
+          <label className="rc-select"><AdminIcon name="user" size={16}/><span><small>{t('Assignee', 'المسؤول')}</small><GlassSelect value={filters.assignee} onChange={e => set({assignee: e.target.value})}><option value="">{t('All assignees', 'كل المسؤولين')}</option><option value="none">{t('Unassigned', 'غير مسند')}</option>{assignees.map(a => <option key={a.user_id} value={a.user_id}>{a.email.split('@')[0]}</option>)}</GlassSelect></span></label>
+          <label className="rc-select"><AdminIcon name="calendar" size={16}/><span><small>{t('Period', 'النطاق الزمني')}</small><GlassSelect value={filters.days} onChange={e => set({days: e.target.value})}><option value="7">{t('Last 7 days', 'آخر 7 أيام')}</option><option value="30">{t('Last 30 days', 'آخر 30 يومًا')}</option><option value="90">{t('Last 90 days', 'آخر 90 يومًا')}</option><option value="all">{t('All time', 'كل الفترات')}</option></GlassSelect></span></label>
+          <GlassMenu className="rc-sort" label={t('Sort', 'ترتيب')} triggerProps={{className: 'rc-btn'}} trigger={<><AdminIcon name="sort" size={15}/>{t('Sort', 'ترتيب')}</>} items={sorts.map(([key, label]) => ({key, label, checked: filters.sort === key, onSelect: () => set({sort: key})}))}/>
         </div>
 
         <div className="rc-tabs" role="tablist">
@@ -346,8 +342,8 @@ export default function ReportsCenter({db, user, t, ar}) {
         </div>
 
         {selected.length > 0 && <div className="rc-bulk"><strong>{number(selected.length, ar)} {t('selected', 'محدد')}</strong>
-          <select defaultValue="" disabled={busy === 'bulk'} onChange={e => {if (e.target.value) bulk({assigned_to: e.target.value === 'none' ? null : e.target.value}); e.target.value = '';}}><option value="">{t('Assign to…', 'إسناد إلى…')}</option><option value="none">{t('Unassigned', 'غير مسند')}</option>{assignees.map(a => <option key={a.user_id} value={a.user_id}>{a.email}</option>)}</select>
-          <select defaultValue="" disabled={busy === 'bulk'} onChange={e => {if (e.target.value) bulk({status: e.target.value}); e.target.value = '';}}><option value="">{t('Change status…', 'تغيير الحالة…')}</option>{Object.entries(labels.status).map(([k, v]) => <option key={k} value={k}>{v}</option>)}</select>
+          <GlassSelect defaultValue="" disabled={busy === 'bulk'} onChange={e => {if (e.target.value) bulk({assigned_to: e.target.value === 'none' ? null : e.target.value}); e.target.value = '';}}><option value="">{t('Assign to…', 'إسناد إلى…')}</option><option value="none">{t('Unassigned', 'غير مسند')}</option>{assignees.map(a => <option key={a.user_id} value={a.user_id}>{a.email}</option>)}</GlassSelect>
+          <GlassSelect defaultValue="" disabled={busy === 'bulk'} onChange={e => {if (e.target.value) bulk({status: e.target.value}); e.target.value = '';}}><option value="">{t('Change status…', 'تغيير الحالة…')}</option>{Object.entries(labels.status).map(([k, v]) => <option key={k} value={k}>{v}</option>)}</GlassSelect>
           <button type="button" className="rc-btn" onClick={() => setSelected([])}>{t('Clear', 'إلغاء التحديد')}</button></div>}
 
         <section className="rc-card rc-table-card">
@@ -412,9 +408,9 @@ export default function ReportsCenter({db, user, t, ar}) {
       <blockquote>{editing.row.message}</blockquote>
       {editing.row.opportunity_id && <p className="rc-muted">{t('Opportunity: ', 'الفرصة: ')}{titles[editing.row.opportunity_id] || editing.row.opportunity_id}</p>}
       <div className="rc-dialog-grid">
-        {[['status', t('Status', 'الحالة'), labels.status], ['priority', t('Priority', 'الأولوية'), labels.priority]].map(([key, label, options]) => <label key={key}>{label}<select value={editing.patch[key] ?? editing.row[key] ?? ''} onChange={e => setEditing(v => ({...v, patch: {...v.patch, [key]: e.target.value}}))}>{Object.entries(options).map(([k, v]) => <option key={k} value={k}>{v}</option>)}</select></label>)}
+        {[['status', t('Status', 'الحالة'), labels.status], ['priority', t('Priority', 'الأولوية'), labels.priority]].map(([key, label, options]) => <label key={key}>{label}<GlassSelect value={editing.patch[key] ?? editing.row[key] ?? ''} onChange={e => setEditing(v => ({...v, patch: {...v.patch, [key]: e.target.value}}))}>{Object.entries(options).map(([k, v]) => <option key={k} value={k}>{v}</option>)}</GlassSelect></label>)}
         <label>{t('Category', 'الفئة')}<input list="rc-categories" maxLength={80} value={editing.patch.category ?? editing.row.category ?? 'general'} onChange={e => setEditing(v => ({...v, patch: {...v.patch, category: e.target.value}}))}/><datalist id="rc-categories">{Object.keys(categoryNames).map(k => <option key={k} value={k}>{categoryLabel(k)}</option>)}</datalist></label>
-        <label>{t('Assignee', 'المسؤول')}<select value={editing.patch.assigned_to ?? editing.row.assigned_to ?? ''} onChange={e => setEditing(v => ({...v, patch: {...v.patch, assigned_to: e.target.value || null}}))}><option value="">{t('Unassigned', 'غير مسند')}</option>{assignees.map(a => <option key={a.user_id} value={a.user_id}>{a.email}</option>)}</select></label>
+        <label>{t('Assignee', 'المسؤول')}<GlassSelect value={editing.patch.assigned_to ?? editing.row.assigned_to ?? ''} onChange={e => setEditing(v => ({...v, patch: {...v.patch, assigned_to: e.target.value || null}}))}><option value="">{t('Unassigned', 'غير مسند')}</option>{assignees.map(a => <option key={a.user_id} value={a.user_id}>{a.email}</option>)}</GlassSelect></label>
         <label className="wide">{t('Resolution note', 'ملاحظة المعالجة')}<textarea rows={3} maxLength={4000} value={editing.patch.resolution_note ?? editing.row.resolution_note ?? ''} onChange={e => setEditing(v => ({...v, patch: {...v.patch, resolution_note: e.target.value}}))}/></label>
       </div>
       <div className="rc-dialog-actions"><button type="button" className="rc-btn" onClick={() => setEditing(null)}>{t('Cancel', 'إلغاء')}</button><button className="rc-btn primary" disabled={busy === 'edit' || !Object.keys(editing.patch).length}>{busy === 'edit' ? t('Saving…', 'جارٍ الحفظ…') : t('Save changes', 'حفظ التغييرات')}</button></div>
@@ -424,8 +420,8 @@ export default function ReportsCenter({db, user, t, ar}) {
       <div className="rc-dialog-head"><div><h2>{t('Create internal ticket', 'إنشاء تذكرة داخلية')}</h2><small>{t('Recorded as a report submitted by your account.', 'تُسجَّل كبلاغ مُرسل من حسابك.')}</small></div><button type="button" className="rc-more" onClick={() => setCreating(null)} aria-label={t('Close', 'إغلاق')}><AdminIcon name="close" size={16}/></button></div>
       <div className="rc-dialog-grid">
         <label className="wide">{t('Description', 'وصف المشكلة')}<textarea required minLength={5} maxLength={4000} rows={4} value={creating.message} onChange={e => setCreating(v => ({...v, message: e.target.value}))}/></label>
-        <label>{t('Category', 'الفئة')}<select value={creating.category} onChange={e => setCreating(v => ({...v, category: e.target.value}))}>{Object.keys(categoryNames).filter(k => k !== 'content').map(k => <option key={k} value={k}>{categoryLabel(k)}</option>)}</select></label>
-        <label>{t('Priority', 'الأولوية')}<select value={creating.priority} onChange={e => setCreating(v => ({...v, priority: e.target.value}))}>{Object.entries(labels.priority).map(([k, v]) => <option key={k} value={k}>{v}</option>)}</select></label>
+        <label>{t('Category', 'الفئة')}<GlassSelect value={creating.category} onChange={e => setCreating(v => ({...v, category: e.target.value}))}>{Object.keys(categoryNames).filter(k => k !== 'content').map(k => <option key={k} value={k}>{categoryLabel(k)}</option>)}</GlassSelect></label>
+        <label>{t('Priority', 'الأولوية')}<GlassSelect value={creating.priority} onChange={e => setCreating(v => ({...v, priority: e.target.value}))}>{Object.entries(labels.priority).map(([k, v]) => <option key={k} value={k}>{v}</option>)}</GlassSelect></label>
       </div>
       <div className="rc-dialog-actions"><button type="button" className="rc-btn" onClick={() => setCreating(null)}>{t('Cancel', 'إلغاء')}</button><button className="rc-btn primary" disabled={busy === 'create' || creating.message.trim().length < 5}>{busy === 'create' ? t('Creating…', 'جارٍ الإنشاء…') : t('Create ticket', 'إنشاء تذكرة')}</button></div>
     </form></div>}

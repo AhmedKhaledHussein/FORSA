@@ -26,6 +26,13 @@ export function SwitchRow({checked,onChange,disabled,children,className=''}){
 // Horizontal shelf. Arrows float over its edges on desktop and hide where there is nothing
 // further to show; touch screens swipe.
 export function GlassRail({children,label,variant='',t}){
+ // The home page has a dozen shelves: each one mounts its cards as the reader gets near it.
+ const wrap=useRef(null),[near,setNear]=useState(false);
+ useEffect(()=>{
+  if(typeof IntersectionObserver==='undefined'){setNear(true);return}
+  const observer=new IntersectionObserver(entries=>{if(entries.some(e=>e.isIntersecting)){setNear(true);observer.disconnect()}},{rootMargin:'700px 0px'});
+  observer.observe(wrap.current);return()=>observer.disconnect();
+ },[]);
  const rail=useRef(null),[edge,setEdge]=useState({start:true,end:true});
  useEffect(()=>{
   const el=rail.current;if(!el)return;
@@ -35,12 +42,12 @@ export function GlassRail({children,label,variant='',t}){
   sync();el.addEventListener('scroll',queue,{passive:true});
   const observer=typeof ResizeObserver!=='undefined'?new ResizeObserver(queue):null;observer?.observe(el);
   return()=>{el.removeEventListener('scroll',queue);observer?.disconnect();if(frame)cancelAnimationFrame(frame)};
- },[children]);
+ },[children,near]);
  const move=direction=>{const el=rail.current;el?.scrollBy({left:direction*(getComputedStyle(el).direction==='rtl'?-1:1)*Math.max(el.clientWidth*.75,180),behavior:matchMedia('(prefers-reduced-motion: reduce)').matches?'auto':'smooth'})};
- return <div className="rail-wrap">
+ return <div className={near?'rail-wrap':'rail-wrap rail-waiting'} ref={wrap}>{near&&<>
   <Action className="rail-arrow rail-arrow--previous" hidden={edge.start} aria-label={t('Previous','السابق')} icon={<PreviousIcon/>} onClick={()=>move(-1)}/>
   <div className={`home-rail ${variant}`} ref={rail} role="group" aria-label={label} tabIndex={0}>{children}</div>
-  <Action className="rail-arrow rail-arrow--next" hidden={edge.end} aria-label={t('Next','التالي')} icon={<NextIcon/>} onClick={()=>move(1)}/>
+  <Action className="rail-arrow rail-arrow--next" hidden={edge.end} aria-label={t('Next','التالي')} icon={<NextIcon/>} onClick={()=>move(1)}/></>}
  </div>;
 }
 

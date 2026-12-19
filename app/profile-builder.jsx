@@ -6,6 +6,8 @@ import countries from '../data/countries.json' with { type: 'json' };
 import taxonomy from '../data/profile-taxonomy.json' with { type: 'json' };
 import { AdminIcon } from './admin-icon';
 import { detectInstalled, normalizeAppVersion } from '../lib/pwa.mjs';
+import {GlassSelect} from './glass-menu';
+import {Action,BackIcon,NextIcon} from './glass-ui';
 
 function requestInstalledRelease(worker,timeout=1800){
   return new Promise(resolve=>{
@@ -150,7 +152,7 @@ function PrivacyChoiceIllustration({kind}){
   </span>;
 }
 const sectionDefinitions = [
-  ['overview','Overview','نظرة عامة','target'],['education','Education','التعليم','graduation'],['experience','Experience','الخبرات','briefcase'],['skills','Skills','المهارات','spark'],['projects','Projects','المشاريع','layers'],['certifications','Certificates','الشهادات','check-circle'],['languages','Languages','اللغات','language'],['links','Social links','مواقع التواصل الاجتماعي','external'],['availability','Availability','أوقات التفرغ','calendar'],['preferences','Career goals','الأهداف المهنية','sliders'],['privacy','Privacy & sharing','الخصوصية والمشاركة','shield']
+  ['overview','Overview','نظرة عامة','target'],['education','Education','التعليم','graduation'],['experience','Experience','الخبرات','briefcase'],['skills','Skills','المهارات','spark'],['projects','Projects','المشاريع','layers'],['certifications','Certificates','الشهادات','check-circle'],['languages','Languages','اللغات','language'],['links','Social links','مواقع التواصل الاجتماعي','link'],['availability','Availability','أوقات التفرغ','calendar'],['preferences','Career goals','الأهداف المهنية','sliders'],['privacy','Privacy & sharing','الخصوصية والمشاركة','shield']
 ];
 const createProfileSlug = (name,userId) => { const base=String(name||'member').normalize('NFKD').replace(/[\u0300-\u036f]/g,'').toLowerCase().replace(/[^a-z0-9]+/g,'-').replace(/^-|-$/g,'')||'member'; return base+'-'+String(userId||'').replace(/-/g,'').slice(0,6); };
 const userTypeLabel = (value, ar) => taxonomy.userTypes.find(item=>item.value===value)?.[ar?'ar':'en'] || value || '';
@@ -252,9 +254,9 @@ function InstitutionPicker({ value, countryCode, onSelect, ar, t, onSuggest }) {
     <div id={listId} ref={resultsRef} className={'pb-institution-results '+(dropdownPosition.above?'is-above':'')} role="dialog" aria-label={t('Institution search results','نتائج البحث عن المؤسسات التعليمية')} dir={ar?'rtl':'ltr'}
      style={{position:'fixed',top:dropdownPosition.top+'px',left:dropdownPosition.left+'px',right:'auto',bottom:'auto',width:dropdownPosition.width+'px',maxHeight:dropdownPosition.maxHeight+'px',visibility:dropdownPosition.ready?'visible':'hidden'}}>
       <div className="pb-institution-filters">
-        <select aria-label={t('Filter by country','تصفية حسب الدولة')} value={filterCountry} disabled={Boolean(countryCode)} onChange={event=>{setFilterCountry(event.target.value);setDropdownPosition(current=>({...current,ready:false}))}}><option value="">{t('All countries','كل الدول')}</option>{countries.map(item=><option key={item.code} value={item.code}>{item[ar?'name_ar':'name_en']}</option>)}</select>
-        <select aria-label={t('Filter by institution type','تصفية حسب نوع المؤسسة')} value={filterType} onChange={event=>{setFilterType(event.target.value);setDropdownPosition(current=>({...current,ready:false}))}}><option value="">{t('All institution types','كل أنواع المؤسسات')}</option><option value="university">{t('Universities','الجامعات')}</option><option value="college">{t('Colleges','الكليات')}</option><option value="institute">{t('Institutes','المعاهد')}</option><option value="academy">{t('Academies','الأكاديميات')}</option><option value="technical">{t('Technological institutions','المؤسسات التكنولوجية')}</option></select>
-        <select aria-label={t('Filter by ownership','تصفية حسب الملكية')} value={filterOwnership} onChange={event=>{setFilterOwnership(event.target.value);setDropdownPosition(current=>({...current,ready:false}))}}><option value="">{t('Ownership (where available)','الملكية (عند توفرها)')}</option><option value="public">{t('Government / Public','حكومية')}</option><option value="private">{t('Private','خاصة')}</option><option value="national">{t('National / Ahlia','أهلية')}</option><option value="international">{t('International','دولية')}</option><option value="unknown">{t('Not specified','غير محدد')}</option></select>
+        <GlassSelect aria-label={t('Filter by country','تصفية حسب الدولة')} value={filterCountry} disabled={Boolean(countryCode)} onChange={event=>{setFilterCountry(event.target.value);setDropdownPosition(current=>({...current,ready:false}))}}><option value="">{t('All countries','كل الدول')}</option>{countries.map(item=><option key={item.code} value={item.code}>{item[ar?'name_ar':'name_en']}</option>)}</GlassSelect>
+        <GlassSelect aria-label={t('Filter by institution type','تصفية حسب نوع المؤسسة')} value={filterType} onChange={event=>{setFilterType(event.target.value);setDropdownPosition(current=>({...current,ready:false}))}}><option value="">{t('All institution types','كل أنواع المؤسسات')}</option><option value="university">{t('Universities','الجامعات')}</option><option value="college">{t('Colleges','الكليات')}</option><option value="institute">{t('Institutes','المعاهد')}</option><option value="academy">{t('Academies','الأكاديميات')}</option><option value="technical">{t('Technological institutions','المؤسسات التكنولوجية')}</option></GlassSelect>
+        <GlassSelect aria-label={t('Filter by ownership','تصفية حسب الملكية')} value={filterOwnership} onChange={event=>{setFilterOwnership(event.target.value);setDropdownPosition(current=>({...current,ready:false}))}}><option value="">{t('Ownership (where available)','الملكية (عند توفرها)')}</option><option value="public">{t('Government / Public','حكومية')}</option><option value="private">{t('Private','خاصة')}</option><option value="national">{t('National / Ahlia','أهلية')}</option><option value="international">{t('International','دولية')}</option><option value="unknown">{t('Not specified','غير محدد')}</option></GlassSelect>
       </div>
       {!query.trim()&&!filterCountry&&!filterType&&!filterOwnership&&<div className="pb-result-empty">{t('Start typing or choose filters to browse the directory.','ابدأ بالكتابة أو اختر عوامل التصفية لتصفح الدليل.')}</div>}
       {loading&&<div className="pb-result-empty" role="status">{t('Searching institutions…','جاري البحث عن المؤسسات…')}</div>}
@@ -298,7 +300,7 @@ function ChipPicker({ options, values, onChange, ar, t, placeholder, allowCustom
   const add=value=>{if(value&&!current.includes(value))onChange([...current,value]);setSelected('')};
   return <div className="pb-chip-picker">
     <div className="pb-chip-list">{current.map(value=><span className="pb-chip" key={value}>{options.find(option=>(option.value||option)===value)?.[ar?'ar':'en']||options.find(option=>(option.value||option)===value)?.label||value}<button type="button" aria-label={t('Remove','إزالة')} onClick={()=>onChange(current.filter(item=>item!==value))}>×</button></span>)}</div>
-    <div className="pb-chip-add"><select value={selected} onChange={event=>add(event.target.value)}><option value="">{placeholder||t('Choose…','اختر…')}</option>{options.filter(option=>!current.includes(option.value||option)).map(option=><option key={option.value||option} value={option.value||option}>{option[ar?'ar':'en']||option.label||option}</option>)}</select>{allowCustom&&<div className="pb-custom-chip-add"><input value={custom} onChange={event=>setCustom(event.target.value)} placeholder={t('Add another…','أضف اختيارًا آخر…')}/><button type="button" disabled={!custom.trim()} onClick={()=>{add(custom.trim());setCustom('')}}>{t('Add','إضافة')}</button></div>}</div>
+    <div className="pb-chip-add"><GlassSelect value={selected} onChange={event=>add(event.target.value)}><option value="">{placeholder||t('Choose…','اختر…')}</option>{options.filter(option=>!current.includes(option.value||option)).map(option=><option key={option.value||option} value={option.value||option}>{option[ar?'ar':'en']||option.label||option}</option>)}</GlassSelect>{allowCustom&&<div className="pb-custom-chip-add"><input value={custom} onChange={event=>setCustom(event.target.value)} placeholder={t('Add another…','أضف اختيارًا آخر…')}/><button type="button" disabled={!custom.trim()} onClick={()=>{add(custom.trim());setCustom('')}}>{t('Add','إضافة')}</button></div>}</div>
   </div>;
 }
 
@@ -815,9 +817,9 @@ export default function ProfileBuilder({ db, user, profile, onProfileUpdate, onC
 {key:'experience-projects',icon:'briefcase',title:t('Experience & projects','الخبرات والمشاريع'),description:t('Work, volunteering and projects','العمل والتطوع والمشاريع'),count:sectionCounts.experience+sectionCounts.projects,section:'experience',tone:'brand'},
       {key:'education-certifications',icon:'graduation',title:t('Education & certificates','التعليم والشهادات'),description:t('Degrees and professional credentials','المؤهلات والاعتمادات المهنية'),count:sectionCounts.education+sectionCounts.certifications,section:'education',tone:'brand'},
       {key:'languages',icon:'language',title:t('Languages','اللغات'),description:t('Languages and proficiency levels','اللغات ومستويات الإتقان'),count:sectionCounts.languages,section:'languages',tone:'brand'},
-      {key:'social-links',icon:'external',title:t('Social links','مواقع التواصل الاجتماعي'),description:t('LinkedIn, GitHub, portfolio and more','لينكدإن وGitHub ومعرض الأعمال وغيرها'),count:sectionCounts.links,section:'links',tone:'brand'},
+      {key:'social-links',icon:'link',title:t('Social links','مواقع التواصل الاجتماعي'),description:t('LinkedIn, GitHub, portfolio and more','لينكدإن وGitHub ومعرض الأعمال وغيرها'),count:sectionCounts.links,section:'links',tone:'brand'},
       {key:'availability',icon:'calendar',title:t('Availability','أوقات التفرغ'),description:t('Days and time windows when you are available','الأيام والفترات الزمنية المتاحة لك'),count:sectionCounts.availability,section:'availability',tone:'brand'},
-      {key:'settings',icon:'settings',title:t('Settings','الإعدادات'),description:t('Privacy and profile visibility','الخصوصية وظهور الملف'),count:0,section:'privacy',tone:'brand'}
+      {key:'settings',icon:'lock',title:t('Privacy & sharing','الخصوصية والمشاركة'),description:t('Who can see your profile','من يمكنه رؤية ملفك'),count:0,section:'privacy',tone:'brand'}
     ];
     const workspaceGroups=[
       {key:'work-management',title:t('Work management','إدارة العمل'),items:[
@@ -839,16 +841,62 @@ export default function ProfileBuilder({ db, user, profile, onProfileUpdate, onC
           </label>
         </div>
         <div className="pb-ref-identity">
-          <span className="pb-ref-kicker">{t('YOUR PROFESSIONAL PROFILE','ملفك المهني')}</span>
           <h1>{draft.full_name||user?.email?.split('@')[0]||t('Add your name','أضف اسمك')}</h1>
           {draft.headline
             ? <span className="pb-ref-headline">{draft.headline}</span>
-            : <button type="button" className="pb-ref-add-headline" onClick={()=>openEditor('overview')}>{t('Add your professional headline','أضف المسمى المهني')}</button>}
+            : <button type="button" className="pb-ref-add-headline" onClick={()=>openEditor('overview')}><ProfileActionIcon name="plus" size={14}/>{t('Add your professional headline','أضف المسمى المهني')}</button>}
         </div>
         <div className="pb-ref-progress">
           <div className="pb-ref-progress-copy"><span>{t('Profile completion','اكتمال الملف')}</span><strong>{completion}%</strong></div>
           <div className="pb-ref-progress-track"><span style={{width:completion+'%'}}/></div>
-          <button type="button" onClick={()=>openEditor('overview')}>{t('Complete your profile','أكمل ملفك')}</button>
+        </div>
+        <div className="pb-ref-hero-actions"><Action tone="primary" onClick={()=>openEditor('overview')}>{completion<100?t('Complete your profile','أكمل ملفك'):t('Edit profile','تعديل الملف')}</Action>
+          {draft.public_profile_slug?<Action onClick={()=>window.location.assign('/profile/'+encodeURIComponent(draft.public_profile_slug))}>{t('View profile','عرض الملف')}</Action>:<Action onClick={()=>openEditor('privacy')}>{t('Share profile','مشاركة الملف')}</Action>}</div>
+      </section>
+
+      {message&&<div className="pb-ref-message" role="status">{message}</div>}
+
+      <section className="pb-ref-workspace" aria-label={t('Your workspace','مساحة عملك')}>
+        {workspaceGroups.map(group=><div className="pb-ref-tiles" key={group.key}>
+          {group.items.map(([id,icon,label,description])=><button type="button" key={id} className="ghost pb-ref-tile" onClick={()=>go?.(id)}>
+            <span className="pb-ref-tile-icon"><AdminIcon name={icon} size={21}/></span><strong>{label}</strong><small>{description}</small>
+          </button>)}
+        </div>)}
+      </section>
+
+      <section className="pb-ref-card pb-ref-about">
+        <div className="pb-ref-card-heading"><h2>{t('About me','عني')}</h2><button type="button" className="pb-ref-view-all" onClick={()=>openEditor('overview')}>{t('Edit','تعديل')}<NextIcon size={15}/></button></div>
+        {draft.summary
+          ? <p className="pb-ref-summary">{draft.summary}</p>
+          : <button type="button" className="pb-ref-inline-add" onClick={()=>openEditor('overview')}><ProfileActionIcon name="plus" size={14}/>{t('Add a short introduction about yourself','أضف نبذة مختصرة عن نفسك')}</button>}
+        <div className="pb-ref-facts">
+          {quickInformation.map(item=><div className={'pb-ref-fact tone-'+item.tone} key={item.key}>
+            <AdminIcon name={item.icon} size={18}/><span><small>{item.label}</small><strong>{item.value}</strong></span>
+          </div>)}
+        </div>
+      </section>
+
+      <section className="pb-ref-card pb-ref-skills">
+        <div className="pb-ref-card-heading">
+          <h2>{t('Skills','المهارات')}</h2>
+          <button type="button" className="pb-ref-view-all" onClick={()=>openEditor('skills')}>{t('View all','عرض الكل')}<NextIcon size={15}/></button>
+        </div>
+        {collections.skills.length>0
+          ? <div className="pb-ref-skill-list">{collections.skills.slice(0,12).map(item=><span className="pb-ref-skill-chip" key={item.id||item.skill_name}>{item.skill_name}</span>)}{collections.skills.length>12&&<button type="button" className="pb-ref-more-skills" onClick={()=>openEditor('skills')}>+{collections.skills.length-12} {t('more','المزيد')}</button>}</div>
+          : <div className="pb-ref-empty"><span>{t('Add the skills that best describe your abilities.','أضف المهارات التي تعبّر عن قدراتك.')}</span><button type="button" onClick={()=>openEditor('skills')}><ProfileActionIcon name="plus" size={15}/>{t('Add your first skill','أضف أول مهارة')}</button></div>}
+      </section>
+
+      <section className="pb-ref-card pb-ref-groups">
+        <div className="pb-ref-card-heading">
+          <h2>{t('Profile sections','أقسام الملف')}</h2>
+        </div>
+        <div className="pb-ref-group-list">
+          {groupItems.map(item=><button type="button" className="pb-ref-group-row" key={item.key} onClick={()=>openEditor(item.section)} aria-label={t('Open ','فتح ')+item.title}>
+            <span className={'pb-ref-group-icon tone-'+item.tone}><AdminIcon name={item.icon} size={20}/></span>
+            <span className="pb-ref-group-copy"><strong>{item.title}</strong><small>{item.description}</small></span>
+            {item.count>0&&<span className="pb-ref-group-count">{item.count}</span>}
+            <span className="pb-ref-group-arrow"><NextIcon size={17}/></span>
+          </button>)}
         </div>
       </section>
 
@@ -856,90 +904,17 @@ export default function ProfileBuilder({ db, user, profile, onProfileUpdate, onC
         <span className="pb-ref-username-label">{draft.public_profile_slug?t('Profile link','رابط الملف الشخصي'):t('Account username','معرّف الحساب')}</span>
         <b dir="ltr">@{accountHandle}</b>
         <button type="button" onClick={copyPublicProfileLink} aria-label={t('Copy profile link','نسخ رابط الملف الشخصي')}><ProfileActionIcon name="copy" size={16}/></button>
-        {draft.public_profile_slug&&<a href={'/profile/'+encodeURIComponent(draft.public_profile_slug)}>{t('View profile','عرض الملف')}<AdminIcon name="external" size={13}/></a>}
-        {!draft.public_profile_slug&&<button type="button" className="pb-ref-username-setup" onClick={()=>openEditor('privacy')}>{t('Set up','إعداد')}</button>}
       </div>
-
-      {message&&<div className="pb-ref-message" role="status">{message}</div>}
-
-      <section className="pb-ref-card pb-ref-about">
-        <div className="pb-ref-card-heading">
-          <div className="pb-ref-heading-title"><span className="pb-ref-heading-mark"/><h2>{t('About me','عني')}</h2></div>
-          <span className="pb-ref-heading-icon"><AdminIcon name="user" size={20}/></span>
-        </div>
-        <div className="pb-ref-about-email">
-          <AdminIcon name="mail" size={18}/>
-          <span dir="ltr">{user?.email||t('Email not available','البريد الإلكتروني غير متاح')}</span>
-        </div>
-        {draft.summary
-          ? <p className="pb-ref-summary">{draft.summary}</p>
-          : <button type="button" className="pb-ref-inline-add" onClick={()=>openEditor('overview')}>{t('Add a short introduction about yourself','أضف نبذة مختصرة عن نفسك')}</button>}
-      </section>
-
-      <section className="pb-ref-card pb-ref-quick-info">
-        <div className="pb-ref-card-heading">
-          <div className="pb-ref-heading-title"><span className="pb-ref-heading-mark"/><h2>{t('Quick information','معلومات سريعة')}</h2></div>
-        </div>
-        <div className="pb-ref-info-list">
-          {quickInformation.map(item=><div className={'pb-ref-info-row tone-'+item.tone} key={item.key}>
-            <span className="pb-ref-info-icon"><AdminIcon name={item.icon} size={21}/></span>
-            <span className="pb-ref-info-copy"><small>{item.label}</small><strong>{item.value}</strong></span>
-          </div>)}
-        </div>
-      </section>
-
-      <section className="pb-ref-card pb-ref-skills">
-        <div className="pb-ref-card-heading">
-          <div className="pb-ref-heading-title"><span className="pb-ref-heading-mark"/><h2>{t('Skills','المهارات')}</h2></div>
-          <button type="button" className="pb-ref-view-all" onClick={()=>openEditor('skills')}>{t('View all','عرض الكل')}<AdminIcon name="arrow" size={15}/></button>
-        </div>
-        {collections.skills.length>0
-          ? <div className="pb-ref-skill-list">{collections.skills.slice(0,12).map(item=><span className="pb-ref-skill-chip" key={item.id||item.skill_name}>{item.skill_name}</span>)}{collections.skills.length>12&&<button type="button" className="pb-ref-more-skills" onClick={()=>openEditor('skills')}>+{collections.skills.length-12} {t('more','المزيد')}</button>}</div>
-          : <div className="pb-ref-empty"><span>{t('Add the skills that best describe your abilities.','أضف المهارات التي تعبّر عن قدراتك.')}</span><button type="button" onClick={()=>openEditor('skills')}><ProfileActionIcon name="plus" size={15}/>{t('Add your first skill','أضف أول مهارة')}</button></div>}
-      </section>
-<section className="pb-ref-card pb-ref-groups">
-        <div className="pb-ref-card-heading">
-          <div className="pb-ref-heading-title"><span className="pb-ref-heading-mark"/><h2>{t('Profile sections','أقسام الملف')}</h2></div>
-        </div>
-        <div className="pb-ref-group-list">
-          {groupItems.map(item=><button type="button" className="pb-ref-group-row" key={item.key} onClick={()=>openEditor(item.section)} aria-label={t('Open ','فتح ')+item.title}>
-            <span className={'pb-ref-group-icon tone-'+item.tone}><AdminIcon name={item.icon} size={20}/></span>
-            <span className="pb-ref-group-copy"><strong>{item.title}</strong><small>{item.description}</small></span>
-            {item.count>0&&<span className="pb-ref-group-count">{item.count}</span>}
-            <span className="pb-ref-group-arrow"><AdminIcon name="arrow" size={17}/></span>
-          </button>)}
-        </div>
-      </section>
-      <section className="pb-ref-card pb-ref-workspace" aria-label={t('Your workspace','مساحة عملك')}>
-        <div className="pb-ref-card-heading">
-          <div className="pb-ref-heading-title"><span className="pb-ref-heading-mark"/><h2>{t('Your workspace','مساحة عملك')}</h2></div>
-          <span className="pb-ref-heading-icon"><AdminIcon name="grid" size={20}/></span>
-        </div>
-        <p className="pb-ref-workspace-intro">{t('All your essential tools, clearly organized in one place.','كل أدواتك الأساسية مرتبة وواضحة في مكان واحد.')}</p>
-        {workspaceGroups.map(group=><section className="pb-ref-workspace-group" key={group.key}>
-          <h3>{group.title}</h3>
-          <div className="pb-ref-workspace-grid">
-            {group.items.map(([id,icon,label,description])=><button type="button" key={id} className="pb-ref-workspace-link" onClick={()=>go?.(id)}>
-              <span className="pb-ref-workspace-icon"><AdminIcon name={icon} size={18}/></span>
-              <span className="pb-ref-workspace-copy"><strong>{label}</strong><small>{description}</small></span>
-              <span className="pb-ref-workspace-arrow"><AdminIcon name="arrow" size={15}/></span>
-            </button>)}
-          </div>
-        </section>)}
-      </section>
-      <section className="pb-ref-card pb-ref-about-forrsa">
-        <button type="button" className="pb-ref-workspace-link" onClick={()=>go?.('about')}>
-          <span className="pb-ref-workspace-icon"><ProfileActionIcon name="info" size={18}/></span>
-          <span className="pb-ref-workspace-copy"><strong>{t('About FORSA','عن فرصة')}</strong><small>{t('Learn about the platform, its mission and how it works','تعرف على المنصة ورسالتها وكيف تعمل')}</small></span>
-          <span className="pb-ref-workspace-arrow"><AdminIcon name="arrow" size={15}/></span>
-        </button>
-      </section>
-      <section className="pb-ref-card pb-ref-app-version"><div className="pb-ref-workspace-link"><span className="pb-ref-workspace-icon"><AdminIcon name="download" size={18}/></span><span className="pb-ref-workspace-copy"><strong>{t('App version','إصدار التطبيق')}</strong><small>FORSA v{appVersion}</small></span></div></section>
+      <div className="pb-ref-footer">
+        <span className="pb-ref-about-email"><AdminIcon name="mail" size={15}/><span dir="ltr">{user?.email||t('Email not available','البريد الإلكتروني غير متاح')}</span></span>
+        <button type="button" className="ghost" onClick={()=>go?.('about')}><AdminIcon name="info" size={15}/>{t('About FORSA','عن فرصة')}</button>
+        <small dir="ltr">FORSA v{appVersion}</small>
+      </div>
     </div>;
   }
 
   return <div className={'profile-builder '+(mobileViewport&&editorOpen&&!onboarding?'pb-mobile-editor-mode ':'')+(activeSection==='privacy'?'pb-privacy-mode':'')} dir={ar?'rtl':'ltr'}>
-    {mobileViewport&&editorOpen&&!onboarding&&activeSection!=='privacy'&&<div className="pb-mobile-editor-head"><button type="button" onClick={closeEditor}><span aria-hidden="true">‹</span>{t('Back to profile','العودة للملف')}</button><div><small>{t('PROFILE EDITOR','محرر الملف الشخصي')}</small><strong>{sectionTitle}</strong></div></div>}
+    {mobileViewport&&editorOpen&&!onboarding&&activeSection!=='privacy'&&<div className="pb-mobile-editor-head"><button type="button" onClick={closeEditor}><BackIcon size={17}/>{t('Back to profile','العودة للملف')}</button><div><small>{t('PROFILE EDITOR','محرر الملف الشخصي')}</small><strong>{sectionTitle}</strong></div></div>}
     <section className="pb-hero">
       <div className="pb-hero-main">
         <div className="pb-avatar-wrap">
@@ -982,14 +957,14 @@ export default function ProfileBuilder({ db, user, profile, onProfileUpdate, onC
             <div className="pb-card-heading"><div><h3>{t('Basic information','المعلومات الأساسية')}</h3><p>{t('Tell us who you are and what you do.','عرّفنا بنفسك وبالمجال الذي تعمل أو تدرس فيه.')}</p></div><span className="pb-step-tag">01</span></div>
             <div className="pb-form-grid">
               {textField(t('Full name','الاسم الكامل'),'full_name',t('Your full name','اكتب اسمك بالكامل'),{maxLength:120,required:true})}
-              <Field label={t('Current status','حالتك الحالية')}><select value={draft.user_type||''} onChange={event=>updateDraft('user_type',event.target.value)} required><option value="">{t('Choose your status','اختر حالتك')}</option>{taxonomy.userTypes.map(item=><option key={item.value} value={item.value}>{item[ar?'ar':'en']}</option>)}</select></Field>
+              <Field label={t('Current status','حالتك الحالية')}><GlassSelect value={draft.user_type||''} onChange={event=>updateDraft('user_type',event.target.value)} required><option value="">{t('Choose your status','اختر حالتك')}</option>{taxonomy.userTypes.map(item=><option key={item.value} value={item.value}>{item[ar?'ar':'en']}</option>)}</GlassSelect></Field>
               {draft.user_type==='other'&&textField(t('Please specify','حدد حالتك'),'other_user_type',t('Write your status','اكتب حالتك'),{maxLength:100,required:true})}
               <Field label={t('Country','الدولة')}><CountryInput value={draft.country} code={draft.country_code} onChange={updateCountry} ar={ar} t={t}/></Field>
               {textField(t('City','المدينة'),'city',t('Your city','مدينتك'),{maxLength:120})}
               <Field label={t('Professional headline','المسمى أو العنوان المهني')} className="pb-field-wide"><input value={draft.headline||''} maxLength={180} onChange={event=>updateDraft('headline',event.target.value)} placeholder={t('e.g. Computer Science Student | Aspiring Data Analyst','مثال: طالب علوم حاسب | مهتم بتحليل البيانات')}/><small>{t('A short line that appears under your name.','جملة قصيرة تظهر أسفل اسمك.')}</small></Field>
               <Field label={t('Professional summary','نبذة تعريفية')} className="pb-field-wide"><textarea rows="5" maxLength={3000} value={draft.summary||''} onChange={event=>updateDraft('summary',event.target.value)} placeholder={t('Write about your background, strengths and ambitions…','اكتب نبذة عن خلفيتك ونقاط قوتك وطموحاتك…')}/><small>{(draft.summary||'').length}/3000</small></Field>
               <Field label={t('Current university or institution (optional)','الجامعة أو المؤسسة الحالية (اختياري)')} className="pb-field-wide"><InstitutionPicker value={draft.institution_name} countryCode={draft.institution_country_code||draft.country_code} onSelect={item=>selectInstitution('overview',item)} ar={ar} t={t} onSuggest={(name,country)=>setSuggestionForm({...emptySuggestion,name,country_code:country||draft.institution_country_code||draft.country_code||'EG'})}/><small>{t('Search official Egyptian institutions and global academic directories.','ابحث في المؤسسات المصرية الرسمية والدليل الأكاديمي العالمي.')}</small></Field>
-              <Field label={t('Education level','المرحلة التعليمية')}><select value={draft.education_level||''} onChange={event=>updateDraft('education_level',event.target.value)}><option value="">{t('Select education level','اختر المرحلة التعليمية')}</option>{educationOptions.map(item=><option key={item.value} value={item.value}>{item.label}</option>)}</select></Field>
+              <Field label={t('Education level','المرحلة التعليمية')}><GlassSelect value={draft.education_level||''} onChange={event=>updateDraft('education_level',event.target.value)}><option value="">{t('Select education level','اختر المرحلة التعليمية')}</option>{educationOptions.map(item=><option key={item.value} value={item.value}>{item.label}</option>)}</GlassSelect></Field>
               <Field label={t('Major / Field of study','التخصص الدراسي')}><input list="pb-major-options" value={draft.major||''} onChange={event=>updateDraft('major',event.target.value)} placeholder={t('Search or enter your major','ابحث أو اكتب تخصصك')}/><datalist id="pb-major-options">{majorOptions.map(value=><option key={value} value={value}/>)}</datalist></Field>
               <Field label={t('Graduation year','سنة التخرج')}><input type="number" min="1950" max="2200" value={draft.graduation_year??''} onChange={event=>updateDraft('graduation_year',event.target.value===''?null:Number(event.target.value))} placeholder="2027"/></Field>
               <Field label={t('Years of experience','سنوات الخبرة')}><input type="number" min="0" max="80" value={draft.experience_years??''} onChange={event=>updateDraft('experience_years',event.target.value===''?null:Number(event.target.value))} placeholder="0"/></Field>
@@ -1085,7 +1060,7 @@ export default function ProfileBuilder({ db, user, profile, onProfileUpdate, onC
                   {programLoading?<small role="status">{t('Loading verified programs for this university…','جارٍ تحميل تخصصات الجامعة الموثقة…')}</small>:programOptions.length===0?<small>{t('No verified program list is available for this university yet. You can enter the major manually.','لا توجد قائمة تخصصات موثقة لهذه الجامعة حتى الآن. يمكنك كتابة التخصص يدويًا.')}</small>:<small>{t('Suggestions are based on the selected university and degree. You can also enter a custom major.','الاقتراحات مرتبطة بالجامعة والدرجة المختارة، ويمكنك كتابة تخصص مخصص.')}</small>}
                 </>:<div className="pb-inline-hint">{t('Choose a university first to load its available majors.','اختر الجامعة أولًا لعرض التخصصات المتاحة بها.')}</div>}
               </Field>
-              <Field label={t('Degree / Qualification','الدرجة العلمية')}><select required value={educationForm.degree_level} onChange={event=>setEducationForm(current=>({...current,degree_level:event.target.value}))}><option value="">{t('Choose degree','اختر الدرجة')}</option>{taxonomy.degreeLevels.map(item=><option key={item.value} value={item.value}>{item[ar?'ar':'en']}</option>)}</select></Field>
+              <Field label={t('Degree / Qualification','الدرجة العلمية')}><GlassSelect required value={educationForm.degree_level} onChange={event=>setEducationForm(current=>({...current,degree_level:event.target.value}))}><option value="">{t('Choose degree','اختر الدرجة')}</option>{taxonomy.degreeLevels.map(item=><option key={item.value} value={item.value}>{item[ar?'ar':'en']}</option>)}</GlassSelect></Field>
               {educationForm.degree_level==='Other'&&<Field label={t('Specify qualification','حدد الدرجة العلمية')}><input required value={educationForm.degree_other} onChange={event=>setEducationForm(current=>({...current,degree_other:event.target.value}))} placeholder={t('Write your qualification','اكتب مؤهلك العلمي')}/></Field>}
               <Field label={t('Start year','سنة البداية')}><input type="number" min="1950" max="2200" value={educationForm.start_year} onChange={event=>setEducationForm(current=>({...current,start_year:event.target.value}))} placeholder="2022"/></Field>
               <Field label={t('End year / Expected graduation','سنة التخرج / المتوقعة')}><input type="number" min="1950" max="2200" value={educationForm.end_year} disabled={educationForm.is_current} onChange={event=>setEducationForm(current=>({...current,end_year:event.target.value}))} placeholder="2026"/></Field>
@@ -1103,11 +1078,11 @@ export default function ProfileBuilder({ db, user, profile, onProfileUpdate, onC
           </section>
           <section className="pb-card"><div className="pb-card-heading"><div><h3>{experienceEditId?t('Edit experience','تعديل الخبرة'):t('Add experience','إضافة خبرة')}</h3></div></div>
             <form className="pb-form-grid" onSubmit={event=>{event.preventDefault();saveCollection('profile_experiences',{...experienceForm,end_date:experienceForm.is_current?null:experienceForm.end_date||null,start_date:experienceForm.start_date||null},experienceEditId,'experience')}}>
-              <Field label={t('Experience type','نوع الخبرة')}><select value={experienceForm.experience_type} onChange={event=>setExperienceForm(current=>({...current,experience_type:event.target.value}))}>{[['job','Job','وظيفة'],['internship','Internship','تدريب'],['freelance','Freelance','عمل حر'],['volunteering','Volunteering','تطوع'],['student_activity','Student activity','نشاط طلابي'],['research','Research','بحث علمي'],['apprenticeship','Apprenticeship','تدريب مهني']].map(([value,en,arLabel])=><option key={value} value={value}>{t(en,arLabel)}</option>)}</select></Field>
+              <Field label={t('Experience type','نوع الخبرة')}><GlassSelect value={experienceForm.experience_type} onChange={event=>setExperienceForm(current=>({...current,experience_type:event.target.value}))}>{[['job','Job','وظيفة'],['internship','Internship','تدريب'],['freelance','Freelance','عمل حر'],['volunteering','Volunteering','تطوع'],['student_activity','Student activity','نشاط طلابي'],['research','Research','بحث علمي'],['apprenticeship','Apprenticeship','تدريب مهني']].map(([value,en,arLabel])=><option key={value} value={value}>{t(en,arLabel)}</option>)}</GlassSelect></Field>
               <Field label={t('Role / Job title','المسمى الوظيفي')}><input required value={experienceForm.role_title} onChange={event=>setExperienceForm(current=>({...current,role_title:event.target.value}))} placeholder={t('e.g. Software Engineering Intern','مثال: متدرب هندسة برمجيات')}/></Field>
               <Field label={t('Company / Organization','الشركة / المؤسسة')}><input value={experienceForm.organization_name} onChange={event=>setExperienceForm(current=>({...current,organization_name:event.target.value}))}/></Field>
               <Field label={t('Location','الموقع')}><input value={experienceForm.location} onChange={event=>setExperienceForm(current=>({...current,location:event.target.value}))}/></Field>
-              <Field label={t('Employment type','نوع العمل')}><select value={experienceForm.employment_type} onChange={event=>setExperienceForm(current=>({...current,employment_type:event.target.value}))}><option value="">{t('Choose','اختر')}</option>{['Full-time','Part-time','Contract','Remote','Hybrid','On-site','Volunteer'].map(value=><option key={value}>{value}</option>)}</select></Field>
+              <Field label={t('Employment type','نوع العمل')}><GlassSelect value={experienceForm.employment_type} onChange={event=>setExperienceForm(current=>({...current,employment_type:event.target.value}))}><option value="">{t('Choose','اختر')}</option>{['Full-time','Part-time','Contract','Remote','Hybrid','On-site','Volunteer'].map(value=><option key={value}>{value}</option>)}</GlassSelect></Field>
               <Field label={t('Start date','تاريخ البداية')}><input type="date" value={experienceForm.start_date||''} onChange={event=>setExperienceForm(current=>({...current,start_date:event.target.value}))}/></Field>
               <Field label={t('End date','تاريخ النهاية')}><input type="date" value={experienceForm.end_date||''} disabled={experienceForm.is_current} onChange={event=>setExperienceForm(current=>({...current,end_date:event.target.value}))}/></Field>
               <Field label={t('Skills used in this experience','المهارات المستخدمة في هذه الخبرة')} className="pb-field-wide"><ChipPicker options={collections.skills.map(item=>item.skill_name)} values={safeArray(experienceForm.skills_used)} onChange={value=>setExperienceForm(current=>({...current,skills_used:value}))} ar={ar} t={t} allowCustom/></Field>
@@ -1131,7 +1106,7 @@ export default function ProfileBuilder({ db, user, profile, onProfileUpdate, onC
             <div className="pb-card-heading"><div><h3>{t('Discover skills','اكتشف المهارات')}</h3><p>{t('Search the catalog, explore related suggestions, or add a skill that is not listed.','ابحث في قائمة المهارات، واستكشف الاقتراحات المرتبطة، أو أضف مهارة غير موجودة.')}</p></div></div>
             <div className="pb-skill-search">
               <Field label={t('Search skills','ابحث عن مهارة')}><input type="search" value={skillQuery} onChange={event=>setSkillQuery(event.target.value)} placeholder={t('e.g. Computer Science, Python, Data Analysis…','مثال: علوم الحاسب، Python، تحليل البيانات…')} autoComplete="off"/></Field>
-              <Field label={t('Proficiency','مستوى الإتقان')}><select value={skillForm.proficiency} onChange={event=>setSkillForm(current=>({...current,proficiency:event.target.value}))}>{taxonomy.proficiency.map(item=><option key={item.value} value={item.value}>{item[ar?'ar':'en']}</option>)}</select></Field>
+              <Field label={t('Proficiency','مستوى الإتقان')}><GlassSelect value={skillForm.proficiency} onChange={event=>setSkillForm(current=>({...current,proficiency:event.target.value}))}>{taxonomy.proficiency.map(item=><option key={item.value} value={item.value}>{item[ar?'ar':'en']}</option>)}</GlassSelect></Field>
             </div>
             {skillSearchLoading&&<p className="pb-skill-no-results">{t('Searching the skill catalogue…','جاري البحث في قاموس المهارات…')}</p>}
             {skillSearchError&&<p className="pb-skill-no-results" role="status">{skillSearchError}</p>}
@@ -1187,9 +1162,9 @@ export default function ProfileBuilder({ db, user, profile, onProfileUpdate, onC
             {collections.languages.length?<div className="pb-language-list">{collections.languages.map(item=><div className="pb-language-row" key={item.id}><strong>{item.language_name}</strong><span>{labelOption(taxonomy.languageProficiency,item.proficiency)}</span><button type="button" onClick={()=>deleteCollection('profile_languages',item.id,'languages')}>{t('Remove','إزالة')}</button></div>)}</div>:<EmptyState title={t('Add your languages','أضف اللغات التي تتقنها')} description={t('Language information can help identify opportunities with language requirements.','معلومات اللغات تساعد في تحديد الفرص التي تتطلب مستوى لغويًا معينًا.')}/>}
           </section>
           <section className="pb-card"><div className="pb-card-heading"><div><h3>{t('Add a language','إضافة لغة')}</h3></div></div><form className="pb-form-grid" onSubmit={event=>{event.preventDefault();saveCollection('profile_languages',{language_name:languageForm.language_name==='Other'?languageForm.language_other.trim():languageForm.language_name,proficiency:languageForm.proficiency},'','languages')}}>
-            <Field label={t('Language','اللغة')}><select required value={languageForm.language_name} onChange={event=>setLanguageForm(current=>({...current,language_name:event.target.value}))}><option value="">{t('Choose language','اختر اللغة')}</option>{languageOptions.map(value=><option key={value}>{value}</option>)}</select></Field>
+            <Field label={t('Language','اللغة')}><GlassSelect required value={languageForm.language_name} onChange={event=>setLanguageForm(current=>({...current,language_name:event.target.value}))}><option value="">{t('Choose language','اختر اللغة')}</option>{languageOptions.map(value=><option key={value}>{value}</option>)}</GlassSelect></Field>
             {languageForm.language_name==='Other'&&<Field label={t('Specify language','حدد اللغة')}><input required value={languageForm.language_other} onChange={event=>setLanguageForm(current=>({...current,language_other:event.target.value}))} placeholder={t('Write the language name','اكتب اسم اللغة')}/></Field>}
-            <Field label={t('Proficiency','مستوى الإتقان')}><select value={languageForm.proficiency} onChange={event=>setLanguageForm(current=>({...current,proficiency:event.target.value}))}>{taxonomy.languageProficiency.map(item=><option key={item.value} value={item.value}>{item[ar?'ar':'en']}</option>)}</select></Field>
+            <Field label={t('Proficiency','مستوى الإتقان')}><GlassSelect value={languageForm.proficiency} onChange={event=>setLanguageForm(current=>({...current,proficiency:event.target.value}))}>{taxonomy.languageProficiency.map(item=><option key={item.value} value={item.value}>{item[ar?'ar':'en']}</option>)}</GlassSelect></Field>
             <div className="pb-form-actions"><button className="pb-button" disabled={saving||!languageForm.language_name}>{t('Add language','إضافة اللغة')}</button></div>
           </form></section>
         </>}
@@ -1220,7 +1195,7 @@ export default function ProfileBuilder({ db, user, profile, onProfileUpdate, onC
           </section>
           {availabilityAvailable&&<section className="pb-card"><div className="pb-card-heading"><div><h3>{availabilityEditId?t('Edit time window','تعديل فترة التفرغ'):t('Add time window','إضافة فترة تفرغ')}</h3><p>{t('You can add multiple time windows for the same day.','يمكنك إضافة أكثر من فترة زمنية لليوم نفسه.')}</p></div></div>
             <form className="pb-form-grid" onSubmit={event=>{event.preventDefault();if(!availabilityForm.start_time||!availabilityForm.end_time||availabilityForm.end_time<=availabilityForm.start_time){setMessage(t('End time must be later than start time','يجب أن يكون وقت النهاية بعد وقت البداية'));return;}return saveCollection('profile_availability',{day_of_week:Number(availabilityForm.day_of_week),start_time:availabilityForm.start_time,end_time:availabilityForm.end_time,timezone:availabilityForm.timezone||'UTC'},availabilityEditId,'availability')}}>
-              <Field label={t('Day of week','اليوم')}><select value={availabilityForm.day_of_week} onChange={event=>setAvailabilityForm(current=>({...current,day_of_week:event.target.value}))}>{[['0','Sunday','الأحد'],['1','Monday','الإثنين'],['2','Tuesday','الثلاثاء'],['3','Wednesday','الأربعاء'],['4','Thursday','الخميس'],['5','Friday','الجمعة'],['6','Saturday','السبت']].map(([value,en,arLabel])=><option key={value} value={value}>{t(en,arLabel)}</option>)}</select></Field>
+              <Field label={t('Day of week','اليوم')}><GlassSelect value={availabilityForm.day_of_week} onChange={event=>setAvailabilityForm(current=>({...current,day_of_week:event.target.value}))}>{[['0','Sunday','الأحد'],['1','Monday','الإثنين'],['2','Tuesday','الثلاثاء'],['3','Wednesday','الأربعاء'],['4','Thursday','الخميس'],['5','Friday','الجمعة'],['6','Saturday','السبت']].map(([value,en,arLabel])=><option key={value} value={value}>{t(en,arLabel)}</option>)}</GlassSelect></Field>
               <Field label={t('Start time','وقت البداية')}><input required type="time" value={availabilityForm.start_time} onChange={event=>setAvailabilityForm(current=>({...current,start_time:event.target.value}))}/></Field>
               <Field label={t('End time','وقت النهاية')}><input required type="time" value={availabilityForm.end_time} onChange={event=>setAvailabilityForm(current=>({...current,end_time:event.target.value}))}/></Field>
               <Field label={t('Time zone (IANA)','المنطقة الزمنية')}><input required maxLength={80} value={availabilityForm.timezone} onChange={event=>setAvailabilityForm(current=>({...current,timezone:event.target.value}))}/></Field>
@@ -1232,7 +1207,7 @@ export default function ProfileBuilder({ db, user, profile, onProfileUpdate, onC
           <div className="pb-preference-group"><h4>{t('Opportunity types','أنواع الفرص')}</h4><ChipPicker options={taxonomy.opportunityTypes} values={draft.target_opportunity_types} onChange={value=>updateDraft('target_opportunity_types',value)} ar={ar} t={t}/></div>
           <div className="pb-preference-group"><h4>{t('Areas of interest','مجالات الاهتمام')}</h4><ChipPicker options={taxonomy.interestAreas} values={draft.interest_areas} onChange={value=>updateDraft('interest_areas',value)} ar={ar} t={t} allowCustom/></div>
           <div className="pb-preference-group"><h4>{t('Target roles / Job titles','الوظائف والمسميات المستهدفة')}</h4><ChipPicker options={taxonomy.targetRoles} values={draft.target_roles} onChange={value=>updateDraft('target_roles',value)} ar={ar} t={t} allowCustom/></div>
-          <div className="pb-preference-group"><h4>{t('Target countries','الدول المستهدفة')}</h4><div className="pb-chip-list">{safeArray(draft.target_countries).map(code=><span className="pb-chip" key={code}>{displayCountry(code)}<button type="button" onClick={()=>toggleValue('target_countries',code)}>×</button></span>)}</div><select value="" onChange={event=>toggleValue('target_countries',event.target.value)}><option value="">{t('Add a country…','أضف دولة…')}</option>{countries.filter(item=>!safeArray(draft.target_countries).includes(item.code)).map(item=><option key={item.code} value={item.code}>{item[ar?'name_ar':'name_en']}</option>)}</select></div>
+          <div className="pb-preference-group"><h4>{t('Target countries','الدول المستهدفة')}</h4><div className="pb-chip-list">{safeArray(draft.target_countries).map(code=><span className="pb-chip" key={code}>{displayCountry(code)}<button type="button" onClick={()=>toggleValue('target_countries',code)}>×</button></span>)}</div><GlassSelect value="" onChange={event=>toggleValue('target_countries',event.target.value)}><option value="">{t('Add a country…','أضف دولة…')}</option>{countries.filter(item=>!safeArray(draft.target_countries).includes(item.code)).map(item=><option key={item.code} value={item.code}>{item[ar?'name_ar':'name_en']}</option>)}</GlassSelect></div>
           <div className="pb-preference-group"><h4>{t('Preferred work modes','أنماط العمل المفضلة')}</h4><div className="pb-option-grid">{taxonomy.workModes.map(value=><label className="pb-check" key={value}><input type="checkbox" checked={safeArray(draft.preferred_work_modes).includes(value)} onChange={()=>toggleValue('preferred_work_modes',value)}/><span>{value}</span></label>)}</div></div>
           <div className="pb-card-footer"><span>{t('These preferences help rank recommendations; they do not determine eligibility.','تساعد هذه التفضيلات في ترتيب الترشيحات ولا تحدد الأهلية.')}</span><button className="pb-button" onClick={savePreferences} disabled={saving}>{t('Save preferences','حفظ التفضيلات')}</button></div>
         </section>}
@@ -1319,10 +1294,10 @@ export default function ProfileBuilder({ db, user, profile, onProfileUpdate, onC
 
     {suggestionForm&&<div className="pb-modal-backdrop" role="presentation" onMouseDown={event=>{if(event.target===event.currentTarget)setSuggestionForm(null)}}><section className="pb-modal" role="dialog" aria-modal="true" aria-labelledby="pb-suggestion-title"><div className="pb-modal-heading"><div><h3 id="pb-suggestion-title">{t('Suggest an institution','اقتراح مؤسسة تعليمية')}</h3><p>{t('Your suggestion will be reviewed before it appears in the directory.','سيتم مراجعة اقتراحك قبل ظهوره في الدليل.')}</p></div><button type="button" onClick={()=>setSuggestionForm(null)}>×</button></div><div className="pb-form-grid">
       <Field label={t('Institution name','اسم المؤسسة')} className="pb-field-wide"><input required value={suggestionForm.name} onChange={event=>setSuggestionForm(current=>({...current,name:event.target.value}))}/></Field>
-      <Field label={t('Country','الدولة')}><select value={suggestionForm.country_code} onChange={event=>setSuggestionForm(current=>({...current,country_code:event.target.value}))}>{countries.map(item=><option key={item.code} value={item.code}>{item[ar?'name_ar':'name_en']}</option>)}</select></Field>
+      <Field label={t('Country','الدولة')}><GlassSelect value={suggestionForm.country_code} onChange={event=>setSuggestionForm(current=>({...current,country_code:event.target.value}))}>{countries.map(item=><option key={item.code} value={item.code}>{item[ar?'name_ar':'name_en']}</option>)}</GlassSelect></Field>
       <Field label={t('City','المدينة')}><input value={suggestionForm.city} onChange={event=>setSuggestionForm(current=>({...current,city:event.target.value}))}/></Field>
-      <Field label={t('Institution type','نوع المؤسسة')}><select value={suggestionForm.institution_type} onChange={event=>setSuggestionForm(current=>({...current,institution_type:event.target.value}))}>{[['university','University','جامعة'],['college','College','كلية'],['institute','Institute','معهد'],['academy','Academy','أكاديمية'],['technical','Technical institution','مؤسسة تكنولوجية'],['other','Other','أخرى']].map(([value,en,arLabel])=><option key={value} value={value}>{t(en,arLabel)}</option>)}</select></Field>
-      <Field label={t('Ownership','الملكية')}><select value={suggestionForm.ownership} onChange={event=>setSuggestionForm(current=>({...current,ownership:event.target.value}))}>{[['unknown','Not sure','غير محدد'],['public','Government / Public','حكومية'],['private','Private','خاصة'],['national','National / Non-profit','أهلية'],['international','International','دولية'],['government_supervised','Government supervised','تحت إشراف حكومي'],['military','Military','عسكرية']].map(([value,en,arLabel])=><option key={value} value={value}>{t(en,arLabel)}</option>)}</select></Field>
+      <Field label={t('Institution type','نوع المؤسسة')}><GlassSelect value={suggestionForm.institution_type} onChange={event=>setSuggestionForm(current=>({...current,institution_type:event.target.value}))}>{[['university','University','جامعة'],['college','College','كلية'],['institute','Institute','معهد'],['academy','Academy','أكاديمية'],['technical','Technical institution','مؤسسة تكنولوجية'],['other','Other','أخرى']].map(([value,en,arLabel])=><option key={value} value={value}>{t(en,arLabel)}</option>)}</GlassSelect></Field>
+      <Field label={t('Ownership','الملكية')}><GlassSelect value={suggestionForm.ownership} onChange={event=>setSuggestionForm(current=>({...current,ownership:event.target.value}))}>{[['unknown','Not sure','غير محدد'],['public','Government / Public','حكومية'],['private','Private','خاصة'],['national','National / Non-profit','أهلية'],['international','International','دولية'],['government_supervised','Government supervised','تحت إشراف حكومي'],['military','Military','عسكرية']].map(([value,en,arLabel])=><option key={value} value={value}>{t(en,arLabel)}</option>)}</GlassSelect></Field>
       <Field label={t('Official website','الموقع الرسمي')} className="pb-field-wide"><input value={suggestionForm.website} onChange={event=>setSuggestionForm(current=>({...current,website:event.target.value}))} placeholder="https://"/></Field>
       <Field label={t('Additional information','معلومات إضافية')} className="pb-field-wide"><textarea rows="3" value={suggestionForm.notes} onChange={event=>setSuggestionForm(current=>({...current,notes:event.target.value}))}/></Field>
     </div><div className="pb-form-actions"><button type="button" className="pb-button pb-button-ghost" onClick={()=>setSuggestionForm(null)}>{t('Cancel','إلغاء')}</button><button type="button" className="pb-button" disabled={suggestionSaving||!suggestionForm.name.trim()} onClick={suggestInstitution}>{suggestionSaving?t('Sending…','جاري الإرسال…'):t('Send for review','إرسال للمراجعة')}</button></div></section></div>}

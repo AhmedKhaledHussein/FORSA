@@ -1,5 +1,6 @@
 import {useEffect, useId, useRef, useState} from 'react';
 import {AdminIcon, activityActionLabel} from './admin-console';
+import {GlassSelect} from './glass-menu';
 
 const groups = [
   ['basics', 'briefcase', 'Basic information', 'المعلومات الأساسية', 'Title, organization and location', 'عنوان الفرصة والجهة والموقع'],
@@ -127,7 +128,7 @@ export default function OpportunityEditor({
 
   function catalogLink(name, kind, fieldName, label) {
     return <label>{label}
-      <select name={name} value={draft[name] || ''} onChange={event => {
+      <GlassSelect name={name} value={draft[name] || ''} onChange={event => {
         const selected = catalog.find(item => item.id === event.target.value);
         D({...draft, [name]: selected?.id ?? null, ...(selected && fieldName ? {[fieldName]: selected.name} : {})});
         if (kind === 'source') CF(false);
@@ -135,7 +136,7 @@ export default function OpportunityEditor({
         <option value="">{t('Not linked', 'غير مرتبط')}</option>
         {catalog.filter(item => item.kind === kind && (item.enabled || item.id === draft[name])).map(item =>
           <option key={item.id} value={item.id}>{item.name}</option>)}
-      </select>
+      </GlassSelect>
     </label>;
   }
 
@@ -155,10 +156,10 @@ export default function OpportunityEditor({
       {field('official_url', t('Official HTTPS URL', 'الرابط الرسمي'), {type: 'url', icon: 'external', placeholder: 'https://'})}
     </>,
     eligibility: <>
-      <label>{t('Category', 'النوع')}<select name="category" value={draft.category}
+      <label>{t('Category', 'النوع')}<GlassSelect name="category" value={draft.category}
         onChange={event => D({...draft, category: event.target.value})}>
         {categoryOptions.map(category => <option key={category} value={category}>{cat(category)}</option>)}
-      </select></label>
+      </GlassSelect></label>
       {eligibilityFields.map(([name, kind, label]) => <div className="editor-field" key={name}>
         {field(name, label, {list: formID + name})}
         <datalist id={formID + name}>{catalogOptions(kind).map(option =>
@@ -175,9 +176,9 @@ export default function OpportunityEditor({
     </>,
     schedule: <>
       {field('deadline_at', t('Deadline (local time)', 'الموعد بتوقيتك المحلي'), {type: 'datetime-local'})}
-      <label>{t('Status', 'الحالة')}<select value={draft.status} onChange={event => D({...draft, status: event.target.value})}>
+      <label>{t('Status', 'الحالة')}<GlassSelect value={draft.status} onChange={event => D({...draft, status: event.target.value})}>
         {statusOptions.map(status => <option key={status} value={status}>{statusLabel(status)}</option>)}
-      </select></label>
+      </GlassSelect></label>
     </>,
     description: <>
       <label className="wide">{t('Summary', 'الملخص')} <span className="editor-required" aria-hidden="true">*</span>
@@ -188,8 +189,8 @@ export default function OpportunityEditor({
       </label>
       {field('share_image_url', t('Share preview image URL (optional)', 'رابط صورة المعاينة (اختياري)'), {type: 'url'})}
       {(draft.category === 'event' || draft.category === 'course') && <>
-        <label>{t('Attendance price', 'رسوم الحضور')}<select name="course_price_status" value={draft.course_price_status || 'unknown'} onChange={event => D({...draft, course_price_status: event.target.value, course_price_amount: event.target.value === 'paid' ? draft.course_price_amount : ''})}><option value="free">{t('Free','مجاني')}</option><option value="paid">{t('Paid','مدفوع')}</option><option value="unknown">{t('Not announced','غير معلن')}</option></select></label>
-        {draft.course_price_status === 'paid' && <>{field('course_price_amount', t('Price amount', 'السعر'), {type: 'number', min: 0})}<label>{t('Currency','العملة')}<select name="course_price_currency" value={draft.course_price_currency || 'EGP'} onChange={event => D({...draft, course_price_currency:event.target.value})}>{['EGP','USD','EUR','GBP','SAR','AED'].map(currency=><option key={currency} value={currency}>{currency}</option>)}</select></label></>}
+        <label>{t('Attendance price', 'رسوم الحضور')}<GlassSelect name="course_price_status" value={draft.course_price_status || 'unknown'} onChange={event => D({...draft, course_price_status: event.target.value, course_price_amount: event.target.value === 'paid' ? draft.course_price_amount : ''})}><option value="free">{t('Free','مجاني')}</option><option value="paid">{t('Paid','مدفوع')}</option><option value="unknown">{t('Not announced','غير معلن')}</option></GlassSelect></label>
+        {draft.course_price_status === 'paid' && <>{field('course_price_amount', t('Price amount', 'السعر'), {type: 'number', min: 0})}<label>{t('Currency','العملة')}<GlassSelect name="course_price_currency" value={draft.course_price_currency || 'EGP'} onChange={event => D({...draft, course_price_currency:event.target.value})}>{['EGP','USD','EUR','GBP','SAR','AED'].map(currency=><option key={currency} value={currency}>{currency}</option>)}</GlassSelect></label></>}
       </>}
     </>,
   };
@@ -238,7 +239,7 @@ export default function OpportunityEditor({
       <section className="admin-card editor-audit">
         <div className="editor-audit-head"><div><h2><AdminIcon name="history" size={19}/>{t('Opportunity activity', 'سجلات الفرص')}</h2><p>{t('Recorded changes for this opportunity only.', 'تغييرات هذه الفرصة المسجلة فعليًا في قاعدة البيانات.')}</p></div>
           {editing && canAudit && <span>{t('Latest 100 records', 'أحدث 100 سجل كحد أقصى')}</span>}</div>
-        {editing && canAudit && <div className="editor-audit-tools"><label><AdminIcon name="search" size={16}/><input type="search" value={auditSearch} onChange={event => setAuditSearch(event.target.value)} placeholder={t('Search activity…', 'البحث في السجلات…')} aria-label={t('Search activity', 'البحث في السجلات')}/></label><select value={auditFilter} onChange={event => setAuditFilter(event.target.value)} aria-label={t('Filter actions', 'تصفية العمليات')}><option value="all">{t('All actions', 'كل العمليات')}</option>{[...new Set((audit?.rows || []).map(row => row.action))].map(action => <option key={action} value={action}>{actionLabel(action)}</option>)}</select></div>}
+        {editing && canAudit && <div className="editor-audit-tools"><label><AdminIcon name="search" size={16}/><input type="search" value={auditSearch} onChange={event => setAuditSearch(event.target.value)} placeholder={t('Search activity…', 'البحث في السجلات…')} aria-label={t('Search activity', 'البحث في السجلات')}/></label><GlassSelect value={auditFilter} onChange={event => setAuditFilter(event.target.value)} aria-label={t('Filter actions', 'تصفية العمليات')}><option value="all">{t('All actions', 'كل العمليات')}</option>{[...new Set((audit?.rows || []).map(row => row.action))].map(action => <option key={action} value={action}>{actionLabel(action)}</option>)}</GlassSelect></div>}
         {!editing ? <p className="editor-audit-empty">{t('Activity will appear after the opportunity is saved.', 'سيظهر سجل العمليات بعد حفظ الفرصة.')}</p>
           : !canAudit ? <p className="editor-audit-empty">{t('Activity requires audit permission.', 'عرض السجل يتطلب صلاحية التدقيق.')}</p>
           : !audit ? <p className="editor-audit-empty" role="status">{t('Loading activity…', 'جارٍ تحميل السجل…')}</p>

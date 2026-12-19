@@ -447,15 +447,14 @@ html[data-theme] .admin-shell[data-sidebar-collapsed=true] .workspace-sidebar .a
 /* Header — quick actions + glow */
 html[data-theme=dark] .admin-shell .forsa-admin-navbar-v3{background:radial-gradient(60% 140% at 70% 0%,#3b1d7a55,transparent 70%),var(--admin-sidebar)}
 .admin-quick-actions{position:relative;flex:none}
-.admin-quick-actions summary{list-style:none;display:inline-flex;align-items:center;gap:7px;height:38px;padding:0 14px;border:1px solid color-mix(in srgb,var(--admin-violet) 55%,transparent);border-radius:10px;background:color-mix(in srgb,var(--admin-violet) 14%,transparent);color:var(--admin-text);font-size:12.5px;font-weight:700;cursor:pointer;white-space:nowrap}
-.admin-quick-actions summary::-webkit-details-marker{display:none}
-.admin-quick-actions summary svg{color:var(--admin-violet)}
-.admin-quick-actions[open] summary{background:color-mix(in srgb,var(--admin-violet) 24%,transparent)}
+.admin-quick-actions .admin-quick-trigger{list-style:none;display:inline-flex;align-items:center;gap:7px;height:38px;padding:0 14px;border:1px solid color-mix(in srgb,var(--admin-violet) 55%,transparent);border-radius:10px;background:color-mix(in srgb,var(--admin-violet) 14%,transparent);color:var(--admin-text);font-size:12.5px;font-weight:700;cursor:pointer;white-space:nowrap}
+.admin-quick-actions .admin-quick-trigger svg{color:var(--admin-violet)}
+.admin-quick-actions .admin-quick-trigger[aria-expanded=true]{background:color-mix(in srgb,var(--admin-violet) 24%,transparent)}
 .admin-quick-menu{position:absolute;top:calc(100% + 8px);inset-inline-start:0;min-width:210px;display:grid;gap:2px;padding:6px;border:1px solid var(--admin-border);border-radius:12px;background:var(--admin-card);box-shadow:0 16px 40px #0006;z-index:70}
 html[data-theme] .admin-quick-menu button{display:flex;align-items:center;gap:9px;width:100%;min-height:36px;padding:7px 10px;border:0;border-radius:8px;background:transparent;color:var(--admin-text);font:inherit;font-size:12.5px;text-align:start;box-shadow:none}
 html[data-theme] .admin-quick-menu button:hover,html[data-theme] .admin-quick-menu button:focus-visible{background:var(--admin-hover)}
 .admin-quick-menu button svg{color:var(--admin-violet)}
-@media(max-width:1100px){.admin-quick-actions summary span{display:none}}
+@media(max-width:1100px){.admin-quick-actions .admin-quick-trigger span{display:none}}
 
 /* Analytics v4 — reference image 2 */
 .admin-shell .admin-analytics-page .analytics-metric{flex-direction:row;justify-content:flex-start;gap:12px;align-items:flex-start}
@@ -612,8 +611,8 @@ html[dir=ltr] .workspace-shell.admin-shell:has(.admin-analytics-page) main{paddi
 html[dir=rtl] .admin-shell .admin-analytics-page .analytics-breadcrumb svg{transform:rotate(180deg)}
 
 /* Pixel composition of the supplied 1672px analytics reference. */
-.admin-shell:has(.admin-analytics-page) .admin-quick-actions summary{height:36px;padding:0 13px;border-radius:18px;border-color:#9454e7;background:linear-gradient(120deg,#52258c,#7633bc);font-size:11px;box-shadow:0 3px 14px #7f34d93d}
-.admin-shell:has(.admin-analytics-page) .admin-quick-actions summary svg{color:#f5eaff}
+.admin-shell:has(.admin-analytics-page) .admin-quick-actions .admin-quick-trigger{height:36px;padding:0 13px;border-radius:18px;border-color:#9454e7;background:linear-gradient(120deg,#52258c,#7633bc);font-size:11px;box-shadow:0 3px 14px #7f34d93d}
+.admin-shell:has(.admin-analytics-page) .admin-quick-actions .admin-quick-trigger svg{color:#f5eaff}
 .admin-shell .admin-analytics-page .analytics-periods{order:0}
 .admin-shell .admin-analytics-page .analytics-period-label{order:1}
 .admin-shell .admin-analytics-page .analytics-filter-button{order:2}

@@ -2,6 +2,7 @@
 
 import {useEffect,useMemo,useState} from 'react';
 import {AdminIcon} from './admin-icon';
+import {GlassSelect} from './glass-menu';
 
 const statusOptions=['pending','approved','rejected'];
 
@@ -49,7 +50,7 @@ export default function InstitutionSuggestions({db,user,t}) {
     <div className="admin-page-heading"><span className="admin-heading-icon"><AdminIcon name="building" size={20}/></span><div><span className="admin-eyebrow">DIRECTORY GOVERNANCE</span><h2>{t('Institution suggestions','اقتراحات المؤسسات التعليمية')}</h2><p>{t('Review user-submitted universities, institutes and academies before they become searchable.','راجع الجامعات والمعاهد والأكاديميات التي يقترحها المستخدمون قبل إتاحتها في البحث.')}</p></div></div>
     <div className="admin-table-toolbar admin-suggestion-toolbar">
       <input value={search} onChange={event=>setSearch(event.target.value)} placeholder={t('Search name, city or country','ابحث بالاسم أو المدينة أو الدولة')}/>
-      <select value={status} onChange={event=>setStatus(event.target.value)} aria-label={t('Suggestion status','حالة الاقتراح')}>{['pending','approved','rejected','all'].map(value=><option key={value} value={value}>{t(value[0].toUpperCase()+value.slice(1),value==='pending'?'قيد المراجعة':value==='approved'?'معتمد':value==='rejected'?'مرفوض':'الكل')}</option>)}</select>
+      <GlassSelect value={status} onChange={event=>setStatus(event.target.value)} aria-label={t('Suggestion status','حالة الاقتراح')}>{['pending','approved','rejected','all'].map(value=><option key={value} value={value}>{t(value[0].toUpperCase()+value.slice(1),value==='pending'?'قيد المراجعة':value==='approved'?'معتمد':value==='rejected'?'مرفوض':'الكل')}</option>)}</GlassSelect>
     </div>
     {message&&<div className="admin-notice" role="status">{message}</div>}
     {loading?<div className="admin-skeleton"/>:visible.length===0?<div className="admin-empty"><strong>{t('No institution suggestions found','لا توجد اقتراحات مؤسسات')}</strong></div>:<div className="admin-suggestion-list">{visible.map(item=><article className="admin-suggestion-card" key={item.id}>
