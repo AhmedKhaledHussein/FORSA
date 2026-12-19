@@ -285,6 +285,8 @@ export function MobileDock({pwa,t,user,page,adminArea,authArea,hidden,go,browse,
  const [indicator,setIndicator]=useState({x:0,width:0,ready:false,moving:false,settling:false});
  const [dragNearId,setDragNearId]=useState(null);
  const [compact,setCompact]=useState(false);
+ const [rtl,setRtl]=useState(false);
+ useEffect(()=>{setRtl(document.documentElement.dir==='rtl')},[]);
  const dragRef=useRef({pointerId:null,startX:0,startY:0,lastId:null,moved:false,dragging:false,suppressClick:false,width:0});
  useEffect(()=>()=>{if(dragSettleTimerRef.current)window.clearTimeout(dragSettleTimerRef.current)},[]);
  const banner=pwa.mobile&&!pwa.installed&&!pwa.dismissed&&(pwa.canPrompt||pwa.ios)&&!authArea&&!adminArea&&!pwa.help;
@@ -501,7 +503,7 @@ export function MobileDock({pwa,t,user,page,adminArea,authArea,hidden,go,browse,
    aria-label={t('Mobile navigation','التنقل على الهاتف')}
    value={activeId}
    onValueChange={open}
-   items={items.map(([id,icon,label])=>({value:id,label,icon:<MobileDockGlyph name={icon} active={activeId===id}/> }))}
+   items={(rtl?[...items].reverse():items).map(([id,icon,label])=>({value:id,label,icon:<MobileDockGlyph name={icon} active={activeId===id}/> }))}
   />}
  </div>
 }
