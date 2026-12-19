@@ -110,5 +110,5 @@ test('mobile dock uses the Glisse Liquid Glass TabBar with accessible navigation
   assert.ok(dock.includes('items={items.map'));
   assert.ok(pwaStyles.includes('env(safe-area-inset-bottom)'));
   assert.ok(pwaStyles.includes('prefers-reduced-transparency:reduce'));
-  assert.ok(pwaStyles.includes('forsa-liquid-tabbar'));
+  assert.ok(heroStyles.includes('forsa-liquid-tabbar'));
 });
