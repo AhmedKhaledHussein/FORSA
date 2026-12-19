@@ -519,3 +519,9 @@ html[data-theme=light] .home-layout .matching-action-secondary{background:rgba(2
 .home-layout .op-institution-mark>img{position:absolute;inset:0;width:100%;height:100%;padding:4px;object-fit:contain;border-radius:50%;background:#fff}
 .home-layout .op-institution-name{display:-webkit-box;min-width:0;overflow:hidden;-webkit-box-orient:vertical;-webkit-line-clamp:1;font-weight:650;color:var(--fg)}
 .home-layout .op-image-card .op-institution{margin-top:11px}
+
+
+.home-layout .course-price{display:inline-flex;align-items:center;width:max-content;max-width:100%;margin:7px 0 2px;padding:5px 10px;border:1px solid var(--line);border-radius:999px;background:var(--surface-2);color:var(--fg);font-size:12px;font-weight:750;line-height:1.25}
+.home-layout .course-price--free{border-color:color-mix(in srgb,#16a34a 32%,var(--line));background:color-mix(in srgb,#16a34a 9%,var(--surface));color:var(--success,#15803d)}
+.home-layout .course-price--paid{border-color:color-mix(in srgb,var(--accent) 35%,var(--line));color:var(--accent)}
+.home-layout .opportunity-category-shelf .section-heading{margin-bottom:14px}
