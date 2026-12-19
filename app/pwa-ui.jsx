@@ -2,6 +2,7 @@
 import {useEffect,useRef,useState} from 'react';
 import {createPortal} from 'react-dom';
 import {Icon} from './navigation-ui';
+import {TabBar} from 'glisse';
 import {detectInstalled,normalizeAppVersion} from '../lib/pwa.mjs';
 import {RELEASE_BUILD,RELEASE_VERSION} from '../lib/release.mjs';
 
@@ -495,9 +496,12 @@ export function MobileDock({pwa,t,user,page,adminArea,authArea,hidden,go,browse,
  const onDockClick=id=>{if(dragRef.current.suppressClick){dragRef.current.suppressClick=false;return;}open(id);};
  return <div className="mobile-dock" ref={ref}>
   {banner&&<section className="install-banner"><img src="/pwa/icon-dark-192.png" alt="FORSA"/><div><strong>{t('Stay closer to your next opportunity.','خليك أقرب لفرصتك')}</strong><small>{t('Install FORSA for quicker access.','ثبّت فرصة للوصول السريع إلى فرصك.')}</small><button className="install-action" onClick={pwa.install}><Icon name="download" size={16}/><span>{t('Install app','تثبيت التطبيق')}</span></button></div><button className="ghost pwa-close" aria-label={t('Dismiss','إغلاق')} onClick={pwa.dismiss}>×</button></section>}
-  {!adminArea&&<nav ref={navRef} className="mobile-nav" data-compact={compact?'true':'false'} aria-label={t('Mobile navigation','التنقل على الهاتف')} onPointerDown={onDockPointerDown} onPointerMove={onDockPointerMove} onPointerUp={onDockPointerUp} onPointerCancel={onDockPointerCancel}>
-   <span ref={indicatorRef} className="mobile-nav-indicator" aria-hidden="true" data-ready={indicator.ready?'true':'false'} data-moving={indicator.moving?'true':'false'} data-dragging="false" data-settling={indicator.settling?'true':'false'} style={{left:indicator.x+'px',width:indicator.width+'px'}}/>
-   {items.map(([id,icon,label])=>{const active=activeId===id,near=dragNearId===id;return <button type="button" key={id} className={'ghost mobile-nav-item '+(active?'mobile-active ':'')+(near?'mobile-drag-near':'')} data-nav-id={id} data-nav-active={active?'true':'false'} aria-label={label} title={label} aria-current={active?'page':undefined} onClick={()=>onDockClick(id)}><span className="mobile-nav-icon"><MobileDockGlyph name={icon} active={active}/></span><span className="sr-only">{label}</span></button>})}
-  </nav>}
+  {!adminArea&&<TabBar
+   className="forsa-liquid-tabbar"
+   aria-label={t('Mobile navigation','التنقل على الهاتف')}
+   value={activeId}
+   onValueChange={open}
+   items={items.map(([id,icon,label])=>({value:id,label,icon:<MobileDockGlyph name={icon} active={activeId===id}/> }))}
+  />}}
  </div>
 }
