@@ -498,12 +498,40 @@ export function MobileDock({pwa,t,user,page,adminArea,authArea,hidden,go,browse,
  const onDockClick=id=>{if(dragRef.current.suppressClick){dragRef.current.suppressClick=false;return;}open(id);};
  return <div className="mobile-dock" ref={ref}>
   {banner&&<section className="install-banner"><img src="/pwa/icon-dark-192.png" alt="FORSA"/><div><strong>{t('Stay closer to your next opportunity.','خليك أقرب لفرصتك')}</strong><small>{t('Install FORSA for quicker access.','ثبّت فرصة للوصول السريع إلى فرصك.')}</small><button className="install-action" onClick={pwa.install}><Icon name="download" size={16}/><span>{t('Install app','تثبيت التطبيق')}</span></button></div><button className="ghost pwa-close" aria-label={t('Dismiss','إغلاق')} onClick={pwa.dismiss}>×</button></section>}
-  {!adminArea&&<TabBar
-   className="forsa-liquid-tabbar"
+  {!adminArea&&<nav
+   ref={navRef}
+   className="mobile-nav"
+   data-compact={compact?'true':'false'}
    aria-label={t('Mobile navigation','التنقل على الهاتف')}
-   value={activeId}
-   onValueChange={open}
-   items={(rtl?[...items].reverse():items).map(([id,icon,label])=>({value:id,label,icon:<MobileDockGlyph name={icon} active={activeId===id}/> }))}
-  />}
+   onPointerDown={onDockPointerDown}
+   onPointerMove={onDockPointerMove}
+   onPointerUp={onDockPointerUp}
+   onPointerCancel={onDockPointerCancel}
+   dir="ltr"
+  >
+   <span
+    ref={indicatorRef}
+    className="mobile-nav-indicator"
+    data-ready={indicator.ready?'true':'false'}
+    data-moving={indicator.moving?'true':'false'}
+    data-dragging={dragRef.current.dragging?'true':'false'}
+    data-settling={indicator.settling?'true':'false'}
+    aria-hidden="true"
+    style={{left:indicator.x+'px',width:indicator.width+'px'}}
+   />
+   {(rtl?[...items].reverse():items).map(([id,icon,label])=><button
+    key={id}
+    type="button"
+    className={'mobile-nav-item'+(activeId===id?' mobile-active':'')+(dragNearId===id?' mobile-drag-near':'')}
+    data-nav-id={id}
+    data-nav-active={activeId===id?'true':'false'}
+    aria-current={activeId===id?'page':undefined}
+    aria-label={label}
+    onClick={()=>onDockClick(id)}
+   >
+    <span className="mobile-nav-icon"><MobileDockGlyph name={icon} active={activeId===id}/></span>
+    <span className="mobile-nav-label">{label}</span>
+   </button>)}
+  </nav>}
  </div>
 }
