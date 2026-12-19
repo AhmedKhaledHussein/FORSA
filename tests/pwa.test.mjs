@@ -98,10 +98,11 @@ test('service worker rejects redirected, private or wrong MIME static assets',()
 test('profile mobile dock keeps the shared glass indicator without a purple icon capsule',()=>{
  const css=read('app/experience.css'),pwa=read('app/pwa.css'),ui=read('app/pwa-ui.jsx');
  assert.ok(!css.includes('.app:has(.pb-mobile-overview) .mobile-nav .mobile-active .mobile-nav-icon'));
- assert.ok(ui.includes("import {TabBar} from 'glisse';"));
- assert.ok(ui.includes('<TabBar'));
- assert.ok(ui.includes('className="forsa-liquid-tabbar"'));
- assert.ok(ui.includes('onValueChange={open}'));
+ assert.ok(ui.includes('className="mobile-nav"'));
+ assert.ok(ui.includes('className="mobile-nav-item"'));
+ assert.ok(ui.includes('className="mobile-nav-indicator"'));
+ assert.ok(ui.includes('onDockClick(id)'));
+ assert.ok(pwa.includes('grid-template-columns:repeat(5,minmax(0,1fr))'));
 });
 test('release display version is semantic while the unique build ID stays separate',()=>{
  const generator=read('scripts/generate-pwa-assets.mjs'),worker=read('scripts/service-worker.template.js'),config=read('next.config.mjs'),profile=read('app/profile-builder.jsx'),ui=read('app/pwa-ui.jsx');
