@@ -6,6 +6,7 @@ const read = path => readFileSync(new URL(path, import.meta.url), 'utf8');
 const profile = read('../app/profile-builder.jsx');
 const styles = read('../app/experience.css');
 const pwaStyles = read('../app/pwa.css');
+const pwaUi = read('../app/pwa-ui.jsx');
 const icons = read('../app/admin-icon.jsx');
 
 test('mobile profile follows the centered reference hierarchy without replacing the desktop editor', () => {
@@ -54,8 +55,9 @@ test('mobile profile uses SVG icons for all new visual controls', () => {
 test('mobile profile cards support both themes, responsive spacing and the installed-app dock', () => {
   assert.ok(styles.includes('html[data-theme=dark] .pb-mobile-overview'));
   assert.ok(styles.includes('html[data-theme=light] .pb-mobile-overview'));
-  assert.ok(pwaStyles.includes('.mobile-nav-indicator{'));
-  assert.ok(pwaStyles.includes('.mobile-nav-item.mobile-active'));
+  assert.ok(pwaUi.includes("import {TabBar} from 'glisse'"));
+  assert.ok(pwaUi.includes('<TabBar'));
+  assert.ok(pwaStyles.includes('.forsa-glisse-tabbar'));
   assert.ok(!styles.includes('.app:has(.pb-mobile-overview) .mobile-nav .mobile-active .mobile-nav-icon'));
   assert.ok(pwaStyles.includes('env(safe-area-inset-bottom)'));
   assert.ok(styles.includes('.pb-ref-group-row'));
@@ -74,8 +76,8 @@ test('mobile profile uses the official FORSA violet palette consistently in both
   assert.ok(profileStyles.includes('--pb-ref-accent:var(--forsa-lightViolet,#9B65FF)'));
   assert.ok(profileStyles.includes('--pb-ref-accent:var(--forsa-violet,#713CFF)'));
   assert.ok(profileStyles.includes('--pb-ref-accent-strong:var(--forsa-primary,#3210E8)'));
-  assert.ok(pwaStyles.includes('--mobile-glass-active-icon:#fff'));
-  assert.ok(pwaStyles.includes('--mobile-glass-active-icon:#713CFF'));
+  assert.ok(pwaUi.includes("'--lg-fill':'#8247ff'"));
+  assert.ok(pwaUi.includes("'--lg-foreground':'#f5f2ff'"));
   assert.ok(!profileStyles.includes('--pb-dock-accent'));
   assert.doesNotMatch(profileStyles, /#76cfdd|#5b36cb|#08272d|#f4bb38|#3bd68c/i);
   assert.doesNotMatch(profile, /tone:'(?:cyan|amber|violet|green|muted)'/);
