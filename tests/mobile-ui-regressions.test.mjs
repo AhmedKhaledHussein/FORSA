@@ -85,32 +85,28 @@ test('mobile profile overview is a vertical profile and editor is a separate vie
 });
 
 
-test('mobile glass dock delegates the selected lens interaction to Glisse TabBar',()=>{
-  assert.ok(dock.includes("import {TabBar} from 'glisse';"));
-  assert.ok(dock.includes('value={activeId}'));
-  assert.ok(dock.includes('onValueChange={open}'));
-  assert.ok(dock.includes('forsa-liquid-tabbar'));
-  assert.ok(heroStyles.includes('forsa-liquid-tabbar'));
-  assert.ok(pwaStyles.includes('env(safe-area-inset-bottom)'));
-});
-
-test('mobile dock uses the Glisse Liquid Glass TabBar with accessible navigation',()=>{
-  assert.ok(dock.includes("import {TabBar} from 'glisse';"));
-  assert.ok(dock.includes('<TabBar'));
-  assert.ok(dock.includes('className="forsa-liquid-tabbar"'));
-  assert.ok(dock.includes('onValueChange={open}'));
-  assert.ok(dock.includes('aria-label={t(\'Mobile navigation\',\'التنقل على الهاتف\')}'));
-  assert.ok(dock.includes('items={(rtl?[...items].reverse():items).map'));
-  assert.ok(pwaStyles.includes('env(safe-area-inset-bottom)'));
-  assert.ok(pwaStyles.includes('prefers-reduced-transparency:reduce'));
-  assert.ok(heroStyles.includes('forsa-liquid-tabbar'));
-});
-
-test('Glisse dock has compact equal-width tabs and Arabic RTL order',()=>{
-  assert.ok(dock.includes("setRtl(document.documentElement.dir==='rtl')"));
+test('mobile glass dock uses five equal fixed slots with a contained selection lens',()=>{
+  assert.ok(dock.includes('<nav'));
+  assert.ok(dock.includes('className="mobile-nav"'));
+  assert.ok(dock.includes('className="mobile-nav-item"'));
+  assert.ok(dock.includes('className="mobile-nav-indicator"'));
+  assert.ok(dock.includes('onDockClick(id)'));
   assert.ok(dock.includes('(rtl?[...items].reverse():items)'));
-  assert.match(heroStyles,/\.home-layout \.forsa-liquid-tabbar\.lg-tab-bar\[data-icons\][\s\S]*--lg-tab-width:clamp\(54px/);
-  assert.match(heroStyles,/\.home-layout \.forsa-liquid-tabbar button\.lg-tab:hover[\s\S]*box-shadow:none!important/);
+  assert.doesNotMatch(dock,/import \{TabBar\} from 'glisse'/);
+  assert.match(pwaStyles,/grid-template-columns:repeat\(5,minmax\(0,1fr\)\)/);
+  assert.match(pwaStyles,/height:72px!important/);
+  assert.match(pwaStyles,/\.mobile-nav-indicator[\s\S]*max-width:calc\(20% - 2px\)/);
+});
+test('mobile dock labels and icons remain inside each equal-width slot',()=>{
+  assert.match(pwaStyles,/\.mobile-nav-item,[\s\S]*width:100%!important/);
+  assert.match(pwaStyles,/\.mobile-nav-label[\s\S]*font-size:10px!important/);
+  assert.match(pwaStyles,/\.mobile-nav-icon svg[\s\S]*width:25px!important/);
+  assert.ok(pwaStyles.includes('env(safe-area-inset-bottom)'));
+});
+test('bookmark and carousel controls use fixed compact dimensions',()=>{
+  assert.match(heroStyles,/\.home-layout \.save-opportunity-button,[\s\S]*width:42px!important/);
+  assert.match(heroStyles,/\.home-layout \.rail-arrow,[\s\S]*width:46px!important/);
+  assert.match(heroStyles,/\.home-layout \.actions>button,[\s\S]*min-height:44px!important/);
 });
 test('mobile public header utilities render as unboxed icons while retaining circular avatar',()=>{
   assert.match(heroStyles,/\.app>header\.public-header \.headerActions>button[\s\S]*border:0!important/);
