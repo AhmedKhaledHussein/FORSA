@@ -886,3 +886,91 @@ html[data-theme="light"] .forsa-liquid-tabbar{
 @media(prefers-reduced-transparency:reduce){
  .forsa-liquid-tabbar{background:var(--surface,#17132a)!important;backdrop-filter:none!important}
 }
+
+
+/* FORSA × Glisse: shared liquid-glass surfaces across public and admin UI. */
+:root{
+ --forsa-glass-bg:rgba(25,20,42,.66);
+ --forsa-glass-bg-strong:rgba(31,25,51,.82);
+ --forsa-glass-border:rgba(205,185,255,.18);
+ --forsa-glass-highlight:rgba(255,255,255,.22);
+ --forsa-glass-shadow:0 14px 38px rgba(0,0,0,.24);
+ --forsa-glass-blur:24px;
+ --forsa-glass-accent:#8754ff;
+}
+html[data-theme="light"]{
+ --forsa-glass-bg:rgba(255,255,255,.68);
+ --forsa-glass-bg-strong:rgba(250,248,255,.88);
+ --forsa-glass-border:rgba(93,68,137,.16);
+ --forsa-glass-highlight:rgba(255,255,255,.82);
+ --forsa-glass-shadow:0 14px 36px rgba(53,35,87,.12);
+ --forsa-glass-blur:22px;
+}
+.home-layout button:not(.lg-button):not(.mobile-nav-item),
+.home-layout a.button,
+.admin-page button:not(.lg-button),
+.admin-shell button:not(.lg-button),
+.nav-trigger{
+ border-color:var(--forsa-glass-border);
+ box-shadow:inset 0 1px 0 var(--forsa-glass-highlight),0 5px 16px rgba(0,0,0,.10);
+ transition:transform .2s ease,background .2s ease,border-color .2s ease,box-shadow .2s ease;
+}
+.home-layout button:not(.lg-button):hover,
+.home-layout a.button:hover,
+.admin-page button:not(.lg-button):hover,
+.admin-shell button:not(.lg-button):hover,
+.nav-trigger:hover{
+ transform:translateY(-1px);
+ border-color:color-mix(in srgb,var(--forsa-glass-accent) 46%,var(--forsa-glass-border));
+ box-shadow:inset 0 1px 0 var(--forsa-glass-highlight),0 8px 22px rgba(0,0,0,.16);
+}
+.hero-search{
+ background:var(--forsa-glass-bg)!important;
+ border:1px solid var(--forsa-glass-border)!important;
+ box-shadow:var(--forsa-glass-shadow),inset 0 1px 0 var(--forsa-glass-highlight)!important;
+ backdrop-filter:blur(var(--forsa-glass-blur)) saturate(165%);
+ -webkit-backdrop-filter:blur(var(--forsa-glass-blur)) saturate(165%);
+}
+.hero-search .lg-input,.hero-search input{
+ background:transparent!important;
+ border:0!important;
+ box-shadow:none!important;
+ color:var(--fg,#f5f2ff)!important;
+}
+.hero-search .lg-button{border-radius:999px!important;min-height:42px!important;padding-inline:22px!important}
+.filters input,.filters select,.admin-header-search,.admin-header-search input,
+.nav-popover,.admin-header-results,.popover-item,
+.dialog.panel,.admin-card,.admin-dashboard-grid .admin-card{
+ background:var(--forsa-glass-bg)!important;
+ border-color:var(--forsa-glass-border)!important;
+ box-shadow:var(--forsa-glass-shadow),inset 0 1px 0 var(--forsa-glass-highlight)!important;
+ backdrop-filter:blur(var(--forsa-glass-blur)) saturate(150%);
+ -webkit-backdrop-filter:blur(var(--forsa-glass-blur)) saturate(150%);
+}
+.op,.panel,.category,.destination-card,.guide-card,.home-cta,.visual-card{
+ border-color:var(--forsa-glass-border)!important;
+ box-shadow:var(--forsa-glass-shadow),inset 0 1px 0 var(--forsa-glass-highlight);
+}
+.op,.panel,.category,.destination-card,.guide-card{
+ background:var(--forsa-glass-bg)!important;
+ backdrop-filter:blur(18px) saturate(140%);
+ -webkit-backdrop-filter:blur(18px) saturate(140%);
+}
+input,select,textarea{
+ border-color:var(--forsa-glass-border);
+}
+input:focus,select:focus,textarea:focus{
+ border-color:color-mix(in srgb,var(--forsa-glass-accent) 70%,white)!important;
+ box-shadow:0 0 0 3px color-mix(in srgb,var(--forsa-glass-accent) 18%,transparent)!important;
+}
+@media(prefers-reduced-transparency:reduce){
+ .hero-search,.filters input,.filters select,.nav-popover,.admin-header-search,
+ .admin-header-results,.dialog.panel,.admin-card,.op,.panel,.category{
+  backdrop-filter:none!important;-webkit-backdrop-filter:none!important;
+  background:var(--surface,#17132a)!important;
+ }
+}
+@media(max-width:650px){
+ .hero-search{padding:5px 6px!important;gap:6px!important}
+ .hero-search .lg-button{padding-inline:14px!important;min-width:68px}
+}
