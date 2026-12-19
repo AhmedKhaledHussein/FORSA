@@ -152,7 +152,7 @@ html[lang="ar"] .forsa-launch-lockup {
   opacity: 0;
   white-space: nowrap;
   text-align: start;
-  font-family: Outfit,sans-serif;
+  font-family: var(--forsa-brand-latin-font),Outfit,sans-serif;
   font-size: 36px;
   font-weight: 700;
   letter-spacing: 2px;
@@ -179,7 +179,7 @@ html[dir="rtl"] .forsa-launch-wordmark {
 
 html[lang="ar"] .forsa-launch-wordmark-ar {
   display: inline;
-  font-family: Tajawal,"Noto Sans Arabic",Tahoma,sans-serif;
+  font-family: var(--forsa-brand-arabic-font),Tajawal,"Noto Sans Arabic",Tahoma,sans-serif;
   font-size: 39px;
   font-weight: 700;
   letter-spacing: normal;
