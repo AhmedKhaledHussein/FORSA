@@ -105,3 +105,14 @@ test('mobile dock uses the Glisse Liquid Glass TabBar with accessible navigation
   assert.ok(pwaStyles.includes('prefers-reduced-transparency:reduce'));
   assert.ok(heroStyles.includes('forsa-liquid-tabbar'));
 });
+
+test('Glisse dock has compact equal-width tabs and Arabic RTL order',()=>{
+  assert.ok(dock.includes("setRtl(document.documentElement.dir==='rtl')"));
+  assert.ok(dock.includes('(rtl?[...items].reverse():items)'));
+  assert.match(heroStyles,/\.home-layout \.forsa-liquid-tabbar\.lg-tab-bar\[data-icons\][\s\S]*--lg-tab-width:clamp\(54px/);
+  assert.match(heroStyles,/\.home-layout \.forsa-liquid-tabbar button\.lg-tab:hover[\s\S]*box-shadow:none!important/);
+});
+test('mobile public header utilities render as unboxed icons while retaining circular avatar',()=>{
+  assert.match(heroStyles,/\.app>header\.public-header \.headerActions>button[\s\S]*border:0!important/);
+  assert.match(heroStyles,/\.app>header\.public-header \.headerActions \.nav-avatar[\s\S]*border-radius:50%!important/);
+});
