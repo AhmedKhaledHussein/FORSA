@@ -101,27 +101,14 @@ test('mobile glass dock supports direct indicator dragging, magnetic targeting a
   assert.ok(pwaStyles.includes('.mobile-nav-item.mobile-drag-near .mobile-nav-icon'));
 });
 
-test('mobile dock is a single translucent glass surface with a moving spring lens and scroll compaction',()=>{
-  assert.ok(dock.includes('mobile-nav-indicator'));
-  assert.ok(dock.includes("data-nav-active={active?'true':'false'}"));
-  assert.ok(dock.includes("data-compact={compact?'true':'false'}"));
-  assert.ok(dock.includes("window.addEventListener('scroll',handleScroll,{passive:true})"));
-  assert.ok(dock.includes('downDistance>=30'));
-  assert.ok(dock.includes('upDistance>=18'));
-  assert.ok(dock.includes('aria-label={label}'));
-  assert.ok(dock.includes('<span className="sr-only">{label}</span>'));
-  assert.ok(pwaStyles.includes('backdrop-filter:blur(14px) saturate(140%)'));
-  assert.ok(pwaStyles.includes('--mobile-glass-background:rgba(17,14,29,.46)'));
-  assert.ok(pwaStyles.includes('--mobile-glass-background:rgba(250,249,253,.52)'));
-  assert.ok(pwaStyles.includes('mobile-nav-indicator{pointer-events:none;filter:none}'));
-  assert.ok(!pwaStyles.includes('filter:drop-shadow(0 0 9px rgba(142,101,255'));
-  assert.ok(pwaStyles.includes('mobile-glass-indicator-stretch'));
-  assert.ok(pwaStyles.includes('transform:scale(.86)'));
-  assert.ok(pwaStyles.includes('.mobile-nav-item.mobile-active .mobile-nav-icon{'));
-  assert.ok(pwaStyles.includes('background:transparent!important;box-shadow:none!important;'));
-  assert.ok(pwaStyles.includes('cubic-bezier(.22,1,.36,1)'));
+test('mobile dock uses the Glisse Liquid Glass TabBar with accessible navigation',()=>{
+  assert.ok(dock.includes("import {TabBar} from 'glisse';"));
+  assert.ok(dock.includes('<TabBar'));
+  assert.ok(dock.includes('className="forsa-liquid-tabbar"'));
+  assert.ok(dock.includes('onValueChange={open}'));
+  assert.ok(dock.includes('aria-label={t(\'Mobile navigation\',\'التنقل على الهاتف\')}'));
+  assert.ok(dock.includes('items={items.map'));
   assert.ok(pwaStyles.includes('env(safe-area-inset-bottom)'));
-  assert.ok(pwaStyles.includes('prefers-reduced-motion:reduce'));
   assert.ok(pwaStyles.includes('prefers-reduced-transparency:reduce'));
-  assert.doesNotMatch(pwaStyles, /\.mobile-nav \.mobile-active \.mobile-nav-icon\{background:var\(--primary\)/);
+  assert.ok(pwaStyles.includes('forsa-liquid-tabbar'));
 });
