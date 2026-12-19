@@ -1097,7 +1097,7 @@ html[data-theme] .pb-avatar-edit svg{
  .profile-builder .pb-sidebar{gap:6px;padding:0}
  .profile-builder .pb-nav-item{min-height:40px;gap:7px;padding:7px 11px;font-size:11px}
  .profile-builder .pb-nav-icon{width:19px!important;height:19px!important;min-width:19px!important;flex-basis:19px!important}
- .profile-builder .pb-nav-icon svg{width:19px!important;height:19px!important}
+ .profile-builder .pb-nav-icon svg{width:18px!important;height:18px!important}
 }
 
 /* Arabic hero search: keep RTL reading order and give the left-side action equal breathing room. */
