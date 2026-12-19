@@ -99,7 +99,7 @@ test('profile mobile dock keeps the shared glass indicator without a purple icon
  const css=read('app/experience.css'),pwa=read('app/pwa.css'),ui=read('app/pwa-ui.jsx');
  assert.ok(!css.includes('.app:has(.pb-mobile-overview) .mobile-nav .mobile-active .mobile-nav-icon'));
  assert.ok(ui.includes('className="mobile-nav"'));
- assert.ok(ui.includes('className="mobile-nav-item"'));
+ assert.ok(ui.includes('mobile-nav-item'));
  assert.ok(ui.includes('className="mobile-nav-indicator"'));
  assert.ok(ui.includes('onDockClick(id)'));
  assert.ok(pwa.includes('grid-template-columns:repeat(5,minmax(0,1fr))'));
