@@ -17,6 +17,7 @@ export function AdminIcon({name='grid',size=18}){
   key:<><circle cx="8" cy="15" r="4"/><path d="m11 12 9-9 2 2-2 2-2-2-2 2 2 2-5 5"/></>,
   send:<><path d="m22 2-7 20-4-9-9-4 20-7Z"/><path d="M22 2 11 13"/></>,
   save:<><path d="M4 3h14l3 3v15H3V3zM7 3v6h10V3M7 21v-8h10v8"/></>,
+  'eye-off':<><path d="M3 3l18 18"/><path d="M10.6 10.6a2 2 0 0 0 2.8 2.8"/><path d="M9.9 5.2A10.8 10.8 0 0 1 12 5c6.4 0 10 7 10 7a16 16 0 0 1-3.2 3.8M6.2 6.2C3.5 8.1 2 12 2 12s3.6 7 10 7c1.1 0 2.1-.2 3-.5"/></>,
   eye:<><path d="M2 12s3.6-6 10-6 10 6 10 6-3.6 6-10 6-10-6-10-6Z"/><circle cx="12" cy="12" r="3"/></>,
   rocket:<><path d="M14 4c3-2 6-2 8-2 0 2 0 5-2 8l-7 7-6-6 7-7ZM7 11l-4 1-1 5 5-1m6 1-1 4-5 1 1-4M7 17l-3 3m11-13h.01"/></>,
   trash:<><path d="M3 6h18m-2 0-1 15H6L5 6m3 0V3h8v3M10 10v7m4-7v7"/></>,
@@ -66,5 +67,22 @@ export function AdminIcon({name='grid',size=18}){
   list:<path d="M9 6h11M9 12h11M9 18h11M4.5 6h.01M4.5 12h.01M4.5 18h.01"/>,
   spark:<><path d="m12 3 1.8 5.2L19 10l-5.2 1.8L12 17l-1.8-5.2L5 10l5.2-1.8L12 3Z"/><path d="m19 16 .8 2.2L22 19l-2.2.8L19 22l-.8-2.2L16 19l2.2-.8L19 16Z"/></>
  };
- return <svg width={size} height={size} viewBox="0 0 24 24" aria-hidden="true" {...common}>{shapes[name]||shapes.grid}</svg>;
+ shapes.help=<><circle cx="12" cy="12" r="9"/><path d="M9.6 9a2.5 2.5 0 1 1 4.3 1.8c-1.1 1-1.9 1.4-1.9 3"/><path d="M12 17.5h.01"/></>;
+ shapes.system=<><rect x="3" y="4" width="18" height="13" rx="2"/><path d="M8 21h8m-4-4v4"/></>;
+ shapes.light=<><circle cx="12" cy="12" r="4"/><path d="M12 2v2m0 16v2M2 12h2m16 0h2M5 5l1.5 1.5m11 11L19 19M5 19l1.5-1.5m11-11L19 5"/></>;
+ shapes.dark=<path d="M20.5 14A9 9 0 0 1 10 3.5 9 9 0 1 0 20.5 14Z"/>;
+ shapes.sparkles=shapes.spark;
+ shapes.edit=<><path d="m15 5 4 4"/><path d="M4 20l4.2-.8L20 7.4 16.6 4 4.8 15.8 4 20Z"/><path d="M13.5 6.5 17.5 10.5"/></>;
+ shapes['map-pin']=<><path d="M20 10c0 5-8 11-8 11S4 15 4 10a8 8 0 1 1 16 0Z"/><circle cx="12" cy="10" r="2.5"/></>;
+ shapes.trophy=<><path d="M7 4h10v5a5 5 0 0 1-10 0V4Z"/><path d="M7 6H4v2a4 4 0 0 0 4 4m9-6h3v2a4 4 0 0 1-4 4M12 14v5m-4 2h8m-7-2h6"/></>;
+ shapes.medal=<><circle cx="12" cy="9" r="6"/><path d="m8.5 14-1 7 4.5-2.5 4.5 2.5-1-7"/><path d="m10 9 1.4 1.4L14.5 7"/></>;
+ shapes.compass=<><circle cx="12" cy="12" r="9"/><path d="m15.5 8.5-2.3 5.2-4.7 1.8 1.8-4.7 5.2-2.3Z"/></>;
+ shapes.chevron=<path d="m6 9 6 6 6-6"/>;
+ shapes.graduate=shapes.graduation;
+ shapes.logout=<><path d="M10 4H5v16h5m3-13 5 5-5 5m-5-5h13"/></>;
+ shapes.arrow=<path d="M4 12h15m-6-6 6 6-6 6"/>;
+ shapes.mail=<><rect x="3" y="5" width="18" height="14" rx="2"/><path d="m3 6 9 7 9-7"/></>;
+ shapes.download=<><path d="M12 3v12m-5-5 5 5 5-5M4 16v5h16v-5"/></>;
+ shapes.circle=<circle cx="12" cy="12" r="9"/>;
+ if(!Object.prototype.hasOwnProperty.call(shapes,name))return null;return <svg width={size} height={size} viewBox="0 0 24 24" aria-hidden="true" {...common}>{shapes[name]}</svg>;
 }

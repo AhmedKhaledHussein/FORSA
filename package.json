@@ -1,10 +1,10 @@
 {
   "name": "forsa",
-  "version": "0.1.0",
+  "version": "0.1.4",
   "private": true,
   "scripts": {
     "dev": "node scripts/generate-pwa-assets.mjs --dev && next dev",
-    "build": "node scripts/generate-pwa-assets.mjs && next build",
+    "build": "node scripts/generate-pwa-assets.mjs && next build && node scripts/generate-pwa-release-manifest.mjs",
     "start": "next start",
     "test": "node --test tests/*.test.mjs",
     "test:e2e": "playwright test"

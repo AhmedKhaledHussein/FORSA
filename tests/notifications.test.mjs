@@ -17,3 +17,55 @@ test('worker sends the authored localized title and body in encrypted Web Push p
 test('push subscription permission is explicit and logout revokes local subscription',()=>{const c=read('lib/notifications-client.mjs'),p=read('app/home-client.jsx');assert.ok(c.includes('Notification.requestPermission()'));assert.ok(c.includes('navigator.serviceWorker.ready'));assert.ok(c.includes('owner()!==user.id'));assert.ok(c.includes('await sub.unsubscribe()'));assert.ok(p.includes('await releaseOnLogout(db,user)'));assert.ok(p.includes('<NotificationBell'));assert.ok(p.includes('<NotificationOnboarding'));assert.ok(read('app/notification-ui.jsx').includes('sessionStorage.setItem(dismissKey.current,\'dismissed\')'));});
 test('deadline reminders use a unique dedupe key and explicit consent',()=>{const sql=read('supabase/notification_automation.sql');assert.ok(sql.includes("p.push_enabled and p.opportunity_alerts and p.deadline_reminders"));assert.ok(sql.includes("'deadline:'||opportunity_id"));assert.ok(sql.includes('on conflict(user_id,dedupe_key) do nothing'));});
 test('untargeted notification audiences use the database JSON null default instead of inserting SQL NULL',()=>{const edge=read('supabase/functions/forsa-notifications/index.ts'),sql=read('supabase/notification_core.sql');assert.ok(edge.includes('audience_kind:kind,...(target===null?{}:{audience_value:target})'));assert.ok(sql.includes("audience_value jsonb not null default 'null'::jsonb"));assert.ok(sql.includes("when 'all' then true"));});
+
+test('header notification popover is viewport-anchored, animated and isolated from the admin preview',()=>{
+ const ui=readFileSync(new URL('../app/notification-ui.jsx',import.meta.url),'utf8');
+ const bell=ui.slice(ui.indexOf('export function NotificationBell'),ui.indexOf('export function NotificationSettings'));
+ const pwa=read('app/pwa.css'),styles=read('app/notifications.css');
+ assert.ok(bell.includes('items.slice(0,3)'));
+ assert.ok(bell.includes("update(item.id,'click')"));
+ assert.ok(bell.includes('safeDestination(item.destination)'));
+ assert.ok(bell.includes("go('notifications')"));
+ assert.ok(bell.includes('aria-expanded={open}'));
+ assert.ok(bell.includes('createPortal('));
+ assert.ok(bell.includes('getBoundingClientRect()'));
+ assert.ok(bell.includes('getNotificationPanelPosition'));
+ assert.ok(bell.includes('notification-bell-panel-pointer'));
+ assert.ok(bell.includes('viewportWidth:window.innerWidth'));
+ assert.ok(!bell.includes('viewport?.offsetTop'));
+ assert.ok(bell.includes('window.visualViewport'));
+ assert.ok(bell.includes('panelRef.current?.contains(event.target)'));
+ assert.ok(!bell.includes('className="notification-preview"'));
+ assert.ok(pwa.includes('.notification-popover'));
+ assert.ok(!pwa.includes('.notification-preview{'));
+ assert.ok(styles.includes('.notification-bell-panel.is-open'));
+ assert.ok(styles.includes('transform:translateY(0) scale(1)'));
+ assert.ok(styles.includes('prefers-reduced-motion:reduce'));
+ assert.ok(styles.includes('.notification-preview{min-height:180px;border-radius:20px;background:linear-gradient'));
+ assert.ok(bell.indexOf('navigate(destination)')<bell.indexOf("update(item.id,'click')"),'navigation must not wait for the read-status update');
+});
+
+
+test('workspace notification center matches the four-tab dashboard structure and keeps live notification actions',()=>{
+ const ui=read('app/notification-ui.jsx'),styles=read('app/notifications.css'),home=read('app/home-client.jsx');
+ for(const token of ['Notification center','Notification settings','Connected devices','Upcoming deadlines','totalCount','notificationDayLabel','Mark all as read','Mark as unread','safeDestination(path)','NotificationDeadlineList','useNotificationSettings'])assert.ok(ui.includes(token),token);
+ assert.ok(ui.includes("role=\"tablist\""));
+ assert.ok(ui.includes("role=\"menu\""));
+ assert.ok(ui.includes("inbox.update(id,kind)"));
+ assert.ok(home.includes('deadlineRemindersEnabled={!!prefs.deadline_reminders}'));
+ assert.ok(home.includes('onOpenDeadline={openDetail}'));
+ for(const selector of ['.nc-center-tabs','.nc-center-stats','.nc-notification-row','.nc-summary-grid','.nc-device-list'])assert.ok(styles.includes(selector),selector);
+ assert.ok(styles.includes('@media(max-width:760px)'));
+ assert.ok(styles.includes('@media(max-width:440px)'));
+ assert.ok(styles.includes('var(--surface)')&&styles.includes('var(--accent)'));
+});
+
+test('notification preferences and connected devices are separated into dedicated tabs without removing account settings controls',()=>{
+ const ui=read('app/notification-ui.jsx'),home=read('app/home-client.jsx');
+ assert.ok(ui.includes('view="all"'));
+ assert.ok(ui.includes('view="preferences"'));
+ assert.ok(ui.includes('view="devices"'));
+ for(const key of ['opportunity_alerts','application_alerts','system_alerts','marketing_alerts','deadline_reminders','quiet_start','quiet_end','timezone','reminder_hours'])assert.ok(ui.includes(key),key);
+ assert.ok(ui.includes('revokeDevice(db,user,d.id)'));
+ assert.ok(home.includes('<NotificationSettings key={user.id} db={db} user={user} t={t} pwa={pwa}/>'));
+});

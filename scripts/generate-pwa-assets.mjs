@@ -44,11 +44,16 @@ for(const size of [32,48,96])await writeFile('public/favicon-'+size+'x'+size+'.p
 await writeFile('public/apple-touch-icon.png',await render(180,'dark'));
 const sw=await readFile('scripts/service-worker.template.js','utf8');
 const hash=createHash('sha256').update(sw);
-async function hashDirectory(dir){for(const item of (await readdir(dir,{withFileTypes:true})).sort((a,b)=>a.name.localeCompare(b.name))){const path=dir+'/'+item.name;if(item.isDirectory())await hashDirectory(path);else if(item.isFile())hash.update(path).update(await readFile(path))}}
+async function hashDirectory(dir){for(const item of (await readdir(dir,{withFileTypes:true})).sort((a,b)=>a.name.localeCompare(b.name))){const path=dir+'/'+item.name;if(item.isDirectory())await hashDirectory(path);else if(item.isFile()&&path!=='lib/release.mjs')hash.update(path).update(await readFile(path))}}
 for(const dir of ['app','lib','public/brand'])await hashDirectory(dir);
-for(const path of ['package.json','next.config.mjs','public/manifest.webmanifest','public/offline.html','scripts/generate-pwa-assets.mjs'])hash.update(path).update(await readFile(path));
+for(const path of ['package.json','next.config.mjs','public/manifest.webmanifest','public/offline.html','scripts/generate-pwa-assets.mjs','scripts/generate-pwa-release-manifest.mjs'])hash.update(path).update(await readFile(path));
 const version=hash.digest('hex').slice(0,16);
 // `--dev` (npm run dev) makes the worker skip caching: dev reuses chunk URLs, so a cache-first worker would serve stale code.
 const devMode=process.argv.includes('--dev');
-await writeFile('public/sw.js',sw.replace('__BUILD_VERSION__',version).replace('__DEV_MODE__',String(devMode)));
-console.log('FORSA PWA assets generated from official SVGs: '+version);
+const releasePackage=JSON.parse(await readFile('package.json','utf8'));
+const releaseVersion=releasePackage.version;
+const worker=sw.replaceAll('__BUILD_VERSION__',version).replaceAll('__APP_VERSION__',releaseVersion).replace('__DEV_MODE__',String(devMode));
+await writeFile('public/sw.js',worker);
+console.log('FORSA PWA assets generated from official SVGs: '+releaseVersion+' ('+version+')');
+await writeFile('public/app-version.json',JSON.stringify({version:releaseVersion,build:version,updatedAt:new Date().toISOString()},null,2)+'\n');
+await writeFile('lib/release.mjs','export const RELEASE_VERSION = '+JSON.stringify(releaseVersion)+';\nexport const RELEASE_BUILD = '+JSON.stringify(version)+';\n');

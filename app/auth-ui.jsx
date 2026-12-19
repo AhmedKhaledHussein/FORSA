@@ -1,6 +1,7 @@
 'use client';
 
 import React, { useEffect, useState } from 'react';
+import {AdminIcon} from './admin-icon';
 
 function GoogleMark() {
   return <svg className="auth-google-mark" viewBox="0 0 48 48" aria-hidden="true">
@@ -80,9 +81,9 @@ export default function AuthPanel({
         <p>{text('Discover verified scholarships, internships, jobs and learning programs — all in one place.', 'اكتشف المنح والتدريبات والوظائف والبرامج التعليمية الموثقة، كلها في مكان واحد.')}</p>
       </div>
       <div className="auth-visual-points">
-        <div><span className="auth-point-icon">✓</span><span>{text('Verified opportunities', 'فرص موثوقة ومراجعة')}</span></div>
-        <div><span className="auth-point-icon">✦</span><span>{text('Personalized recommendations', 'ترشيحات تناسب ملفك')}</span></div>
-        <div><span className="auth-point-icon">↗</span><span>{text('Track your next steps', 'تابع خطواتك وتقديماتك')}</span></div>
+        <div><span className="auth-point-icon"><AdminIcon name="check" size={18}/></span><span>{text('Verified opportunities', 'فرص موثوقة ومراجعة')}</span></div>
+        <div><span className="auth-point-icon"><AdminIcon name="spark" size={18}/></span><span>{text('Personalized recommendations', 'ترشيحات تناسب ملفك')}</span></div>
+        <div><span className="auth-point-icon"><AdminIcon name="external" size={18}/></span><span>{text('Track your next steps', 'تابع خطواتك وتقديماتك')}</span></div>
       </div>
       <div className="auth-visual-footer">
         <span>{text('DISCOVER. CONNECT. GROW.', 'اكتشف. تواصل. تطور.')}</span>
@@ -124,7 +125,7 @@ export default function AuthPanel({
           </label>}
 
           {mode === 'verify' && <div className="auth-verify-card">
-            <span className="auth-verify-icon">✉</span>
+            <span className="auth-verify-icon"><AdminIcon name="mail" size={18}/></span>
             <div><b>{text('Code sent to', 'تم إرسال الرمز إلى')}</b><strong dir="ltr">{email}</strong></div>
           </div>}
 
@@ -137,7 +138,7 @@ export default function AuthPanel({
             <span>{text(mode === 'update' ? 'New password' : 'Password', mode === 'update' ? 'كلمة المرور الجديدة' : 'كلمة المرور')}</span>
             <div className="auth-password-wrap">
               <input className="auth-input" type={showPassword ? 'text' : 'password'} autoComplete={mode === 'login' ? 'current-password' : 'new-password'} minLength={8} required value={password} onChange={event => setPassword(event.target.value)} placeholder={text('At least 8 characters', '8 أحرف على الأقل')}/>
-              <button className="auth-password-toggle" type="button" onClick={() => setShowPassword(value => !value)} aria-label={showPassword ? text('Hide password', 'إخفاء كلمة المرور') : text('Show password', 'إظهار كلمة المرور')}>{showPassword ? '◉' : '◎'}</button>
+              <button className="auth-password-toggle" type="button" onClick={() => setShowPassword(value => !value)} aria-label={showPassword ? text('Hide password', 'إخفاء كلمة المرور') : text('Show password', 'إظهار كلمة المرور')}><AdminIcon name={showPassword ? 'eye-off' : 'eye'} size={18}/></button>
             </div>
             {isSignup && password.length > 0 && <div className="auth-password-strength" aria-live="polite">
               <div className="auth-strength-track"><span style={{width: (strength * 25) + '%'}}/></div>
@@ -149,7 +150,7 @@ export default function AuthPanel({
 
           <button className="auth-submit" type="submit" disabled={busy || (mode === 'verify' && otp.length !== 6)}>
             {busy ? text('Please wait…', 'يرجى الانتظار…') : submitLabel}
-            <span aria-hidden="true">↗</span>
+            <svg className="auth-submit-icon" viewBox="0 0 24 24" aria-hidden="true"><path d="M7 17 17 7M7 7h10v10"/></svg>
           </button>
         </form>
 

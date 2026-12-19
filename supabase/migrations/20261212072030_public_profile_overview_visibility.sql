@@ -1,0 +1,31 @@
+alter table public.profiles drop constraint if exists profiles_public_profile_sections_check;
+alter table public.profiles add constraint profiles_public_profile_sections_check
+check (public_profile_sections <@ array['overview','education','experience','skills','projects','certifications','languages','links']::text[]);
+
+create or replace function public.forsa_public_profile(p_slug text)
+returns jsonb language sql stable security definer set search_path = ''
+as $function$
+select jsonb_build_object(
+  'profile',jsonb_build_object(
+    'full_name',p.full_name,
+    'headline',case when 'overview'=any(coalesce(p.public_profile_sections,'{}')) then p.headline else null end,
+    'summary',case when 'overview'=any(coalesce(p.public_profile_sections,'{}')) then p.summary else null end,
+    'country',case when 'overview'=any(coalesce(p.public_profile_sections,'{}')) then p.country else null end,
+    'city',case when 'overview'=any(coalesce(p.public_profile_sections,'{}')) then p.city else null end,
+    'user_type',case when 'overview'=any(coalesce(p.public_profile_sections,'{}')) then p.user_type else null end,
+    'institution_name',case when 'overview'=any(coalesce(p.public_profile_sections,'{}')) then p.institution_name else null end
+  ),
+  'sections',coalesce(p.public_profile_sections,'{}'),
+  'education',case when 'education'=any(coalesce(p.public_profile_sections,'{}')) then coalesce((select jsonb_agg(jsonb_build_object('institution_name',e.institution_name,'institution_name_en',e.institution_name_en,'institution_country_code',e.institution_country_code,'degree_level',e.degree_level,'field_of_study',e.field_of_study,'start_year',e.start_year,'end_year',e.end_year,'is_current',e.is_current,'grade',e.grade,'description',e.description) order by e.is_current desc,e.end_year desc nulls first) from public.profile_education e where e.user_id=p.user_id),'[]'::jsonb) else '[]'::jsonb end,
+  'experience',case when 'experience'=any(coalesce(p.public_profile_sections,'{}')) then coalesce((select jsonb_agg(jsonb_build_object('experience_type',e.experience_type,'role_title',e.role_title,'organization_name',e.organization_name,'location',e.location,'employment_type',e.employment_type,'start_date',e.start_date,'end_date',e.end_date,'is_current',e.is_current,'description',e.description) order by e.is_current desc,e.start_date desc nulls last) from public.profile_experiences e where e.user_id=p.user_id),'[]'::jsonb) else '[]'::jsonb end,
+  'skills',case when 'skills'=any(coalesce(p.public_profile_sections,'{}')) then coalesce((select jsonb_agg(jsonb_build_object('skill_name',s.skill_name,'proficiency',s.proficiency,'is_featured',s.is_featured) order by s.is_featured desc,s.sort_order,s.skill_name) from public.profile_skills s where s.user_id=p.user_id),'[]'::jsonb) else '[]'::jsonb end,
+  'projects',case when 'projects'=any(coalesce(p.public_profile_sections,'{}')) then coalesce((select jsonb_agg(jsonb_build_object('title',x.title,'description',x.description,'role',x.role,'technologies',x.technologies,'repository_url',x.repository_url,'live_url',x.live_url,'cover_image_url',x.cover_image_url,'start_date',x.start_date,'end_date',x.end_date,'is_featured',x.is_featured) order by x.is_featured desc,x.sort_order,x.created_at desc) from public.profile_projects x where x.user_id=p.user_id),'[]'::jsonb) else '[]'::jsonb end,
+  'certifications',case when 'certifications'=any(coalesce(p.public_profile_sections,'{}')) then coalesce((select jsonb_agg(jsonb_build_object('name',c.name,'issuing_organization',c.issuing_organization,'credential_url',c.credential_url,'issue_date',c.issue_date,'expiry_date',c.expiry_date,'no_expiry',c.no_expiry,'description',c.description) order by c.issue_date desc nulls last) from public.profile_certifications c where c.user_id=p.user_id),'[]'::jsonb) else '[]'::jsonb end,
+  'languages',case when 'languages'=any(coalesce(p.public_profile_sections,'{}')) then coalesce((select jsonb_agg(jsonb_build_object('language_name',l.language_name,'proficiency',l.proficiency) order by l.language_name) from public.profile_languages l where l.user_id=p.user_id),'[]'::jsonb) else '[]'::jsonb end,
+  'links',case when 'links'=any(coalesce(p.public_profile_sections,'{}')) then coalesce((select jsonb_agg(jsonb_build_object('platform',l.platform,'label',l.label,'url',l.url) order by l.sort_order,l.platform) from public.profile_social_links l where l.user_id=p.user_id),'[]'::jsonb) else '[]'::jsonb end
+)
+from public.profiles p
+where lower(p.public_profile_slug)=lower(trim(coalesce(p_slug,''))) and p.profile_visibility='public' and nullif(trim(p.public_profile_slug),'') is not null;
+$function$;
+revoke all on function public.forsa_public_profile(text) from public;
+grant execute on function public.forsa_public_profile(text) to anon,authenticated;

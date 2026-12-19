@@ -1,7 +1,7 @@
 'use client';
 
 import {useEffect, useId, useMemo, useState} from 'react';
-import {AdminIcon} from './admin-console';
+import {AdminIcon} from './admin-icon';
 
 // Internal reference target used to flag aging reports. It is a display threshold, not a published SLA.
 const TARGET_HOURS = 48;

@@ -1,7 +1,7 @@
 'use client';
 
 import {useEffect, useRef, useState} from 'react';
-import {AdminIcon} from './admin-console';
+import {AdminIcon} from './admin-icon';
 import {notificationRequest} from '../lib/notifications-client.mjs';
 
 const TITLE_MAX = 100;
@@ -193,7 +193,7 @@ export default function NotificationCenter({db, user, t, ar}) {
           <td>{audienceText(c.audience_kind, c.audience_value)}</td>
           <td>{date(c.scheduled_at)}</td>
           <td><span className={'nc-status ' + c.status}>{t(...(statusNames[c.status] || [c.status, c.status]))}</span></td>
-          <td className="nc-results"><span title={t('Device requests', 'طلبات الأجهزة')}>{num(c.recipients, ar)}</span><span className="ok" title={t('Accepted by provider', 'قبلها مزود الخدمة')}>✓ {num(c.accepted, ar)}</span><span className="bad" title={t('Failed', 'فشل')}>✕ {num(c.failed, ar)}</span><span title={t('Unknown delivery', 'غير مؤكد')}>? {num(c.uncertain, ar)}</span><span title={t('Opens', 'مرات الفتح')}>↗ {num(c.clicks, ar)}</span></td>
+          <td className="nc-results"><span title={t('Device requests', 'طلبات الأجهزة')}>{num(c.recipients, ar)}</span><span className="ok" title={t('Accepted by provider', 'قبلها مزود الخدمة')}><AdminIcon name="check" size={13}/> {num(c.accepted, ar)}</span><span className="bad" title={t('Failed', 'فشل')}><AdminIcon name="close" size={13}/> {num(c.failed, ar)}</span><span title={t('Unknown delivery', 'غير مؤكد')}><AdminIcon name="help" size={13}/> {num(c.uncertain, ar)}</span><span title={t('Opens', 'مرات الفتح')}><AdminIcon name="external" size={13}/> {num(c.clicks, ar)}</span></td>
           <td className="nc-row-actions">{['draft', 'scheduled', 'queued'].includes(c.status) && <button type="button" className="rc-btn small" disabled={busy} onClick={() => {if (window.confirm(t('Cancel campaign?', 'إلغاء الحملة؟'))) run(async () => {await notificationRequest(db, 'cancel-campaign', {id: c.id});});}}>{t('Cancel', 'إلغاء')}</button>}
             {c.status === 'draft' && <button type="button" className="rc-btn small" disabled={busy || !ready} onClick={() => {if (window.confirm(t('Queue this draft?', 'إرسال هذه المسودة للطابور؟'))) run(async () => {await notificationRequest(db, 'queue-draft', {id: c.id}); await notificationRequest(db, 'worker');});}}>{t('Send draft', 'إرسال المسودة')}</button>}
             {c.failed > 0 && <button type="button" className="rc-btn small" disabled={busy || !ready} onClick={() => run(async () => {await notificationRequest(db, 'retry-campaign', {id: c.id});})}>{t('Retry failures', 'إعادة محاولة الفشل')}</button>}</td>

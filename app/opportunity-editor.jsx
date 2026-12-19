@@ -151,6 +151,7 @@ export default function OpportunityEditor({
       {field('title', t('Title', 'عنوان الفرصة'), {icon: 'briefcase', placeholder: t('Example: Summer internship for students', 'مثال: برنامج تدريب صيفي للطلاب')})}
       {field('organization', t('Organization', 'الجهة'), {icon: 'building', placeholder: t('Example: Ministry of Education', 'مثال: وزارة التعليم')})}
       {field('country', t('Location / country', 'الموقع'), {icon: 'globe', placeholder: t('City, country or remote', 'مثال: الرياض، المملكة العربية السعودية')})}
+      {(draft.category === 'event' || draft.category === 'course') && field('organization_logo_url', t('Organization logo URL', 'رابط شعار المؤسسة'), {type: 'url'})}
       {field('official_url', t('Official HTTPS URL', 'الرابط الرسمي'), {type: 'url', icon: 'external', placeholder: 'https://'})}
     </>,
     eligibility: <>
@@ -186,6 +187,10 @@ export default function OpportunityEditor({
         <textarea name="eligibility" value={draft.eligibility} onChange={event => D({...draft, eligibility: event.target.value})}/>
       </label>
       {field('share_image_url', t('Share preview image URL (optional)', 'رابط صورة المعاينة (اختياري)'), {type: 'url'})}
+      {(draft.category === 'event' || draft.category === 'course') && <>
+        <label>{t('Attendance price', 'رسوم الحضور')}<select name="course_price_status" value={draft.course_price_status || 'unknown'} onChange={event => D({...draft, course_price_status: event.target.value, course_price_amount: event.target.value === 'paid' ? draft.course_price_amount : ''})}><option value="free">{t('Free','مجاني')}</option><option value="paid">{t('Paid','مدفوع')}</option><option value="unknown">{t('Not announced','غير معلن')}</option></select></label>
+        {draft.course_price_status === 'paid' && <>{field('course_price_amount', t('Price amount', 'السعر'), {type: 'number', min: 0})}<label>{t('Currency','العملة')}<select name="course_price_currency" value={draft.course_price_currency || 'EGP'} onChange={event => D({...draft, course_price_currency:event.target.value})}>{['EGP','USD','EUR','GBP','SAR','AED'].map(currency=><option key={currency} value={currency}>{currency}</option>)}</select></label></>}
+      </>}
     </>,
   };
   const title = editing ? t('Edit opportunity', 'تعديل فرصة') : t('Add opportunity', 'إضافة فرصة');
