@@ -837,3 +837,52 @@ html[data-theme=light] .home-layout .matching-action-secondary{background:rgba(2
  .results-toolbar button{padding:8px 10px}
  .home-layout .hero-search .search-clear{flex-basis:30px;width:30px;height:30px;min-height:30px}
 }
+
+
+/* FORSA Liquid Glass system — Glisse components and matching native controls. */
+:root{
+ --lg-fill:#8050ff;
+ --lg-foreground:var(--fg,#f5f2ff);
+ --lg-glass:rgba(27,22,43,.68);
+ --lg-blur:26px;
+ --lg-glass-dispersion:.72;
+ --lg-rim-shine:.72;
+ --lg-corner-shape:squircle;
+ --lg-press-stretch:normal;
+}
+html[data-theme="light"]{
+ --lg-fill:#7040e8;
+ --lg-foreground:#241a36;
+ --lg-glass:rgba(255,255,255,.72);
+ --lg-blur:24px;
+ --lg-rim-shine:.55;
+}
+.forsa-liquid-tabbar{
+ position:fixed!important;
+ z-index:40!important;
+ inset-inline: max(18px,calc((100vw - 570px)/2))!important;
+ bottom:calc(12px + env(safe-area-inset-bottom))!important;
+ width:auto!important;
+ max-width:570px!important;
+ margin-inline:auto!important;
+ padding:7px!important;
+ border-radius:999px!important;
+ --lg-fill:#8754ff;
+ --lg-glass:rgba(23,19,38,.72);
+ --lg-blur:28px;
+ box-shadow:0 14px 42px rgba(0,0,0,.32),inset 0 1px 0 rgba(255,255,255,.2)!important;
+}
+html[data-theme="light"] .forsa-liquid-tabbar{
+ --lg-glass:rgba(250,248,255,.78);
+ box-shadow:0 14px 38px rgba(48,31,77,.18),inset 0 1px 0 rgba(255,255,255,.88)!important;
+}
+.forsa-liquid-tabbar button,.forsa-liquid-tabbar a{
+ min-width:0!important;
+ border-radius:999px!important;
+}
+@media(max-width:650px){
+ .forsa-liquid-tabbar{inset-inline:18px!important;bottom:calc(10px + env(safe-area-inset-bottom))!important;padding:6px!important}
+}
+@media(prefers-reduced-transparency:reduce){
+ .forsa-liquid-tabbar{background:var(--surface,#17132a)!important;backdrop-filter:none!important}
+}
