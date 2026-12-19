@@ -1040,7 +1040,7 @@ html[data-theme] .pb-avatar-edit svg{
 }
 
 
-/* Mobile profile navigation: transparent rail with independent, content-sized controls. */
+/* Mobile profile navigation: compact content-sized pills with a transparent rail and independent controls. */
 @media(max-width:820px){
  .profile-builder .pb-sidebar{
   position:relative;
