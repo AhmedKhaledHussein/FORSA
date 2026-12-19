@@ -100,7 +100,7 @@ test('mobile dock uses the Glisse Liquid Glass TabBar with accessible navigation
   assert.ok(dock.includes('className="forsa-liquid-tabbar"'));
   assert.ok(dock.includes('onValueChange={open}'));
   assert.ok(dock.includes('aria-label={t(\'Mobile navigation\',\'التنقل على الهاتف\')}'));
-  assert.ok(dock.includes('items={items.map'));
+  assert.ok(dock.includes('items={(rtl?[...items].reverse():items).map'));
   assert.ok(pwaStyles.includes('env(safe-area-inset-bottom)'));
   assert.ok(pwaStyles.includes('prefers-reduced-transparency:reduce'));
   assert.ok(heroStyles.includes('forsa-liquid-tabbar'));
