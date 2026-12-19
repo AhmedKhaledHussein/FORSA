@@ -802,3 +802,21 @@ html[data-theme=light] .home-layout .matching-action-secondary{background:rgba(2
  .site-footer .footer-social-link{width:25px;height:25px}
  .site-footer .footer-bottom{margin-top:10px;padding-top:9px;display:flex;justify-content:center;align-items:center;flex-wrap:wrap;gap:4px 12px;font-size:10px;text-align:center}
 }
+
+
+/* Keep image-led opportunity cards consistent outside the homepage rails too. */
+.cards-with-images .op-image-card{display:flex;flex-direction:column;min-width:0;overflow:hidden;padding:0;border-radius:16px}
+.cards-with-images .op-card-image{position:relative;height:clamp(145px,18vw,205px);min-height:145px;overflow:hidden;background:linear-gradient(135deg,#24183E,#10101A)}
+.cards-with-images .op-image-placeholder{position:absolute;inset:0;display:flex;flex-direction:column;align-items:center;justify-content:center;gap:7px;background:radial-gradient(ellipse at 50% 35%,#713CFF44,transparent 62%),linear-gradient(135deg,#201632,#11101A);color:#C5A9FF}
+.cards-with-images .op-image-placeholder img{width:42px;height:42px;object-fit:contain}
+.cards-with-images .op-card-image-source{position:absolute;inset:0;width:100%;height:100%;object-fit:cover}
+.cards-with-images .op-image-type{position:absolute;top:10px;inset-inline-end:10px;padding:5px 9px;border-radius:999px;background:#151020D9;color:#F8F5FF;font-size:10px}
+.cards-with-images .op-institution{display:flex;align-items:center;gap:8px;min-width:0;margin:10px 13px 0}
+.cards-with-images .op-institution-mark{position:relative;display:grid;place-items:center;flex:0 0 28px;width:28px;height:28px;overflow:hidden;border-radius:50%;background:var(--surface-2,#211a32);font-size:11px}
+.cards-with-images .op-institution-mark img{position:absolute;inset:0;width:100%;height:100%;object-fit:contain;background:white;padding:3px}
+.cards-with-images .op-institution-name{overflow:hidden;text-overflow:ellipsis;white-space:nowrap;color:var(--muted);font-size:11px}
+.cards-with-images .op-image-card>.spread{margin:8px 13px 0}
+.cards-with-images .op-image-card h3{margin:8px 13px 0;font-size:15px;line-height:1.55}
+.cards-with-images .op-image-card>p,.cards-with-images .op-image-card>.meta,.cards-with-images .op-image-card>small{margin-inline:13px}
+.cards-with-images .op-image-card>.actions{margin:12px 13px 14px;display:flex;flex-wrap:wrap;gap:7px}
+@media(max-width:650px){.cards-with-images .op-card-image{height:155px;min-height:155px}.cards-with-images .op-image-card h3{font-size:14px}}
