@@ -820,3 +820,21 @@ html[data-theme=light] .home-layout .matching-action-secondary{background:rgba(2
 .cards-with-images .op-image-card>p,.cards-with-images .op-image-card>.meta,.cards-with-images .op-image-card>small{margin-inline:13px}
 .cards-with-images .op-image-card>.actions{margin:12px 13px 14px;display:flex;flex-wrap:wrap;gap:7px}
 @media(max-width:650px){.cards-with-images .op-card-image{height:155px;min-height:155px}.cards-with-images .op-image-card h3{font-size:14px}}
+
+
+/* Search usability: clear action, readable focus, and compact responsive filter toolbar. */
+.home-layout .hero-search .search-clear{
+ flex:0 0 34px;width:34px;height:34px;min-height:34px;padding:0;display:grid;place-items:center;
+ border:1px solid var(--line,#594778);border-radius:50%;background:transparent;color:var(--muted,#c8bddf);
+ font-size:22px;line-height:1;
+}
+.home-layout .hero-search .search-clear:hover{background:var(--surface-2,#29203d);color:var(--fg,#fff)}
+.results-toolbar{display:flex;align-items:center;justify-content:space-between;gap:12px;flex-wrap:wrap;margin:14px 0 18px}
+.results-toolbar p{margin:0}
+.results-toolbar button{font-size:12px;padding:9px 13px}
+.filters input:focus-visible,.filters select:focus-visible{border-color:var(--accent,#8c62ff)}
+@media(max-width:650px){
+ .results-toolbar{margin:10px 0 14px}
+ .results-toolbar button{padding:8px 10px}
+ .home-layout .hero-search .search-clear{flex-basis:30px;width:30px;height:30px;min-height:30px}
+}
