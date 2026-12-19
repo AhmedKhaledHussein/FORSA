@@ -512,3 +512,10 @@ html[data-theme=light] .home-layout .matching-action-secondary{background:rgba(2
  html[data-theme=light] .home-layout .matching-feature-card{background:rgba(255,255,255,.78);border-color:#e4daf2}
 }
 @media(prefers-reduced-motion:reduce){.home-layout .matching-art img{animation:none}}
+
+
+.home-layout .op-institution{display:flex;align-items:center;gap:9px;min-width:0;margin:10px 14px 0;color:var(--muted);font-size:11px;line-height:1.4}
+.home-layout .op-institution-mark{position:relative;display:grid;place-items:center;flex:0 0 28px;width:28px;height:28px;overflow:hidden;border:1px solid var(--line);border-radius:50%;background:var(--surface-2);color:var(--fg);font-size:11px;font-weight:750}
+.home-layout .op-institution-mark>img{position:absolute;inset:0;width:100%;height:100%;padding:4px;object-fit:contain;border-radius:50%;background:#fff}
+.home-layout .op-institution-name{display:-webkit-box;min-width:0;overflow:hidden;-webkit-box-orient:vertical;-webkit-line-clamp:1;font-weight:650;color:var(--fg)}
+.home-layout .op-image-card .op-institution{margin-top:11px}
