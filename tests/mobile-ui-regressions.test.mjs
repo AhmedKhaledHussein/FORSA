@@ -90,7 +90,7 @@ test('mobile glass dock delegates the selected lens interaction to Glisse TabBar
   assert.ok(dock.includes('value={activeId}'));
   assert.ok(dock.includes('onValueChange={open}'));
   assert.ok(dock.includes('forsa-liquid-tabbar'));
-  assert.ok(pwaStyles.includes('forsa-liquid-tabbar'));
+  assert.ok(heroStyles.includes('forsa-liquid-tabbar'));
   assert.ok(pwaStyles.includes('env(safe-area-inset-bottom)'));
 });
 
