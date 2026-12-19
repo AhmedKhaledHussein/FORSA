@@ -1,4 +1,4 @@
-import { IBM_Plex_Sans_Arabic } from 'next/font/google';
+import { IBM_Plex_Sans_Arabic, Outfit, Tajawal } from 'next/font/google';
 import './globals.css';
 import './profile-refinements.css';
 import './experience.css';
@@ -15,6 +15,8 @@ import AppLaunchExperience from './app-launch';
 import { getSiteUrl } from '../lib/share-metadata.mjs';
 
 const platformFont = IBM_Plex_Sans_Arabic({ subsets: ['arabic', 'latin'], weight: ['400', '500', '600', '700'], display: 'swap', preload: true, variable: '--forsa-platform-font' });
+const brandLatinFont = Outfit({ subsets: ['latin'], weight: ['400', '500', '600', '700'], display: 'swap', preload: false, variable: '--forsa-brand-latin-font' });
+const brandArabicFont = Tajawal({ subsets: ['arabic', 'latin'], weight: ['400', '500', '600', '700'], display: 'swap', preload: false, variable: '--forsa-brand-arabic-font' });
 
 export const metadata = {
   metadataBase: new URL(getSiteUrl()),
@@ -47,5 +49,5 @@ export const viewport = {
 };
 const initTheme = "try{var a=localStorage.getItem('forsa-appearance');if(a==='purple')a='dark';if(!['system','light','dark'].includes(a))a='system';document.documentElement.dataset.theme=a==='system'?(matchMedia('(prefers-color-scheme:dark)').matches?'dark':'light'):a;var q=new URLSearchParams(location.search).get('lang');var l=q==='ar'||q==='en'?q:localStorage.getItem('forsa-language');if(l==='ar'||l==='en'){document.documentElement.lang=l;document.documentElement.dir=l==='ar'?'rtl':'ltr'}}catch(e){}try{var mobile=/Android|iPhone|iPad|iPod/i.test(navigator.userAgent)||(navigator.platform==='MacIntel'&&navigator.maxTouchPoints>1);var standalone=(window.matchMedia&&window.matchMedia('(display-mode: standalone)').matches)||navigator.standalone===true;if(mobile&&standalone)document.documentElement.dataset.forsaInstalled='true'}catch(e){}";
 export default function Layout({ children }) {
-  return <html lang="en" className={platformFont.variable} suppressHydrationWarning><head><script dangerouslySetInnerHTML={{ __html: initTheme }} /></head><body><AppLaunchExperience />{children}<SocialFollowModal /></body></html>;
+  return <html lang="en" className={`${platformFont.variable} ${brandLatinFont.variable} ${brandArabicFont.variable}`} suppressHydrationWarning><head><script dangerouslySetInnerHTML={{ __html: initTheme }} /></head><body><AppLaunchExperience />{children}<SocialFollowModal /></body></html>;
 }
