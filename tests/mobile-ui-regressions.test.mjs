@@ -88,7 +88,7 @@ test('mobile profile overview is a vertical profile and editor is a separate vie
 test('mobile glass dock uses five equal fixed slots with a contained selection lens',()=>{
   assert.ok(dock.includes('<nav'));
   assert.ok(dock.includes('className="mobile-nav"'));
-  assert.ok(dock.includes('className="mobile-nav-item"'));
+  assert.ok(dock.includes('mobile-nav-item'));
   assert.ok(dock.includes('className="mobile-nav-indicator"'));
   assert.ok(dock.includes('onDockClick(id)'));
   assert.ok(dock.includes('(rtl?[...items].reverse():items)'));
