@@ -2,7 +2,6 @@
 import {useEffect,useRef,useState} from 'react';
 import {createPortal} from 'react-dom';
 import {Icon} from './navigation-ui';
-import {TabBar} from 'glisse';
 import {detectInstalled,normalizeAppVersion} from '../lib/pwa.mjs';
 import {RELEASE_BUILD,RELEASE_VERSION} from '../lib/release.mjs';
 
