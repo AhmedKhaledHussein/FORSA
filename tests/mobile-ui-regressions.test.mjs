@@ -29,6 +29,9 @@ test('Arabic homepage search preserves RTL alignment and shifts the action inwar
 const workspace = read('../app/home-client.jsx');
 const dock = read('../app/pwa-ui.jsx');
 const pwaStyles = read('../app/pwa.css');
+const navigationUi = read('../app/navigation-ui.jsx');
+const notificationUi = read('../app/notification-ui.jsx');
+const notificationStyles = read('../app/notifications.css');
 
 test('English mobile homepage hero matches the Arabic two-line layout and lower search placement',()=>{
   assert.ok(workspace.includes('englishHeroTitleParts'));
@@ -106,4 +109,15 @@ test('bookmark and carousel controls use fixed compact dimensions',()=>{
 test('mobile public header utilities render as unboxed icons while retaining circular avatar',()=>{
   assert.match(heroStyles,/\.app>header\.public-header \.headerActions>button[\s\S]*border:0!important/);
   assert.match(heroStyles,/\.app>header\.public-header \.headerActions \.nav-avatar[\s\S]*border-radius:50%!important/);
+});
+
+test('header dropdowns and notification inbox use Glisse Glass instead of hand-built blur surfaces',()=>{
+  assert.ok(navigationUi.includes("import {Glass} from 'glisse'"));
+  assert.ok(navigationUi.includes('<Glass className="nav-popover"'));
+  assert.ok(notificationUi.includes('<Glass className={\'notification-bell-panel'));
+  assert.ok(notificationStyles.includes('.notification-bell-panel>section'));
+  assert.doesNotMatch(notificationStyles,/\.notification-bell-panel-pointer/);
+  const glassRules=heroStyles.slice(heroStyles.indexOf('/* Glisse header menus: layout only'));
+  assert.ok(glassRules.includes('.nav-popover{position:absolute'));
+  assert.ok(!glassRules.includes('backdrop-filter'));
 });
