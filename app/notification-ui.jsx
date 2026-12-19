@@ -2,6 +2,7 @@
 import {useEffect,useRef,useState} from 'react';
 import {createPortal} from 'react-dom';
 import {Icon} from './navigation-ui';
+import {Glass} from 'glisse';
 import {getNotificationPanelPosition} from '../lib/notification-position.mjs';
 import {notificationRequest,deviceId,platform,supportsPush,enableDevice,revokeDevice,checkPushOwnership,safeDestination,shouldShowNotificationOnboarding} from '../lib/notifications-client.mjs';
 const labels={system:['System','النظام'],opportunity:['Opportunities','الفرص'],application:['Applications','التقديمات'],marketing:['Marketing','العروض']};
@@ -137,12 +138,9 @@ export function NotificationBell({t,count,items=[],loading=false,error='',refres
   }
  }
  const panel=mounted&&typeof document!=='undefined'?createPortal(
-  <>
-   <span aria-hidden="true" className={'notification-bell-panel-pointer '+(position.above?'is-above ':'')+(open?'is-open':'')}
-    style={{top:(position.above?position.top+position.maxHeight-6:position.top-6)+'px',left:position.left+position.arrowX+'px',visibility:position.ready?'visible':'hidden'}}/>
-  <section id="forsa-notification-bell-panel" ref={panelRef} className={'notification-bell-panel '+(position.above?'is-above ':'')+(open?'is-open':'')}
-   style={{top:position.top+'px',left:position.left+'px',width:position.width+'px',maxHeight:position.maxHeight+'px',visibility:position.ready?'visible':'hidden','--notification-arrow-x':position.arrowX+'px'}}
-   dir={arabic?'rtl':'ltr'} role="dialog" aria-labelledby="forsa-notification-bell-title">
+  <Glass className={'notification-bell-panel '+(position.above?'is-above ':'')+(open?'is-open':'')}
+   style={{position:'fixed',top:position.top+'px',left:position.left+'px',width:position.width+'px',maxHeight:position.maxHeight+'px',visibility:position.ready?'visible':'hidden',borderRadius:22,padding:14}}>
+  <section id="forsa-notification-bell-panel" ref={panelRef} dir={arabic?'rtl':'ltr'} role="dialog" aria-labelledby="forsa-notification-bell-title">
    <div className="notification-bell-panel__heading">
     <div><strong id="forsa-notification-bell-title">{t('Notifications','الإشعارات')}</strong><small>{t('Your latest updates','أحدث التحديثات')}</small></div>
     <button type="button" className="ghost notification-bell-panel__refresh" onClick={()=>{setLocalError('');if(typeof refresh==='function')refresh()}}>{t('Refresh','تحديث')}</button>
@@ -161,7 +159,7 @@ export function NotificationBell({t,count,items=[],loading=false,error='',refres
      </button>)}</div>}
    <button type="button" className="ghost notification-bell-panel__all" onClick={()=>{setOpen(false);if(typeof go==='function')go('notifications')}}>{t('View all notifications','عرض جميع الإشعارات')}</button>
   </section>
-  </>,document.body):null;
+  </Glass>,document.body):null;
  return <div className="notification-popover">
   <button ref={triggerRef} type="button" className="ghost notification-bell" aria-label={t('Notifications','الإشعارات')+(count?' '+count:'')} aria-expanded={open} aria-haspopup="dialog" aria-controls="forsa-notification-bell-panel" onClick={()=>{
    if(open){setOpen(false);return}
