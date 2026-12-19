@@ -307,108 +307,33 @@ html[data-theme=light] .forsa-update-screen{background:radial-gradient(ellipse a
 @media(max-width:380px){.forsa-update-version-grid{gap:5px}.forsa-update-version-grid>div{padding:9px 4px}.forsa-update-version-grid small{font-size:9px}.forsa-update-version-grid strong{font-size:11px}}@media(prefers-reduced-motion:reduce){.forsa-update-track span{transition:none}}
 
 
-/* Stable five-slot FORSA dock: fixed geometry, independent of Glisse's
-   intrinsic label sizing. Liquid-glass material and a single fitted lens. */
-@media(max-width:1024px){
+
+
+/* Glisse owns the Liquid Glass material and selection lens.
+   This class only controls the dock's placement and responsive footprint. */
+@media(max-width:767px){
  .mobile-dock{
   position:fixed!important;
-  inset-inline: max(12px,env(safe-area-inset-left)) max(12px,env(safe-area-inset-right))!important;
-  bottom:0!important;
+  z-index:90!important;
+  inset-inline:12px!important;
+  bottom:calc(8px + env(safe-area-inset-bottom))!important;
+  display:flex!important;
+  justify-content:center!important;
   width:auto!important;
   max-width:520px!important;
-  padding:0 0 calc(10px + env(safe-area-inset-bottom))!important;
   margin-inline:auto!important;
   pointer-events:none!important;
-  z-index:90!important;
  }
- .mobile-nav{
-  box-sizing:border-box!important;
-  display:grid!important;
-  grid-template-columns:repeat(5,minmax(0,1fr))!important;
-  grid-template-rows:1fr!important;
-  align-items:stretch!important;
-  justify-content:stretch!important;
-  gap:0!important;
+ .mobile-dock .forsa-glisse-tabbar{
+  pointer-events:auto!important;
   width:100%!important;
-  height:72px!important;
-  min-height:72px!important;
-  padding:5px!important;
-  overflow:hidden!important;
-  direction:ltr!important;
-  border:1px solid var(--mobile-glass-border)!important;
-  border-radius:999px!important;
-  background:var(--mobile-glass-background)!important;
-  box-shadow:var(--mobile-glass-shadow)!important;
-  -webkit-backdrop-filter:blur(24px) saturate(165%)!important;
-  backdrop-filter:blur(24px) saturate(165%)!important;
-  touch-action:pan-y!important;
- }
- .mobile-nav-item,
- .mobile-nav-item:hover,
- .mobile-nav-item:focus,
- .mobile-nav-item:focus-visible{
-  box-sizing:border-box!important;
-  display:flex!important;
-  flex:0 0 auto!important;
-  flex-direction:column!important;
-  align-items:center!important;
-  justify-content:center!important;
-  gap:3px!important;
-  width:100%!important;
+  max-width:100%!important;
   min-width:0!important;
-  max-width:none!important;
-  height:100%!important;
-  min-height:0!important;
-  margin:0!important;
-  padding:3px 1px!important;
-  border:0!important;
-  border-radius:999px!important;
-  background:transparent!important;
-  box-shadow:none!important;
-  transform:none!important;
-  color:var(--mobile-glass-icon)!important;
-  font:inherit!important;
-  line-height:1!important;
-  white-space:nowrap!important;
+  direction:inherit!important;
+  --lg-thumb-inset:5px;
+  --lg-lens-grow-x:8px;
+  --lg-lens-grow-y:6px;
+  --lg-press-stretch:none;
  }
- .mobile-nav-item.mobile-active{color:var(--mobile-glass-active-icon)!important}
- .mobile-nav-icon{
-  display:grid!important;place-items:center!important;
-  flex:0 0 27px!important;width:27px!important;height:27px!important;
-  margin:0!important;padding:0!important;
-  border:0!important;border-radius:0!important;
-  background:transparent!important;box-shadow:none!important;
-  transform:none!important;
- }
- .mobile-nav-icon svg{display:block!important;width:25px!important;height:25px!important;max-width:25px!important;max-height:25px!important}
- .mobile-nav-label{
-  display:block!important;max-width:100%!important;
-  overflow:hidden!important;text-overflow:ellipsis!important;
-  font-size:10px!important;font-weight:500!important;
-  line-height:1.2!important;letter-spacing:0!important;
- }
- .mobile-nav-indicator{
-  z-index:1!important;top:5px!important;bottom:5px!important;
-  max-width:calc(20% - 2px)!important;
-  border-radius:999px!important;
-  pointer-events:none!important;
-  background:var(--mobile-glass-indicator)!important;
-  border:1px solid var(--mobile-glass-indicator-border)!important;
-  box-shadow:var(--mobile-glass-indicator-shadow)!important;
- }
- .mobile-nav-item{z-index:2!important}
- .mobile-nav::before,.mobile-nav::after{pointer-events:none!important}
- .mobile-nav[data-compact="true"]{transform:scale(.94)!important}
-}
-@media(max-width:380px){
- .mobile-nav{height:64px!important;min-height:64px!important;padding:4px!important}
- .mobile-nav-label{font-size:9px!important}
- .mobile-nav-icon{flex-basis:24px!important;width:24px!important;height:24px!important}
- .mobile-nav-icon svg{width:22px!important;height:22px!important}
-}
-@media(prefers-reduced-transparency:reduce){
- @media(max-width:1024px){.mobile-nav{-webkit-backdrop-filter:none!important;backdrop-filter:none!important}}
-}
-@media(prefers-reduced-motion:reduce){
- .mobile-nav,.mobile-nav-indicator,.mobile-nav-icon{transition:none!important;animation:none!important}
+ .mobile-dock.mobile-dock-compact .forsa-glisse-tabbar{transform:scale(.96);transform-origin:center bottom}
 }
