@@ -62,7 +62,7 @@ export function usePwa(){
  }
  function closeUpdatePort(){try{updatePort.current?.close()}catch{}updatePort.current=null}
  useEffect(()=>{
-  let alive=true,updateFound,webInterval;
+  let alive=true,updateFound,webInterval,startupIdleId=null,startupIdleUsesTimeout=false;
   const mq=matchMedia('(max-width: 767px)'),standalone=matchMedia('(display-mode: standalone)');
   const sync=()=>{const appMode=detectInstalled();standaloneRef.current=appMode;I(appMode);M(mq.matches);O(!navigator.onLine);const vv=window.visualViewport;K(!!vv&&window.innerHeight-vv.height>140)};
   const install=e=>{e.preventDefault();P(e)};
@@ -127,22 +127,27 @@ export function usePwa(){
   for(const name of ['online','offline','resize'])window.addEventListener(name,sync);
   window.visualViewport?.addEventListener('resize',sync);mq.addEventListener('change',sync);standalone.addEventListener('change',sync);
   window.addEventListener('beforeinstallprompt',install);window.addEventListener('appinstalled',done);
-  if('serviceWorker' in navigator&&window.isSecureContext){
-   navigator.serviceWorker.addEventListener('controllerchange',controller);
-   navigator.serviceWorker.register('/sw.js',{scope:'/',updateViaCache:'none'}).then(reg=>{
-    if(!alive)return;registration.current=reg;
-    if(reg.active&&detectInstalled())requestWorkerVersion(reg.active).then(info=>{if(alive&&info?.version){try{localStorage.setItem('forsa-installed-version',info.version);localStorage.setItem('forsa-installed-build',info.build||'')}catch{}}});
-    if(reg.waiting&&navigator.serviceWorker.controller&&detectInstalled())inspectWaiting(reg.waiting);
-    updateFound=()=>watch(reg.installing);reg.addEventListener('updatefound',updateFound);watch(reg.installing);
-    reg.update().catch(()=>{});
-   }).catch(()=>{if(alive)S('registration-error')});
-  }
+  const startBackgroundChecks=()=>{
+   if(!alive)return;
+   if('serviceWorker' in navigator&&window.isSecureContext){
+    navigator.serviceWorker.addEventListener('controllerchange',controller);
+    navigator.serviceWorker.register('/sw.js',{scope:'/',updateViaCache:'none'}).then(reg=>{
+     if(!alive)return;registration.current=reg;
+     if(reg.active&&detectInstalled())requestWorkerVersion(reg.active).then(info=>{if(alive&&info?.version){try{localStorage.setItem('forsa-installed-version',info.version);localStorage.setItem('forsa-installed-build',info.build||'')}catch{}}});
+     if(reg.waiting&&navigator.serviceWorker.controller&&detectInstalled())inspectWaiting(reg.waiting);
+     updateFound=()=>watch(reg.installing);reg.addEventListener('updatefound',updateFound);watch(reg.installing);
+     reg.update().catch(()=>{});
+    }).catch(()=>{if(alive)S('registration-error')});
+   }
+   checkWebRelease();
+  };
+  if('requestIdleCallback' in window){startupIdleId=window.requestIdleCallback(startBackgroundChecks,{timeout:2200})}
+  else{startupIdleUsesTimeout=true;startupIdleId=window.setTimeout(startBackgroundChecks,1400)}
   const visibility=()=>{if(document.visibilityState==='visible'){sync();registration.current?.update().catch(()=>{});checkWebRelease()}};
   document.addEventListener('visibilitychange',visibility);
   webInterval=window.setInterval(checkWebRelease,180000);
-  checkWebRelease();
   return()=>{
-   alive=false;clearUpdateTimers();closeUpdatePort();if(webInterval)window.clearInterval(webInterval);
+   alive=false;if(startupIdleId!==null){if(startupIdleUsesTimeout)window.clearTimeout(startupIdleId);else window.cancelIdleCallback?.(startupIdleId)}clearUpdateTimers();closeUpdatePort();if(webInterval)window.clearInterval(webInterval);
    for(const name of ['online','offline','resize'])window.removeEventListener(name,sync);
    window.visualViewport?.removeEventListener('resize',sync);mq.removeEventListener('change',sync);standalone.removeEventListener('change',sync);
    window.removeEventListener('beforeinstallprompt',install);window.removeEventListener('appinstalled',done);
