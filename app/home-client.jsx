@@ -24,6 +24,53 @@ const url=process.env.NEXT_PUBLIC_SUPABASE_URL,key=process.env.NEXT_PUBLIC_SUPAB
 const db=url&&key?createClient(url,key):null;
 const cats=['scholarship','internship','job','course','program','competition','event'];
 const catNames={scholarship:['Scholarships','المنح'],internship:['Internships','التدريبات'],job:['Jobs','الوظائف'],course:['Courses','الكورسات'],program:['Programs','البرامج'],competition:['Competitions','المسابقات'],event:['Events','الفعاليات']};
+const categoryImageFallbacks={
+ event:[
+  'https://images.unsplash.com/photo-1511578314322-379afb476865?w=1200&auto=format&fit=crop',
+  'https://images.unsplash.com/photo-1492684223066-81342ee5ff30?w=1200&auto=format&fit=crop',
+  'https://images.unsplash.com/photo-1540575467063-178a50c2df87?w=1200&auto=format&fit=crop',
+  'https://images.unsplash.com/photo-1511795409834-ef04bbd61622?w=1200&auto=format&fit=crop',
+  'https://images.unsplash.com/photo-1505373877841-8d25f7d46678?w=1200&auto=format&fit=crop',
+  'https://images.unsplash.com/photo-1517457373958-b7bdd4587205?w=1200&auto=format&fit=crop'
+ ],
+ course:[
+  'https://images.unsplash.com/photo-1516321318423-f06f85e504b3?w=1200&auto=format&fit=crop',
+  'https://images.unsplash.com/photo-1555949963-aa79dcee981c?w=1200&auto=format&fit=crop',
+  'https://images.unsplash.com/photo-1451187580459-43490279c0fa?w=1200&auto=format&fit=crop',
+  'https://images.unsplash.com/photo-1518770660439-4636190af475?w=1200&auto=format&fit=crop'
+ ],
+ internship:[
+  'https://images.unsplash.com/photo-1521737711867-e3b97375f902?w=1200&auto=format&fit=crop',
+  'https://images.unsplash.com/photo-1552664730-d307ca884978?w=1200&auto=format&fit=crop',
+  'https://images.unsplash.com/photo-1519389950473-47ba0277781c?w=1200&auto=format&fit=crop'
+ ],
+ program:[
+  'https://images.unsplash.com/photo-1522071820081-009f0129c71c?w=1200&auto=format&fit=crop',
+  'https://images.unsplash.com/photo-1516321318423-f06f85e504b3?w=1200&auto=format&fit=crop',
+  'https://images.unsplash.com/photo-1563986768609-322da13575f3?w=1200&auto=format&fit=crop'
+ ],
+ job:[
+  'https://images.unsplash.com/photo-1497366754035-f200968a6e72?w=1200&auto=format&fit=crop',
+  'https://images.unsplash.com/photo-1460925895917-afdab827c52f?w=1200&auto=format&fit=crop'
+ ],
+ scholarship:[
+  'https://images.unsplash.com/photo-1523050854058-8df90110c9f1?w=1200&auto=format&fit=crop',
+  'https://images.unsplash.com/photo-1532094349884-543bc11b234d?w=1200&auto=format&fit=crop',
+  'https://images.unsplash.com/photo-1503676260728-1c00da094a0b?w=1200&auto=format&fit=crop'
+ ],
+ competition:[
+  'https://images.unsplash.com/photo-1516321318423-f06f85e504b3?w=1200&auto=format&fit=crop',
+  'https://images.unsplash.com/photo-1522071820081-009f0129c71c?w=1200&auto=format&fit=crop'
+ ]
+};
+function fallbackImagesFor(o){
+ const list=categoryImageFallbacks[o.category]||categoryImageFallbacks.program;
+ const key=String(o.id||o.title||'forsa');
+ let hash=0;for(let i=0;i<key.length;i++)hash=(hash*31+key.charCodeAt(i))>>>0;
+ const start=hash%list.length;
+ return [...list.slice(start),...list.slice(0,start)];
+}
+function fallbackImageFor(o){return fallbackImagesFor(o)[0]}
 const stages=['interested','preparing','applied','interview','accepted','rejected','withdrawn'];
 const empty={source_entry_id:null,organization_entry_id:null,country_entry_id:null,title:'',organization:'',category:'scholarship',summary:'',country:'',official_url:'',share_image_url:'',organization_logo_url:'',course_price_status:'unknown',course_price_amount:'',course_price_currency:'EGP',eligibility:'',required_country:'',required_education:'',required_major:'',required_skills:'',required_languages:'',minimum_experience_years:'',deadline_at:'',status:'draft'};
 const blankProfile={full_name:'',country:'',country_code:'',city:'',user_type:null,other_user_type:'',headline:'',summary:'',institution_name:'',institution_country_code:'',institution_classification:'',institution_ownership:'',education_level:'',major:'',skills:'',languages:'',experience_years:null,graduation_year:null,preferred_category:'',target_roles:[],interest_areas:[],target_countries:[],target_opportunity_types:[],preferred_work_modes:[],profile_visibility:'private',public_profile_slug:'',public_profile_sections:[]};
@@ -174,7 +221,7 @@ export default function Home({initialPath='/'}){
  function cards(list,variant='standard',emptyCopy=null){
   if(!list.length)return <div className={`empty ${variant==='image'?'opportunity-empty':''}`}><img src="/brand/symbol.svg" alt=""/><h3>{emptyCopy?.title||t('No opportunities to show yet','لا توجد فرص للعرض حاليًا')}</h3><p>{emptyCopy?.description||t('Verified opportunities will appear here when published.','ستظهر الفرص الموثقة هنا عند نشرها.')}</p></div>;
   return <div className={`cards ${variant==='image'?'cards-with-images':''}`}>{list.map(o=>{const v=evaluate(profile,o);return <article className={`op ${variant==='image'?'op-image-card':''}`} key={o.id}>
-   {variant==='image'&&<div className="op-card-image"><div className="op-image-placeholder"><img src="/brand/symbol.svg" alt=""/><span>{cat(o.category)}</span></div>{o.share_image_url&&<img className="op-card-image-source" src={o.share_image_url} alt="" loading="lazy" decoding="async" onError={e=>{e.currentTarget.hidden=true}}/>}<span className="op-image-type">{cat(o.category)}</span></div>}
+   {variant==='image'&&<div className="op-card-image"><div className="op-image-placeholder"><img src="/brand/symbol.svg" alt=""/><span>{cat(o.category)}</span></div><img className="op-card-image-source" src={o.share_image_url||fallbackImageFor(o)} alt={o.title} loading="lazy" decoding="async" data-fallback-index="0" onError={e=>{const el=e.currentTarget;const fallbacks=fallbackImagesFor(o);const next=Number(el.dataset.fallbackIndex||0)+1;if(next<fallbacks.length){el.dataset.fallbackIndex=String(next);el.src=fallbacks[next]}else{el.hidden=true}}}/><span className="op-image-type">{cat(o.category)}</span></div>}
    <div className="op-institution" title={o.organization}><span className="op-institution-mark"><span>{(o.organization||'F').trim().charAt(0).toUpperCase()}</span>{o.organization_logo_url&&<img src={o.organization_logo_url} alt="" loading="lazy" decoding="async" onError={e=>{const el=e.currentTarget;let domain='';try{domain=new URL(o.organization_logo_url).pathname.replaceAll('/','')}catch{}if(domain&&!el.dataset.fallback){el.dataset.fallback='1';el.src='https://www.google.com/s2/favicons?domain='+encodeURIComponent(domain)+'&sz=128'}else el.hidden=true}}/>}</span><span className="op-institution-name">{o.organization||t('Opportunity provider','الجهة المانحة')}</span></div>
    <div className="spread"><span className="tag">{cat(o.category)}</span><button className="ghost save-opportunity-button" aria-label={hasSaved(o.id)?'Remove saved':'Save'} aria-pressed={hasSaved(o.id)} onClick={()=>toggle(o)}><AdminIcon name="bookmark" size={18}/></button></div><h3>{o.title}</h3>{['course','event'].includes(o.category)&&<div className={`course-price course-price--${o.course_price_status||'unknown'}`}>{o.course_price_status==='free'?t('Free','مجاني'):o.course_price_status==='paid'&&o.course_price_amount!==null&&o.course_price_amount!==undefined?new Intl.NumberFormat(ar?'ar-EG':'en-US',{style:'currency',currency:o.course_price_currency||'EGP',maximumFractionDigits:2}).format(Number(o.course_price_amount)):t('Price not announced','السعر غير معلن')}</div>}<p className="muted">{o.country||t('Location not specified','الموقع غير محدد')}</p><p className="clamp">{o.summary}</p><div className="meta">{o.category==='event'?t('Event date','موعد الفعالية'):t('Deadline','الموعد')}: {o.category==='event'&&o.deadline_at?new Date(o.deadline_at).toLocaleDateString(ar?'ar-EG':'en-GB',{dateStyle:'medium'}):date(o.deadline_at)}</div>{user&&<small>{v.status} · {v.score===null?t('No score','لا توجد درجة'):v.score+'% '+t('match','تطابق')} · {v.scoreCoverage}% {t('data coverage','تغطية البيانات')}</small>}<div className="actions"><button className="secondary" onClick={()=>openDetail(o)}>{t('View details','عرض التفاصيل')} <AdminIcon name="external" size={13}/></button><button className="ghost" onClick={()=>shareOpportunity(o)}>{t('Share','مشاركة')} <AdminIcon name="external" size={13}/></button></div></article>})}</div>;
  }
