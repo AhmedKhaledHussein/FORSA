@@ -1,6 +1,7 @@
 import { IBM_Plex_Sans_Arabic } from 'next/font/google';
 import localFont from 'next/font/local';
 import './globals.css';
+import 'glisse/styles.css';
 import './profile-refinements.css';
 import './experience.css';
 import './pwa.css';
