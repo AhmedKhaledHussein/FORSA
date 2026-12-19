@@ -974,3 +974,103 @@ input:focus,select:focus,textarea:focus{
  .hero-search{padding:5px 6px!important;gap:6px!important}
  .hero-search .lg-button{padding-inline:14px!important;min-width:68px}
 }
+
+
+/* Mobile Liquid Glass dock: one continuous well, one moving selection lens. */
+.forsa-liquid-tabbar.lg-tab-bar{
+ display:flex!important;
+ align-items:center!important;
+ justify-content:center!important;
+ box-sizing:border-box!important;
+ width:100%!important;
+ max-width:570px!important;
+ min-width:0!important;
+ --lg-tab-width:clamp(52px,calc((100vw - 82px)/5),72px);
+ --lg-tab-height:54px;
+ --lg-tab-inset:5px;
+ --lg-lens-grow-x:18px;
+ --lg-lens-grow-y:12px;
+ --lg-fill:#8754ff;
+ --lg-tab-selected:#ffffff;
+ --lg-glass:rgba(25,21,39,.68);
+ --lg-field-glass:rgba(75,66,96,.32);
+ --lg-field-glass-active:rgba(105,91,135,.4);
+ --lg-field-outline:rgba(220,205,255,.22);
+ --lg-field-shade:rgba(0,0,0,.18);
+ --lg-field-inner:rgba(255,255,255,.035);
+ --lg-field-shine:.42;
+ --lg-blur:25px;
+ padding:5px!important;
+ border-radius:999px!important;
+ background:var(--lg-field-glass)!important;
+ box-shadow:0 12px 34px rgba(0,0,0,.3),inset 0 1px 0 rgba(255,255,255,.18)!important;
+}
+.forsa-liquid-tabbar.lg-tab-bar .lg-tab-labels,
+.forsa-liquid-tabbar.lg-tab-bar .lg-tab-row{max-width:100%!important}
+.forsa-liquid-tabbar.lg-tab-bar .lg-tab{
+ min-width:0!important;
+ min-height:0!important;
+ width:var(--lg-tab-width)!important;
+ height:var(--lg-tab-height)!important;
+ flex:0 0 var(--lg-tab-width)!important;
+ padding:0!important;
+ margin:0!important;
+ border:0!important;
+ border-radius:999px!important;
+ background:transparent!important;
+ box-shadow:none!important;
+ color:var(--fg,#f5f2ff)!important;
+ line-height:1.15!important;
+}
+.forsa-liquid-tabbar.lg-tab-bar .lg-tab[data-selected]{color:#fff!important}
+.forsa-liquid-tabbar.lg-tab-bar .lg-tab-icon svg{width:23px!important;height:23px!important;display:block}
+.forsa-liquid-tabbar.lg-tab-bar .lg-tab-copy{width:var(--lg-tab-width)!important;height:var(--lg-tab-height)!important}
+.forsa-liquid-tabbar.lg-tab-bar .lg-tab-lens{
+ border-radius:999px!important;
+ background:rgba(135,84,255,.25)!important;
+}
+.forsa-liquid-tabbar.lg-tab-bar .lg-tab-tint{border-radius:999px!important}
+html[data-theme="light"] .forsa-liquid-tabbar.lg-tab-bar{
+ --lg-field-glass:rgba(255,255,255,.62);
+ --lg-field-glass-active:rgba(255,255,255,.78);
+ --lg-field-outline:rgba(74,52,110,.18);
+ --lg-field-shade:rgba(50,30,80,.1);
+ --lg-field-inner:rgba(255,255,255,.38);
+ --lg-field-shine:.65;
+ --lg-tab-selected:#fff;
+ box-shadow:0 12px 32px rgba(40,25,65,.17),inset 0 1px 0 rgba(255,255,255,.8)!important;
+}
+html[data-theme="light"] .forsa-liquid-tabbar.lg-tab-bar .lg-tab{color:#302642!important}
+html[data-theme="light"] .forsa-liquid-tabbar.lg-tab-bar .lg-tab[data-selected]{color:#fff!important}
+@media(max-width:390px){
+ .forsa-liquid-tabbar.lg-tab-bar{--lg-tab-width:clamp(48px,calc((100vw - 82px)/5),62px);--lg-tab-height:50px}
+ .forsa-liquid-tabbar.lg-tab-bar .lg-tab{font-size:9px!important}
+ .forsa-liquid-tabbar.lg-tab-bar .lg-tab-icon svg{width:21px!important;height:21px!important}
+}
+@media(max-width:767px){
+ /* Header utilities are floating glyphs, not individual boxed buttons. */
+ .app>header.public-header .headerActions .nav-trigger,
+ .app>header.public-header .headerActions .nav-trigger:hover,
+ .app>header.public-header .headerActions .nav-trigger:focus-visible{
+  min-width:38px!important;width:auto!important;min-height:40px!important;height:40px!important;
+  padding:2px 5px!important;gap:4px!important;
+  border:1px solid transparent!important;border-radius:12px!important;
+  background:transparent!important;box-shadow:none!important;transform:none!important;
+ }
+ .app>header.public-header .headerActions .nav-trigger .nav-chevron{display:none}
+ .app>header.public-header .headerActions .account-dropdown .nav-trigger{
+  padding:0!important;min-width:40px!important;width:40px!important;
+  border:0!important;background:transparent!important;box-shadow:none!important;
+ }
+ .app>header.public-header .headerActions .nav-avatar{
+  width:36px!important;height:36px!important;border-radius:50%!important;
+  border:1.5px solid var(--accent,#8754ff)!important;overflow:hidden!important;
+ }
+ .app>header.public-header .headerActions .nav-avatar img{width:100%;height:100%;object-fit:cover}
+ .app>header.public-header .brand{
+  padding:0!important;border:0!important;background:transparent!important;box-shadow:none!important
+ }
+ .app>header.public-header .headerActions .nav-dropdown{
+  border:0!important;padding:0!important;margin:0!important;background:transparent!important;box-shadow:none!important
+ }
+}
