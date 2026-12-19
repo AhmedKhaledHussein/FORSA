@@ -39,7 +39,7 @@ test('only an installed mobile standalone app receives the launch experience', (
 });
 
 test('launch duration covers the full drawing, lockup and exit sequence', () => {
-  assert.equal(APP_LAUNCH_DURATION_MS, 2520);
+  assert.equal(APP_LAUNCH_DURATION_MS, 1800);
 });
 
 test('standalone detection is bootstrapped before hydration and the launch layer is mounted globally', () => {
