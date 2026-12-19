@@ -1129,3 +1129,43 @@ html[data-theme="light"] .forsa-liquid-tabbar.lg-tab-bar .lg-tab[data-selected]{
  .app>header.public-header .headerActions .nav-avatar img{width:100%;height:100%;object-fit:cover}
  .app>header.public-header .brand{border:0!important;background:transparent!important;box-shadow:none!important;padding:0!important}
 }
+
+
+/* Consistent control geometry: icon-only actions stay compact; circular
+   carousel controls remain true circles; card actions share one height. */
+.home-layout .save-opportunity-button,
+.home-layout .save-opportunity-button:hover,
+.home-layout .save-opportunity-button:focus-visible{
+ box-sizing:border-box!important;
+ display:inline-grid!important;place-items:center!important;
+ flex:0 0 42px!important;width:42px!important;min-width:42px!important;max-width:42px!important;
+ height:42px!important;min-height:42px!important;max-height:42px!important;
+ padding:0!important;margin:0!important;border-radius:14px!important;
+ background:transparent!important;box-shadow:none!important;transform:none!important;
+}
+.home-layout .save-opportunity-button svg{width:20px!important;height:20px!important}
+.home-layout .rail-arrow,
+.home-layout .rail-arrow:hover,
+.home-layout .rail-arrow:focus-visible{
+ box-sizing:border-box!important;
+ display:inline-grid!important;place-items:center!important;
+ flex:0 0 46px!important;width:46px!important;min-width:46px!important;max-width:46px!important;
+ height:46px!important;min-height:46px!important;max-height:46px!important;
+ padding:0!important;margin:0!important;border-radius:50%!important;
+ line-height:1!important;font-size:25px!important;
+}
+.home-layout .actions{display:flex!important;flex-wrap:wrap!important;align-items:center!important;gap:10px!important}
+.home-layout .actions>button,
+.home-layout .actions>a{
+ box-sizing:border-box!important;display:inline-flex!important;align-items:center!important;justify-content:center!important;
+ min-height:44px!important;height:auto!important;max-width:100%!important;
+ padding:10px 16px!important;border-radius:16px!important;line-height:1.25!important;
+}
+.home-layout .spread{display:flex!important;align-items:center!important;justify-content:space-between!important;gap:10px!important}
+.home-layout .spread>.tag{min-width:0!important;max-width:calc(100% - 52px)!important}
+.home-layout button:disabled{cursor:not-allowed!important;transform:none!important;opacity:.55}
+@media(max-width:650px){
+ .home-layout .rail-controls{display:flex!important;align-items:center!important;gap:10px!important}
+ .home-layout .rail-arrow{flex-basis:44px!important;width:44px!important;min-width:44px!important;height:44px!important;min-height:44px!important}
+ .home-layout .actions>button,.home-layout .actions>a{min-height:42px!important;padding:9px 13px!important}
+}
