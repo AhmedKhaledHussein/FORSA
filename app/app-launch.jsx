@@ -38,17 +38,28 @@ export default function AppLaunchExperience() {
     return () => window.clearTimeout(timer);
   }, []);
 
+  // Never make someone wait for it: a tap goes straight to the app.
+  const skip = () => document.documentElement.removeAttribute('data-forsa-installed');
+
   return (
-    <div className="forsa-launch-screen" aria-hidden="true" role="presentation">
-      <div className="forsa-launch-glow" />
+    <div className="forsa-launch-screen" aria-hidden="true" role="presentation" onPointerDown={skip}>
+      <div className="forsa-launch-aurora" />
       <div className="forsa-launch-lockup">
         <span className="forsa-launch-mark">
-          <svg
-            viewBox="0 0 252 250"
-            xmlns="http://www.w3.org/2000/svg"
-            focusable="false"
-            aria-hidden="true"
-          >
+          <span className="forsa-launch-halo" />
+          <svg className="forsa-launch-outline" viewBox="0 0 252 250" focusable="false" aria-hidden="true">
+            <defs>
+              <linearGradient id="forsa-launch-line" x1="0" y1="1" x2="1" y2="0">
+                <stop offset="0" stopColor="#5B34FF" />
+                <stop offset=".55" stopColor="#8B5CFF" />
+                <stop offset="1" stopColor="#D3B0FF" />
+              </linearGradient>
+            </defs>
+            <path className="forsa-launch-line" d={OUTER_MARK_PATH} pathLength="1" />
+            <path className="forsa-launch-line forsa-launch-line-inner" d={INNER_MARK_PATH} pathLength="1" />
+            <path className="forsa-launch-tracer" d={OUTER_MARK_PATH} pathLength="1" />
+          </svg>
+          <svg className="forsa-launch-solid" viewBox="0 0 252 250" focusable="false" aria-hidden="true">
             <defs>
               <linearGradient id="forsa-launch-fill-main" x1="0" y1="1" x2="1" y2="0">
                 <stop offset="0" stopColor="#3210E8" />
@@ -59,22 +70,13 @@ export default function AppLaunchExperience() {
                 <stop offset="0" stopColor="#1C16B8" />
                 <stop offset="1" stopColor="#9B65FF" />
               </linearGradient>
-              <linearGradient id="forsa-launch-outline" x1="0" y1="1" x2="1" y2="0">
-                <stop offset="0" stopColor="#3210E8" />
-                <stop offset=".55" stopColor="#713CFF" />
-                <stop offset="1" stopColor="#C18AFF" />
-              </linearGradient>
             </defs>
-            <path
-              className="forsa-launch-shape forsa-launch-shape-outer"
-              d={OUTER_MARK_PATH}
-              pathLength="1"
-            />
-            <path
-              className="forsa-launch-shape forsa-launch-shape-inner"
-              d={INNER_MARK_PATH}
-              pathLength="1"
-            />
+            <path fill="url(#forsa-launch-fill-main)" d={OUTER_MARK_PATH} />
+            <path fill="url(#forsa-launch-fill-inner)" d={INNER_MARK_PATH} />
+          </svg>
+          <span className="forsa-launch-sheen" />
+          <svg className="forsa-launch-spark" viewBox="0 0 252 250" focusable="false" aria-hidden="true">
+            <circle className="forsa-launch-ring" cx="133" cy="125" r="24" />
             <path className="forsa-launch-star" d={STAR_PATH} />
           </svg>
         </span>

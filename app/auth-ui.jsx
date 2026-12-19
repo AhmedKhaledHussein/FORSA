@@ -2,6 +2,7 @@
 
 import React, { useEffect, useState } from 'react';
 import {AdminIcon} from './admin-icon';
+import {Action,ArrowIcon} from './glass-ui';
 
 function GoogleMark() {
   return <svg className="auth-google-mark" viewBox="0 0 48 48" aria-hidden="true">
@@ -100,10 +101,10 @@ export default function AuthPanel({
         </div>
 
         {showSocial && <>
-          <button className="auth-google" type="button" onClick={onGoogle} disabled={busy}>
+          <Action className="auth-google" onClick={onGoogle} disabled={busy}>
             <GoogleMark/>
             <span>{text('Continue with Google', 'المتابعة باستخدام Google')}</span>
-          </button>
+          </Action>
           <div className="auth-divider"><span>{text('or continue with email', 'أو المتابعة بالبريد الإلكتروني')}</span></div>
         </>}
 
@@ -148,10 +149,10 @@ export default function AuthPanel({
 
           {mode === 'login' && <button className="auth-text-link auth-forgot" type="button" onClick={() => onMode('reset')}>{text('Forgot password?', 'نسيت كلمة المرور؟')}</button>}
 
-          <button className="auth-submit" type="submit" disabled={busy || (mode === 'verify' && otp.length !== 6)}>
+          <Action tone="primary" className="auth-submit" type="submit" disabled={busy || (mode === 'verify' && otp.length !== 6)}>
             {busy ? text('Please wait…', 'يرجى الانتظار…') : submitLabel}
-            <svg className="auth-submit-icon" viewBox="0 0 24 24" aria-hidden="true"><path d="M7 17 17 7M7 7h10v10"/></svg>
-          </button>
+            {!busy && <ArrowIcon size={18}/>}
+          </Action>
         </form>
 
         {mode === 'verify' && <div className="auth-resend-row">

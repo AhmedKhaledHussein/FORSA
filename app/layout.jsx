@@ -12,6 +12,7 @@ import './admin-reference.css';
 import './admin-pages.css';
 import './typography.css';
 import './social-follow.css';
+import './liquid-glass.css';
 import SocialFollowModal from './social-follow-modal';
 import AppLaunchExperience from './app-launch';
 import { getSiteUrl } from '../lib/share-metadata.mjs';

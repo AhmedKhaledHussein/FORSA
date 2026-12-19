@@ -180,7 +180,7 @@ test('dashboard notification rate is calculated from recorded provider outcomes'
 test('reference admin layout isolates public CTA styles and uses logical grid areas',()=>{
  const css=read('../app/admin-reference.css');
  const experience=read('../app/experience.css');
- assert.ok(experience.includes('button:not(.admin-stat-card):not(.admin-button):not(.admin-link):not(.admin-action-list button)'));
+ assert.ok(experience.includes(':not(.admin-stat-card):not(.admin-button):not(.admin-link):not(.admin-action-list button)'));
  assert.ok(css.includes('grid-template-areas:"distribution trend tasks"'));
  assert.ok(css.includes('grid-template-areas:"recent activity system"'));
  assert.ok(css.includes('.admin-nav-label{width:auto'));
@@ -194,7 +194,7 @@ test('platform typography separates the Arabic UI from the existing brand font',
  const css=read('../app/typography.css');
  assert.ok(css.includes('--ui-font-ar:var(--forsa-platform-font'));
  assert.ok(css.includes('IBM Plex Sans Arabic'));
- assert.ok(css.includes('--brand-font-ar:Alexandria'));
+ assert.ok(css.includes('--brand-font-ar:var(--forsa-brand-arabic-font),Alexandria'));
  assert.ok(css.includes('.brand b'));
  assert.ok(read('../app/layout.jsx').includes("import './typography.css'"));
  assert.ok(admin.includes('id="admin-report-period"'));

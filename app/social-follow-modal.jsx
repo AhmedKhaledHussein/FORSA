@@ -1,6 +1,7 @@
 'use client';
 
 import { useEffect, useState } from 'react';
+import {Action} from './glass-ui';
 
 const VISIT_KEY = 'forsa-social-follow-visits-v1';
 const SESSION_KEY = 'forsa-social-follow-session-v1';
@@ -78,9 +79,9 @@ export default function SocialFollowModal() {
         aria-describedby="forsa-social-description"
         dir={isArabic ? 'rtl' : 'ltr'}
       >
-        <button className="forsa-social-close" type="button" onClick={close} aria-label={isArabic ? 'إغلاق' : 'Close'}>
+        <Action className="forsa-social-close" onClick={close} aria-label={isArabic ? 'إغلاق' : 'Close'}>
           <svg viewBox="0 0 24 24" aria-hidden="true"><path d="m6 6 12 12M18 6 6 18" fill="none" stroke="currentColor" strokeWidth="2" strokeLinecap="round"/></svg>
-        </button>
+        </Action>
 
         <div className="forsa-social-identity" aria-label={isArabic ? 'فرصة' : 'FORSA'}>
           <img src="/brand/symbol.svg" alt="" />
@@ -117,9 +118,9 @@ export default function SocialFollowModal() {
           ))}
         </div>
 
-        <button className="forsa-social-later" type="button" onClick={close}>
+        <Action className="forsa-social-later" onClick={close}>
           {isArabic ? 'ربما لاحقًا' : 'Maybe later'}
-        </button>
+        </Action>
         <p className="forsa-social-footnote">
           {isArabic ? 'ستظهر هذه الرسالة خلال أول 3 زيارات فقط.' : 'You’ll only see this message during your first 3 visits.'}
         </p>

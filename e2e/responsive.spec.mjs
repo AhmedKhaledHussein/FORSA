@@ -24,49 +24,36 @@ test('PWA manifest, service worker, offline page and generated icons',async({pag
  expect(fallback?.html).toContain("You're offline");
 });
 test('system and purple appearance, mobile dock and guest protected route',async({page})=>{
- await page.setViewportSize({width:390,height:844});await page.emulateMedia({colorScheme:'dark'});await page.addInitScript(()=>localStorage.setItem('forsa-appearance','system'));await page.goto('/');await expect(page.locator('html')).toHaveAttribute('data-theme','dark');await expect(page.locator('.mobile-nav')).toBeVisible();await page.emulateMedia({colorScheme:'light'});await expect(page.locator('html')).toHaveAttribute('data-theme','light');await page.goto('/workspace/notifications');await expect(page.getByRole('heading',{name:'Sign in to continue'})).toBeVisible();
+ await page.setViewportSize({width:390,height:844});await page.emulateMedia({colorScheme:'dark'});await page.addInitScript(()=>localStorage.setItem('forsa-appearance','system'));await page.goto('/');await expect(page.locator('html')).toHaveAttribute('data-theme','dark');await expect(page.locator('.forsa-glisse-tabbar')).toBeVisible();await page.emulateMedia({colorScheme:'light'});await expect(page.locator('html')).toHaveAttribute('data-theme','light');await page.goto('/workspace/notifications');await expect(page.getByRole('heading',{name:'Sign in to continue'})).toBeVisible();
 });
 
-test('iOS-inspired floating glass dock moves one lens and compacts on downward scroll',async({page})=>{
+// The selection must sit on the selected tab in both directions: Glisse itself only lays it out from the left.
+const selectionOffset=dock=>dock.evaluate(bar=>Math.abs(bar.querySelector('.lg-tab[data-selected]').getBoundingClientRect().x-bar.querySelector('.lg-tab-tint').getBoundingClientRect().x));
+for(const lang of ['en','ar'])test('glass dock moves its selection to the open page in '+lang.toUpperCase(),async({page})=>{
  await page.setViewportSize({width:390,height:844});
- await page.addInitScript(()=>{localStorage.setItem('forsa-language','en');localStorage.setItem('forsa-appearance','dark');localStorage.setItem('forsa-social-follow-visits-v1','3');sessionStorage.setItem('forsa-social-follow-session-v1','1')});
+ await page.addInitScript(lang=>{localStorage.setItem('forsa-language',lang);localStorage.setItem('forsa-appearance','dark');localStorage.setItem('forsa-social-follow-visits-v1','3');sessionStorage.setItem('forsa-social-follow-session-v1','1')},lang);
  await page.goto('/',{waitUntil:'domcontentloaded'});
- const dock=page.locator('.mobile-nav');
+ const dock=page.locator('.forsa-glisse-tabbar');
  await expect(dock).toBeVisible();
- await expect(dock).toHaveCSS('border-radius','999px');
- const home=dock.getByRole('button',{name:'Home'});
- const explore=dock.getByRole('button',{name:'Explore'});
- await expect(home).toHaveAttribute('aria-current','page');
- await expect(home.locator('.sr-only')).toHaveCSS('clip','rect(0px, 0px, 0px, 0px)');
- const indicator=dock.locator('.mobile-nav-indicator');
- const before=await indicator.evaluate(node=>getComputedStyle(node).left);
+ await expect.poll(()=>selectionOffset(dock)).toBeLessThan(2);
+ const explore=dock.getByRole('tab',{name:lang==='ar'?'استكشف':'Explore'});
  await explore.click();
- await expect(explore).toHaveAttribute('aria-current','page');
- await expect.poll(()=>indicator.evaluate(node=>getComputedStyle(node).left)).not.toBe(before);
-
- await page.evaluate(()=>{
-  const spacer=document.createElement('div');
-  spacer.dataset.testScrollSpacer='true';
-  spacer.style.cssText='height:1600px;pointer-events:none';
-  document.body.appendChild(spacer);
-  window.scrollTo(0,0);
- });
- await page.evaluate(()=>window.scrollTo(0,180));
- await expect(dock).toHaveAttribute('data-compact','true');
- await expect.poll(()=>dock.evaluate(node=>getComputedStyle(node).transform)).not.toBe('matrix(1, 0, 0, 1, 0, 0)');
- await page.evaluate(()=>window.scrollTo(0,0));
- await expect(dock).toHaveAttribute('data-compact','false');
+ await expect(page).toHaveURL(/\/opportunities/);
+ await expect(explore).toHaveAttribute('aria-selected','true');
+ await expect.poll(()=>selectionOffset(dock)).toBeLessThan(2);
+ await page.mouse.wheel(0,700);
+ await expect(page.locator('.mobile-dock')).toHaveClass(/mobile-dock-compact/);
 });
 
 for(const lang of ['en','ar'])test('finger-driven glass dock selection works in '+lang.toUpperCase(),async({page})=>{
  await page.setViewportSize({width:390,height:844});
  await page.addInitScript(lang=>{localStorage.setItem('forsa-language',lang);localStorage.setItem('forsa-appearance','dark');localStorage.setItem('forsa-social-follow-visits-v1','3');sessionStorage.setItem('forsa-social-follow-session-v1','1')},lang);
  await page.goto('/',{waitUntil:'domcontentloaded'});
- const dock=page.locator('.mobile-nav');
+ const dock=page.locator('.forsa-glisse-tabbar');
  await expect(dock).toBeVisible();
- const home=dock.getByRole('button',{name:lang==='ar'?'الرئيسية':'Home'});
- const explore=dock.getByRole('button',{name:lang==='ar'?'استكشف':'Explore'});
- await expect(home).toHaveAttribute('aria-current','page');
+ const home=dock.getByRole('tab',{name:lang==='ar'?'الرئيسية':'Home'});
+ const explore=dock.getByRole('tab',{name:lang==='ar'?'استكشف':'Explore'});
+ await expect(home).toHaveAttribute('aria-selected','true');
  const start=await home.boundingBox();
  const target=await explore.boundingBox();
  expect(start).not.toBeNull();
@@ -78,5 +65,5 @@ for(const lang of ['en','ar'])test('finger-driven glass dock selection works in 
  await page.mouse.move((sx+tx)/2,(sy+ty)/2,{steps:5});
  await page.mouse.move(tx,ty,{steps:8});
  await page.mouse.up();
- await expect(explore).toHaveAttribute('aria-current','page');
+ await expect(explore).toHaveAttribute('aria-selected','true');
 });

@@ -6,8 +6,8 @@
 .forsa-social-close svg{display:block;width:19px;height:19px;flex:none}
 .forsa-social-identity{display:flex;align-items:center;justify-content:center;gap:10px;margin:0 auto 18px;min-height:46px}
 .forsa-social-identity img{display:block;width:42px;height:42px;flex:0 0 42px;object-fit:contain;filter:drop-shadow(0 3px 8px rgba(113,60,255,.22))}
-.forsa-social-identity span{color:#f5f2ff;font:800 26px/1 Outfit,Arial,sans-serif;letter-spacing:.1px}
-.forsa-social-identity span[lang="ar"]{font:700 27px/1.35 "Alexandria","IBM Plex Sans Arabic",Tahoma,sans-serif;color:#f5f2ff}
+.forsa-social-identity span{color:#f5f2ff;font:700 26px/1 var(--forsa-brand-latin-font),Outfit,Arial,sans-serif;letter-spacing:.1px}
+.forsa-social-identity span[lang="ar"]{font:700 27px/1.35 var(--forsa-brand-arabic-font),"Alexandria","IBM Plex Sans Arabic",Tahoma,sans-serif;color:#f5f2ff}
 .forsa-social-eyebrow{margin:0 0 9px;color:#b99aff;font:700 10px Outfit,Arial,sans-serif;letter-spacing:2px}
 .forsa-social-dialog h2{margin:0 auto 10px;max-width:390px;color:#fff;font-size:clamp(23px,5vw,29px);font-weight:800;line-height:1.45}
 .forsa-social-description{max-width:410px;margin:0 auto 22px;color:#bdb3d3;font-size:14px;line-height:1.9}

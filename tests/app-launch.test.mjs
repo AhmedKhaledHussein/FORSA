@@ -39,7 +39,10 @@ test('only an installed mobile standalone app receives the launch experience', (
 });
 
 test('launch duration covers the full drawing, lockup and exit sequence', () => {
-  assert.equal(APP_LAUNCH_DURATION_MS, 1800);
+  const exit = read('app/app-launch.css').match(/forsa-launch-exit (\d+)ms [^;]*? (\d+)ms both/);
+  assert.ok(exit, 'the exit animation states its duration and delay');
+  assert.ok(APP_LAUNCH_DURATION_MS >= Number(exit[1]) + Number(exit[2]), 'the launch layer must outlive its exit');
+  assert.ok(APP_LAUNCH_DURATION_MS <= 2500, 'opening the app must stay quick');
 });
 
 test('standalone detection is bootstrapped before hydration and the launch layer is mounted globally', () => {
@@ -72,11 +75,10 @@ test('launch is hidden on the website, follows both themes and respects language
   assert.ok(css.includes('html[lang="en"] .forsa-launch-wordmark-en'));
   assert.ok(css.includes('prefers-reduced-motion: reduce'));
   assert.ok(css.includes('stroke-dashoffset'));
-  assert.ok(css.includes('-webkit-text-fill-color: transparent;'));
   assert.ok(css.includes('forsa-launch-wordmark-en'));
   assert.ok(css.includes('forsa-launch-wordmark-ar'));
   assert.ok(css.includes('font-family: var(--forsa-brand-latin-font),Outfit,sans-serif;'));
-  assert.ok(css.includes('font-family: var(--forsa-brand-arabic-font),Tajawal,"Noto Sans Arabic",Tahoma,sans-serif;'));
+  assert.ok(css.includes('font-family: var(--forsa-brand-arabic-font),Alexandria,Tahoma,sans-serif;'));
   assert.ok(!css.includes('font-family: var(--font-en'));
   assert.ok(!css.includes('font-family: var(--font-ar'));
 });

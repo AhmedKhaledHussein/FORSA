@@ -37,11 +37,11 @@ async function activeOpportunities() {
   if (!base || !key) return [];
   try {
     const endpoint = new URL('/rest/v1/opportunities', base);
-    endpoint.searchParams.set('select', 'id,updated_at,last_verified_at');
+    endpoint.searchParams.set('select', 'id,created_at,last_verified_at');
     endpoint.searchParams.set('status', 'eq.active');
     endpoint.searchParams.set('last_verified_at', 'not.is.null');
     endpoint.searchParams.set('or', '(deadline_at.is.null,deadline_at.gt.' + new Date().toISOString() + ')');
-    endpoint.searchParams.set('order', 'updated_at.desc');
+    endpoint.searchParams.set('order', 'created_at.desc');
     endpoint.searchParams.set('limit', '5000');
     const response = await fetch(endpoint, {
       headers: { apikey: key, Authorization: 'Bearer ' + key, Accept: 'application/json' },
@@ -61,6 +61,6 @@ export default async function sitemap() {
   const opportunities = await activeOpportunities();
   return [
     ...staticPages.map(([path, frequency, priority]) => entry(site, path, frequency, priority, now)),
-    ...opportunities.map(row => entry(site, '/opportunities/' + row.id, 'weekly', 0.7, new Date(row.updated_at || row.last_verified_at || now))),
+    ...opportunities.map(row => entry(site, '/opportunities/' + row.id, 'weekly', 0.7, new Date(row.last_verified_at || row.created_at || now))),
   ];
 }

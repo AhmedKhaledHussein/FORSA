@@ -1,311 +1,171 @@
-/* FORSA mobile-installed-app launch sequence. Hidden on regular browser visits. */
+/* FORSA installed-app launch. Hidden on regular browser visits.
+     0–760     a point of light draws the gateway
+   620–1080    colour rises through it from the ground up
+  1000–1340    the star catches, sending out one ring
+  1120–1560    the mark steps aside and the name arrives
+  1340–1860    light passes across the finished mark
+  1900–2300    the view moves through the gateway into the app
+   Only transform, opacity and clip-path move, so it stays smooth while the app loads. */
 .forsa-launch-screen {
-  --forsa-launch-accent: #713CFF;
-  --forsa-launch-star: #F5F2FF;
+  --launch-star: #F5F2FF;
+  --launch-ink: #FFFFFF;
+  --launch-mark: 84px;
+  --launch-gap: 15px;
+  --launch-word: 130px;
+  --launch-shift: calc((var(--launch-word) + var(--launch-gap)) / 2);
+  --launch-ease: cubic-bezier(.22, 1, .36, 1);
   position: fixed;
   inset: 0;
   z-index: 2147483000;
   display: none;
   place-items: center;
   overflow: hidden;
-  isolation: isolate;
-  padding:
-    max(20px, env(safe-area-inset-top))
-    max(20px, env(safe-area-inset-right))
-    max(20px, env(safe-area-inset-bottom))
-    max(20px, env(safe-area-inset-left));
-  opacity: 1;
-  visibility: visible;
-  pointer-events: auto;
   background: #0B0920;
-  color: #F5F2FF;
-  animation: forsa-launch-exit 320ms cubic-bezier(.4, 0, .2, 1) 2.18s forwards;
+  animation: forsa-launch-exit 400ms cubic-bezier(.5, 0, .75, 0) 1900ms both;
   -webkit-font-smoothing: antialiased;
 }
 
-html[data-forsa-installed="true"] .forsa-launch-screen {
-  display: grid;
-}
+html[data-forsa-installed="true"] .forsa-launch-screen { display: grid; }
+html[lang="ar"] .forsa-launch-screen { --launch-word: 119px; }
 
-html[data-theme="dark"] .forsa-launch-screen {
-  --forsa-launch-star: #F5F2FF;
-  background:
-    radial-gradient(ellipse at 50% 48%, rgba(113, 60, 255, .18), transparent 43%),
-    radial-gradient(circle at 18% 18%, rgba(49, 16, 232, .10), transparent 30%),
-    #0B0920;
-  color: #F5F2FF;
-}
-
-html[data-theme="light"] .forsa-launch-screen {
-  --forsa-launch-star: #5630D5;
-  background:
-    radial-gradient(ellipse at 50% 50%, rgba(113, 60, 255, .085) 0%, rgba(113, 60, 255, .025) 32%, transparent 66%),
-    radial-gradient(ellipse at 18% 18%, rgba(193, 138, 255, .055), transparent 38%),
-    linear-gradient(145deg, #FFFFFF 0%, #FBFAFF 52%, #F4F0FC 100%);
-  color: #24164B;
-}
-
+html[data-theme="dark"] .forsa-launch-screen { background: #0A0910; }
+html[data-theme="light"] .forsa-launch-screen { --launch-star: #5630D5; --launch-ink: #24164B; background: #FBFAFF; }
 /* If storage is unavailable before the theme bootstrap, match the device preference. */
 @media (prefers-color-scheme: light) {
-  html:not([data-theme]) .forsa-launch-screen {
-    --forsa-launch-star: #5630D5;
-    background:
-      radial-gradient(ellipse at 50% 48%, rgba(113, 60, 255, .14), transparent 46%),
-      linear-gradient(145deg, #FFFFFF 0%, #F5F2FF 100%);
-    color: #24164B;
-  }
+  html:not([data-theme]) .forsa-launch-screen { --launch-star: #5630D5; --launch-ink: #24164B; background: #FBFAFF; }
 }
 
-.forsa-launch-glow {
+.forsa-launch-aurora {
   position: absolute;
-  width: min(78vw, 420px);
-  aspect-ratio: 1;
-  border-radius: 50%;
-  pointer-events: none;
-  background: radial-gradient(ellipse at 50% 48%, rgba(113, 60, 255, .13), rgba(145, 111, 221, .045) 34%, rgba(193, 138, 255, .018) 52%, transparent 72%);
-  filter: blur(28px);
-  transform: scale(.82);
-  animation: forsa-launch-glow 1.6s ease-in-out .18s both;
+  inset: -20%;
+  background:
+    radial-gradient(38% 30% at 50% 47%, rgba(124, 77, 255, .34), transparent 70%),
+    radial-gradient(46% 34% at 74% 20%, rgba(193, 138, 255, .16), transparent 72%),
+    radial-gradient(50% 36% at 22% 82%, rgba(50, 16, 232, .2), transparent 72%);
+  animation: forsa-launch-aurora 2300ms ease-out both;
 }
+html[data-theme="light"] .forsa-launch-aurora { opacity: .55; }
 
 .forsa-launch-lockup {
-  --forsa-launch-lockup-width: clamp(250px, 76vw, 286px);
-  --forsa-launch-wordmark-width: 150px;
-  --forsa-launch-wordmark-offset: -12px;
   position: relative;
-  z-index: 1;
   display: flex;
-  flex-direction: row;
   align-items: center;
-  justify-content: center;
-  gap: 0;
-  width: 148px;
-  max-width: calc(100vw - 40px);
-  min-height: 148px;
-  direction: inherit;
-  transform: translateZ(0);
-  animation: forsa-launch-lockup-expand 520ms cubic-bezier(.22, 1, .36, 1) 1.14s forwards;
-}
-
-html[lang="ar"] .forsa-launch-lockup {
-  --forsa-launch-lockup-width: clamp(226px, 66vw, 250px);
-  --forsa-launch-wordmark-width: 128px;
-  --forsa-launch-wordmark-offset: 12px;
+  gap: var(--launch-gap);
+  animation: forsa-launch-through 400ms cubic-bezier(.6, 0, .9, .3) 1900ms both;
 }
 
 .forsa-launch-mark {
-  display: block;
-  flex: 0 0 auto;
-  width: 138px;
+  position: relative;
+  flex: none;
+  width: var(--launch-mark);
   aspect-ratio: 252 / 250;
-  filter: drop-shadow(0 0 18px rgba(113, 60, 255, .22));
-  transform: translateZ(0);
-  animation: forsa-launch-mark-shrink 520ms cubic-bezier(.22, 1, .36, 1) 1.14s forwards;
+  animation: forsa-launch-settle 440ms var(--launch-ease) 1120ms both;
+}
+.forsa-launch-mark > svg { position: absolute; inset: 0; width: 100%; height: 100%; overflow: visible; }
+
+.forsa-launch-halo {
+  position: absolute;
+  inset: -55%;
+  border-radius: 50%;
+  background: radial-gradient(closest-side, rgba(139, 92, 255, .5), rgba(113, 60, 255, .12) 58%, transparent);
+  animation: forsa-launch-halo 1500ms ease-out 620ms both;
 }
 
-.forsa-launch-mark svg {
-  display: block;
-  width: 100%;
-  height: 100%;
-  overflow: visible;
-}
-
-.forsa-launch-shape {
-  fill-opacity: 0;
-  stroke: url(#forsa-launch-outline);
-  stroke-width: 2.5;
-  stroke-linecap: round;
-  stroke-linejoin: round;
-  stroke-opacity: 1;
+.forsa-launch-line,
+.forsa-launch-tracer { fill: none; stroke-linecap: round; stroke-linejoin: round; vector-effect: non-scaling-stroke; }
+.forsa-launch-line {
+  stroke: url(#forsa-launch-line);
+  stroke-width: 2.25;
   stroke-dasharray: 1;
   stroke-dashoffset: 1;
-  vector-effect: non-scaling-stroke;
+  animation: forsa-launch-draw 760ms cubic-bezier(.6, .05, .25, 1) both;
 }
-
-.forsa-launch-shape-outer {
-  fill: url(#forsa-launch-fill-main);
-  animation:
-    forsa-launch-draw 720ms cubic-bezier(.55, .05, .35, 1) 80ms both,
-    forsa-launch-fill 320ms ease 720ms forwards;
+.forsa-launch-line-inner { stroke-width: 1.5; animation-duration: 600ms; animation-delay: 170ms; }
+.forsa-launch-tracer {
+  stroke: #FFFFFF;
+  stroke-width: 3.5;
+  stroke-dasharray: .05 1.2;
+  stroke-dashoffset: .05;
+  animation: forsa-launch-trace 760ms cubic-bezier(.6, .05, .25, 1) both;
 }
+html[data-theme="light"] .forsa-launch-tracer { stroke: #A97BFF; }
 
-.forsa-launch-shape-inner {
-  fill: url(#forsa-launch-fill-inner);
-  animation:
-    forsa-launch-draw 650ms cubic-bezier(.55, .05, .35, 1) 240ms both,
-    forsa-launch-fill 320ms ease 880ms forwards;
+.forsa-launch-solid { clip-path: inset(100% -4% 0 -4%); animation: forsa-launch-rise 460ms cubic-bezier(.4, 0, .15, 1) 620ms both; }
+
+.forsa-launch-ring { fill: none; stroke: var(--launch-star); stroke-width: 3; opacity: 0; transform-box: fill-box; transform-origin: center; animation: forsa-launch-ring 520ms ease-out 1060ms both; }
+.forsa-launch-star { fill: var(--launch-star); transform-box: fill-box; transform-origin: center; animation: forsa-launch-star 340ms cubic-bezier(.2, 1.4, .4, 1) 1000ms both; }
+
+.forsa-launch-sheen {
+  position: absolute;
+  inset: 0;
+  overflow: hidden;
+  -webkit-mask: url(/brand/symbol.svg) center / 100% 100% no-repeat;
+  mask: url(/brand/symbol.svg) center / 100% 100% no-repeat;
 }
-
-.forsa-launch-star {
-  fill: var(--forsa-launch-star);
-  opacity: 0;
-  transform-box: fill-box;
-  transform-origin: center;
-  animation: forsa-launch-star-reveal 300ms cubic-bezier(.2, .9, .25, 1.3) 960ms forwards;
+.forsa-launch-sheen::before {
+  content: "";
+  position: absolute;
+  inset: -30% -10%;
+  background: linear-gradient(105deg, transparent 38%, rgba(255, 255, 255, .7) 50%, transparent 62%);
+  animation: forsa-launch-sheen 520ms ease-in-out 1340ms both;
 }
 
 .forsa-launch-wordmark {
-  display: block;
-  flex: 0 0 auto;
-  max-width: 0;
-  overflow: hidden;
-  opacity: 0;
-  white-space: nowrap;
+  flex: none;
+  width: var(--launch-word);
   text-align: start;
-  font-family: var(--forsa-brand-latin-font),Outfit,sans-serif;
-  font-size: 36px;
-  font-weight: 700;
-  letter-spacing: 2px;
-  line-height: 1.25;
-  color: #24164B;
-  transform: translateX(var(--forsa-launch-wordmark-offset));
-  clip-path: inset(0 100% 0 0);
-  animation: forsa-launch-wordmark-reveal 440ms cubic-bezier(.22, 1, .36, 1) 1.42s forwards;
+  white-space: nowrap;
+  color: var(--launch-ink);
+  --launch-from: -22px;
+  --launch-hidden: inset(-20% 100% -20% 0);
+  animation: forsa-launch-name 440ms var(--launch-ease) 1160ms both;
 }
-
-html[dir="rtl"] .forsa-launch-wordmark {
-  clip-path: inset(0 0 0 100%);
-}
+html[dir="rtl"] .forsa-launch-wordmark { --launch-from: 22px; --launch-hidden: inset(-20% 0 -20% 100%); }
+html[dir="rtl"] .forsa-launch-mark { --launch-side: -1; }
 
 .forsa-launch-wordmark-ar,
-.forsa-launch-wordmark-en {
-  display: none;
-  color: #24164B;
-  background: linear-gradient(105deg, #24164B 0%, #3C286E 58%, #6243A2 100%);
-  background-clip: text;
-  -webkit-background-clip: text;
-  -webkit-text-fill-color: transparent;
-}
-
+.forsa-launch-wordmark-en { display: none; }
 html[lang="ar"] .forsa-launch-wordmark-ar {
-  display: inline;
-  font-family: var(--forsa-brand-arabic-font),Tajawal,"Noto Sans Arabic",Tahoma,sans-serif;
-  font-size: 39px;
+  display: inline-block;
+  font-family: var(--forsa-brand-arabic-font),Alexandria,Tahoma,sans-serif;
+  font-size: 41px;
   font-weight: 700;
-  letter-spacing: normal;
+  line-height: 1.5;
 }
-
 html[lang="en"] .forsa-launch-wordmark-en {
-  display: inline;
-  font-family: Outfit,sans-serif;
-  font-size: 35px;
+  display: inline-block;
+  font-family: var(--forsa-brand-latin-font),Outfit,sans-serif;
+  font-size: 37px;
   font-weight: 700;
-  letter-spacing: 2px;
+  letter-spacing: 1px;
+  line-height: 1.3;
 }
 
-@keyframes forsa-launch-draw {
-  to { stroke-dashoffset: 0; }
+@keyframes forsa-launch-draw { to { stroke-dashoffset: 0; } }
+@keyframes forsa-launch-trace {
+  0% { stroke-dashoffset: .05; opacity: 0; }
+  8%, 88% { opacity: 1; }
+  100% { stroke-dashoffset: -.97; opacity: 0; }
 }
+@keyframes forsa-launch-rise { to { clip-path: inset(-4% -4% 0 -4%); } }
+@keyframes forsa-launch-halo { 0% { opacity: 0; transform: scale(.6); } 38% { opacity: 1; transform: scale(1); } 100% { opacity: .45; transform: scale(1.05); } }
+@keyframes forsa-launch-star { from { opacity: 0; transform: scale(0) rotate(-60deg); } to { opacity: 1; transform: none; } }
+@keyframes forsa-launch-ring { 0% { opacity: 0; transform: scale(.3); } 12% { opacity: .9; } 100% { opacity: 0; transform: scale(3.4); } }
+@keyframes forsa-launch-settle { from { transform: translateX(calc(var(--launch-shift) * var(--launch-side, 1))) scale(1.72); } to { transform: none; } }
+@keyframes forsa-launch-name { from { opacity: 0; transform: translateX(var(--launch-from)); clip-path: var(--launch-hidden); } to { opacity: 1; transform: none; clip-path: inset(-20% -10%); } }
+@keyframes forsa-launch-sheen { from { transform: translateX(-75%); } to { transform: translateX(75%); } }
+@keyframes forsa-launch-aurora { from { opacity: 0; transform: scale(.9); } 30% { opacity: 1; } to { transform: scale(1.08); } }
+@keyframes forsa-launch-through { to { opacity: 0; transform: scale(2.6); } }
+@keyframes forsa-launch-exit { 30% { opacity: 1; } to { opacity: 0; visibility: hidden; } }
 
-@keyframes forsa-launch-fill {
-  from { fill-opacity: 0; stroke-opacity: 1; }
-  to { fill-opacity: 1; stroke-opacity: 0; }
-}
-
-@keyframes forsa-launch-star-reveal {
-  0% { opacity: 0; transform: scale(.55) rotate(-18deg); }
-  72% { opacity: 1; transform: scale(1.12) rotate(4deg); }
-  100% { opacity: 1; transform: scale(1) rotate(0); }
-}
-
-@keyframes forsa-launch-lockup-expand {
-  from { width: 148px; gap: 0; }
-  to { width: var(--forsa-launch-lockup-width); gap: 14px; }
-}
-
-@keyframes forsa-launch-mark-shrink {
-  from { width: 138px; }
-  to { width: 80px; }
-}
-
-@keyframes forsa-launch-wordmark-reveal {
-  from {
-    max-width: 0;
-    opacity: 0;
-    transform: translateX(var(--forsa-launch-wordmark-offset));
-    clip-path: inset(0 100% 0 0);
-  }
-  to {
-    max-width: var(--forsa-launch-wordmark-width);
-    opacity: 1;
-    transform: translateX(0);
-    clip-path: inset(0);
-  }
-}
-
-html[dir="rtl"] .forsa-launch-wordmark {
-  animation-name: forsa-launch-wordmark-reveal-rtl;
-}
-
-@keyframes forsa-launch-wordmark-reveal-rtl {
-  from {
-    max-width: 0;
-    opacity: 0;
-    transform: translateX(var(--forsa-launch-wordmark-offset));
-    clip-path: inset(0 0 0 100%);
-  }
-  to {
-    max-width: var(--forsa-launch-wordmark-width);
-    opacity: 1;
-    transform: translateX(0);
-    clip-path: inset(0);
-  }
-}
-
-@keyframes forsa-launch-glow {
-  0% { opacity: .35; transform: scale(.72); }
-  48% { opacity: 1; transform: scale(1); }
-  100% { opacity: .72; transform: scale(.9); }
-}
-
-@keyframes forsa-launch-exit {
-  to {
-    opacity: 0;
-    visibility: hidden;
-    transform: scale(1.012);
-  }
-}
-
-@media (max-width: 360px) {
-  .forsa-launch-lockup { width: 138px; min-height: 136px; }
-  .forsa-launch-mark { width: 128px; }
-  @keyframes forsa-launch-lockup-expand {
-    from { width: 138px; gap: 0; }
-    to { width: var(--forsa-launch-lockup-width); gap: 11px; }
-  }
-  @keyframes forsa-launch-mark-shrink {
-    from { width: 128px; }
-    to { width: 74px; }
-  }
-}
+@media (max-width: 340px) { .forsa-launch-screen { --launch-mark: 74px; } }
 
 @media (prefers-reduced-motion: reduce) {
-  .forsa-launch-screen {
-    animation-duration: 180ms;
-    animation-delay: 480ms;
-  }
-  .forsa-launch-glow,
-  .forsa-launch-lockup,
-  .forsa-launch-mark,
-  .forsa-launch-shape,
-  .forsa-launch-star,
-  .forsa-launch-wordmark {
-    animation: none !important;
-  }
-  .forsa-launch-lockup {
-    width: var(--forsa-launch-lockup-width);
-    gap: 14px;
-  }
-  .forsa-launch-mark { width: 80px; }
-  .forsa-launch-shape { fill-opacity: 1; stroke-opacity: 0; stroke-dashoffset: 0; }
-  .forsa-launch-star { opacity: 1; transform: none; }
-  .forsa-launch-wordmark {
-    max-width: var(--forsa-launch-wordmark-width);
-    opacity: 1;
-    transform: none;
-    clip-path: none;
-  }
+  .forsa-launch-screen *,
+  .forsa-launch-screen *::before { animation: none !important; }
+  .forsa-launch-screen { animation: forsa-launch-exit 200ms linear 900ms both; }
+  .forsa-launch-line { stroke-dashoffset: 0; }
+  .forsa-launch-solid { clip-path: none; }
+  .forsa-launch-tracer,
+  .forsa-launch-sheen { display: none; }
 }
-
-html[data-theme="dark"] .forsa-launch-wordmark-ar,html[data-theme="dark"] .forsa-launch-wordmark-en{color:#fff;background:linear-gradient(105deg,#fff 0%,#eee8ff 58%,#c9b6ff 100%);background-clip:text;-webkit-background-clip:text;-webkit-text-fill-color:transparent}
-@media(prefers-color-scheme:dark){html:not([data-theme]) .forsa-launch-wordmark-ar,html:not([data-theme]) .forsa-launch-wordmark-en{color:#fff;background:linear-gradient(105deg,#fff 0%,#eee8ff 58%,#c9b6ff 100%);background-clip:text;-webkit-background-clip:text;-webkit-text-fill-color:transparent}}

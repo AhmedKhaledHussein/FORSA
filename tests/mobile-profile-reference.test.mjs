@@ -76,8 +76,10 @@ test('mobile profile uses the official FORSA violet palette consistently in both
   assert.ok(profileStyles.includes('--pb-ref-accent:var(--forsa-lightViolet,#9B65FF)'));
   assert.ok(profileStyles.includes('--pb-ref-accent:var(--forsa-violet,#713CFF)'));
   assert.ok(profileStyles.includes('--pb-ref-accent-strong:var(--forsa-primary,#3210E8)'));
-  assert.ok(pwaUi.includes("'--lg-fill':'#8247ff'"));
-  assert.ok(pwaUi.includes("'--lg-foreground':'#f5f2ff'"));
+  const glass = read('../app/liquid-glass.css');
+  assert.match(glass, /html\[data-theme=dark\] \.forsa-glisse-tabbar\{/);
+  assert.match(glass, /html\[data-theme=light\] \.forsa-glisse-tabbar\{/);
+  assert.ok(!pwaUi.includes("'--lg-foreground'"), 'dock colours must follow the theme, not be fixed inline');
   assert.ok(!profileStyles.includes('--pb-dock-accent'));
   assert.doesNotMatch(profileStyles, /#76cfdd|#5b36cb|#08272d|#f4bb38|#3bd68c/i);
   assert.doesNotMatch(profile, /tone:'(?:cyan|amber|violet|green|muted)'/);

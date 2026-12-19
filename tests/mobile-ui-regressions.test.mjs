@@ -101,14 +101,28 @@ test('mobile navigation uses the native Glisse Liquid Glass TabBar',()=>{
   assert.ok(pwaStyles.includes('.forsa-glisse-tabbar'));
   assert.doesNotMatch(pwaStyles,/\.mobile-nav-indicator|\.mobile-nav-item/);
 });
-test('bookmark and carousel controls use fixed compact dimensions',()=>{
-  assert.match(heroStyles,/\.home-layout \.save-opportunity-button,[\s\S]*width:42px!important/);
-  assert.match(heroStyles,/\.home-layout \.rail-arrow,[\s\S]*width:46px!important/);
-  assert.match(heroStyles,/\.home-layout \.actions>button,[\s\S]*min-height:44px!important/);
+const glassStyles=readFileSync(new URL('../app/liquid-glass.css',import.meta.url),'utf8');
+const glassUi=readFileSync(new URL('../app/glass-ui.jsx',import.meta.url),'utf8');
+const homeSource=readFileSync(new URL('../app/home-client.jsx',import.meta.url),'utf8');
+const experienceStyles=readFileSync(new URL('../app/experience.css',import.meta.url),'utf8');
+test('actions share one Glisse button with finger-sized targets',()=>{
+  assert.ok(glassUi.includes("import {Button,Switch} from 'glisse'"));
+  assert.match(glassStyles,/--fx-control:44px/);
+  assert.match(glassStyles,/save-opportunity-button[^}]*--fx-control:42px/);
+  assert.match(glassStyles,/rail-arrow\.rail-arrow\.rail-arrow\{--fx-control:48px/);
+  assert.ok(!homeSource.includes('className="secondary"'));
 });
-test('mobile public header utilities render as unboxed icons while retaining circular avatar',()=>{
-  assert.match(heroStyles,/\.app>header\.public-header \.headerActions>button[\s\S]*border:0!important/);
-  assert.match(heroStyles,/\.app>header\.public-header \.headerActions \.nav-avatar[\s\S]*border-radius:50%!important/);
+test('global button colours never repaint Glisse controls',()=>{
+  const rule=experienceStyles.split('\n').find(line=>line.startsWith('html[data-theme] button:not('));
+  assert.ok(rule.includes(':not([class*="lg-"])'));
+});
+test('the Arabic dock reverses its tabs because Glisse positions its selection left to right',()=>{
+  assert.ok(dock.includes('dir="ltr"'));
+  assert.ok(dock.includes('items={rtl?[...items].reverse():items}'));
+});
+test('long opportunity lists are paged and the clear button reaches the query',()=>{
+  assert.match(homeSource,/list\.slice\(0,cardLimit\)/);
+  assert.ok(homeSource.includes('onValueChange={Q}'));
 });
 
 test('header dropdowns and notification inbox use Glisse Glass instead of hand-built blur surfaces',()=>{

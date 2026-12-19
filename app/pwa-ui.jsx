@@ -5,6 +5,7 @@ import {Icon} from './navigation-ui';
 import {TabBar} from 'glisse';
 import {detectInstalled,normalizeAppVersion} from '../lib/pwa.mjs';
 import {RELEASE_BUILD,RELEASE_VERSION} from '../lib/release.mjs';
+import {Action} from './glass-ui';
 
 const MIN_UPDATE_SCREEN_MS=6000;
 const UPDATE_PROTOCOL_VERSION=2;
@@ -271,14 +272,9 @@ export function PwaNotices({pwa,t}){
    <button ref={actionRef} type="button" className="forsa-update-action" onClick={pwa.update}>{pwa.updateError?t('Retry update','إعادة المحاولة'):t('Update now','تحديث الآن')}</button>
   </section></div>
  )):null;
- return <>{pwa.offline&&<div className="connection-notice" role="status">{t('Offline — online actions are unavailable.','غير متصل — العمليات التي تحتاج للإنترنت غير متاحة.')}</div>}{typeof document!=='undefined'&&updateModal&&createPortal(updateModal,document.body)}{pwa.message==='registration-error'&&<div className="connection-notice" role="status">{t('App installation service unavailable on this page.','خدمة تثبيت التطبيق غير متاحة في هذه الصفحة.')}</div>}{pwa.help&&<div className="pwa-modal-backdrop" onClick={pwa.closeHelp}><section role="dialog" aria-modal="true" aria-label={t('Install FORSA','تثبيت فرصة')} className="pwa-install-dialog" onClick={e=>e.stopPropagation()}><button className="ghost pwa-close" aria-label={t('Close','إغلاق')} onClick={pwa.closeHelp}>×</button><img src="/pwa/icon-dark-192.png" alt="FORSA"/><h2>{t('Install FORSA','تثبيت تطبيق فرصة')}</h2><p>{pwa.ios?t('Open the Share menu, choose Add to Home Screen, then Add. If unavailable, open this site in Safari.','افتح قائمة المشاركة، اختر إضافة إلى الشاشة الرئيسية ثم إضافة. إن لم يظهر الخيار، افتح الموقع في Safari.'):t('Use your browser menu to install this website as an app or add it to your home screen, if supported.','استخدم قائمة المتصفح لتثبيت الموقع كتطبيق أو إضافته إلى الشاشة الرئيسية، إذا كان الخيار مدعومًا.')}</p><button onClick={pwa.closeHelp}>{t('Close','إغلاق')}</button></section></div>}</>;
+ return <>{pwa.offline&&<div className="connection-notice" role="status">{t('Offline — online actions are unavailable.','غير متصل — العمليات التي تحتاج للإنترنت غير متاحة.')}</div>}{typeof document!=='undefined'&&updateModal&&createPortal(updateModal,document.body)}{pwa.help&&<div className="pwa-modal-backdrop" onClick={pwa.closeHelp}><section role="dialog" aria-modal="true" aria-label={t('Install FORSA','تثبيت فرصة')} className="pwa-install-dialog" onClick={e=>e.stopPropagation()}><button className="ghost pwa-close" aria-label={t('Close','إغلاق')} onClick={pwa.closeHelp}>×</button><img src="/pwa/icon-dark-192.png" alt="FORSA"/><h2>{t('Install FORSA','تثبيت تطبيق فرصة')}</h2><p>{pwa.ios?t('Open the Share menu, choose Add to Home Screen, then Add. If unavailable, open this site in Safari.','افتح قائمة المشاركة، اختر إضافة إلى الشاشة الرئيسية ثم إضافة. إن لم يظهر الخيار، افتح الموقع في Safari.'):t('Use your browser menu to install this website as an app or add it to your home screen, if supported.','استخدم قائمة المتصفح لتثبيت الموقع كتطبيق أو إضافته إلى الشاشة الرئيسية، إذا كان الخيار مدعومًا.')}</p><Action tone="primary" onClick={pwa.closeHelp}>{t('Close','إغلاق')}</Action></section></div>}</>;
 }
 
-function MobileDockGlyph({name,active}) {
- if(name==='home'&&active)return <svg width="26" height="26" viewBox="0 0 24 24" aria-hidden="true"><path d="M3.25 10.55 12 3.35l8.75 7.2v8.4a1.35 1.35 0 0 1-1.35 1.35H4.6a1.35 1.35 0 0 1-1.35-1.35z" fill="currentColor"/><path d="M9.2 20.3v-6.4h5.6v6.4" fill="none" stroke="var(--mobile-glass-cutout)" strokeWidth="1.8" strokeLinejoin="round"/></svg>;
- if(name==='bookmark'&&active)return <svg width="26" height="26" viewBox="0 0 24 24" aria-hidden="true" fill="none" stroke="currentColor" strokeWidth="1.8" strokeLinecap="round" strokeLinejoin="round"><path d="M6 3.5h12v17L12 16l-6 4.5z" fill="currentColor" fillOpacity=".18"/></svg>;
- return <Icon name={name} size={26}/>;
-}
 export function MobileDock({pwa,t,user,page,adminArea,authArea,hidden,go,browse,signIn}){
  const ref=useRef(null);
  const [compact,setCompact]=useState(false);
@@ -299,7 +295,7 @@ export function MobileDock({pwa,t,user,page,adminArea,authArea,hidden,go,browse,
   {value:'saved',label:t('Saved','المحفوظات'),icon:<Icon name="bookmark" size={24}/>},
   {value:'profile',label:t('Profile','حسابي'),icon:<Icon name="user" size={24}/>}
  ];
- const activeId=page==='workspace-explore'||page==='explore'?'explore':items.some(item=>item.value===page)?page:null;
+ const activeId=page==='workspace-explore'||page==='explore'?'explore':['dashboard','applications','calendar','notifications','settings','help'].includes(page)?'profile':items.some(item=>item.value===page)?page:null;
  useEffect(()=>{
   const node=ref.current;
   if(!node||!visible){
@@ -338,15 +334,16 @@ export function MobileDock({pwa,t,user,page,adminArea,authArea,hidden,go,browse,
  if(!visible)return null;
  const open=id=>id==='explore'?browse():['for-you','saved','profile'].includes(id)&&!user?signIn():go(id);
  return <div className={'mobile-dock'+(compact?' mobile-dock-compact':'')} ref={ref}>
-  {banner&&<section className="install-banner"><img src="/pwa/icon-dark-192.png" alt="FORSA"/><div><strong>{t('Stay closer to your next opportunity.','خليك أقرب لفرصتك')}</strong><small>{t('Install FORSA for quicker access.','ثبّت فرصة للوصول السريع إلى فرصك.')}</small><button className="install-action" onClick={pwa.install}><Icon name="download" size={16}/><span>{t('Install app','تثبيت التطبيق')}</span></button></div><button className="ghost pwa-close" aria-label={t('Dismiss','إغلاق')} onClick={pwa.dismiss}>×</button></section>}
+  {banner&&<section className="install-banner"><img src="/pwa/icon-dark-192.png" alt="FORSA"/><div><strong>{t('Stay closer to your next opportunity.','خليك أقرب لفرصتك')}</strong><small>{t('Install FORSA for quicker access.','ثبّت فرصة للوصول السريع إلى فرصك.')}</small><Action tone="primary" className="install-action" onClick={pwa.install}><Icon name="download" size={16}/><span>{t('Install app','تثبيت التطبيق')}</span></Action></div><button className="ghost pwa-close" aria-label={t('Dismiss','إغلاق')} onClick={pwa.dismiss}>×</button></section>}
+  {/* Glisse places its selection from the left edge whatever the direction, so Arabic keeps an
+      LTR bar with its tabs reversed: Home still sits on the right. */}
   {!adminArea&&<TabBar
    className="forsa-glisse-tabbar"
    aria-label={t('Mobile navigation','التنقل على الهاتف')}
-   dir={rtl?'rtl':'ltr'}
-   items={items}
+   dir="ltr"
+   items={rtl?[...items].reverse():items}
    value={activeId}
    onValueChange={open}
-   style={{'--lg-fill':'#8247ff','--lg-glass':'rgb(48 39 72 / 0.78)','--lg-foreground':'#f5f2ff','--lg-tab-bend':'0.2','--lg-tab-dispersion':'4'}}
   />}
  </div>
 }

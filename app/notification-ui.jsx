@@ -5,6 +5,7 @@ import {Icon} from './navigation-ui';
 import {Glass} from 'glisse';
 import {getNotificationPanelPosition} from '../lib/notification-position.mjs';
 import {notificationRequest,deviceId,platform,supportsPush,enableDevice,revokeDevice,checkPushOwnership,safeDestination,shouldShowNotificationOnboarding} from '../lib/notifications-client.mjs';
+import {Action,SwitchRow} from './glass-ui';
 const labels={system:['System','النظام'],opportunity:['Opportunities','الفرص'],application:['Applications','التقديمات'],marketing:['Marketing','العروض']};
 const categoryName=(t,key)=>t(...(labels[key]||labels.system));
 const showDate=(value)=>value?new Date(value).toLocaleString(): '—';
@@ -71,7 +72,7 @@ export function NotificationOnboarding({db,user,pwa,t}){
    <h2 id="notification-onboarding-title">{view==='blocked'?t('Notifications are blocked','الإشعارات محظورة'):t('Never miss an opportunity','متفوتش فرصتك')}</h2>
    <p>{view==='blocked'?t('Notifications were blocked on this device. Open iPhone Settings → Notifications → FORSA and allow notifications, then return to the app.','تم حظر الإشعارات على هذا الجهاز. افتح إعدادات iPhone ثم الإشعارات ثم فرصة واسمح بالإشعارات، وبعدها ارجع للتطبيق.'):t('Allow FORSA to notify you about relevant opportunities, application updates and important reminders. You can change your preferences anytime.','اسمح لفرصة بتنبيهك بالفرص المناسبة وتحديثات التقديم والتذكيرات المهمة. تقدر تغيّر تفضيلاتك في أي وقت.')}</p>
    {error&&<ErrorMessage error={error}/>}
-   {view==='show'?<><button type="button" disabled={busy||!data?.configured} onClick={enable}>{busy?t('Enabling…','جارٍ التفعيل…'):t('Enable notifications','تفعيل الإشعارات')}</button><button type="button" className="secondary" disabled={busy} onClick={dismiss}>{t('Not now','ليس الآن')}</button></>:<button type="button" onClick={dismiss}>{t('Close','إغلاق')}</button>}
+   {view==='show'?<><Action tone="primary" disabled={busy||!data?.configured} onClick={enable}>{busy?t('Enabling…','جارٍ التفعيل…'):t('Enable notifications','تفعيل الإشعارات')}</Action><Action disabled={busy} onClick={dismiss}>{t('Not now','ليس الآن')}</Action></>:<Action tone="primary" onClick={dismiss}>{t('Close','إغلاق')}</Action>}
   </section>
  </div>
 }
@@ -161,10 +162,10 @@ export function NotificationBell({t,count,items=[],loading=false,error='',refres
   </section>
   </Glass>,document.body):null;
  return <div className="notification-popover">
-  <button ref={triggerRef} type="button" className="ghost notification-bell" aria-label={t('Notifications','الإشعارات')+(count?' '+count:'')} aria-expanded={open} aria-haspopup="dialog" aria-controls="forsa-notification-bell-panel" onClick={()=>{
+  <Action ref={triggerRef} className="notification-bell" aria-label={t('Notifications','الإشعارات')+(count?' '+count:'')} aria-expanded={open} aria-haspopup="dialog" aria-controls="forsa-notification-bell-panel" onClick={()=>{
    if(open){setOpen(false);return}
    setLocalError('');setPosition(current=>({...current,ready:false}));setOpen(true);
-  }}><Icon name="bell" size={21}/>{count>0&&<span>{count>99?'99+':count}</span>}</button>
+  }}><Icon name="bell" size={21}/>{count>0&&<span>{count>99?'99+':count}</span>}</Action>
   {panel}
  </div>
 }
@@ -189,19 +190,19 @@ function NotificationSettingsPanel({db,user,t,pwa,status,view='all'}){
    {ios&&!pwa?.installed&&<p className="notification-warning">{t('On iPhone or iPad, add FORSA to the Home Screen and open it there before enabling push.','على iPhone أو iPad أضف فرصة إلى الشاشة الرئيسية وافتح التطبيق من هناك أولًا.')}</p>}
    {permission==='denied'&&<p className="notification-warning">{t('Permission was denied. You can change it in your device/browser settings.','تم رفض الإذن. يمكنك تغييره من إعدادات الجهاز أو المتصفح.')}</p>}
    <div className="notification-state nc-device-state"><span>{t('Installed app detected','اكتشاف التطبيق المثبت')}: {pwa?.installed?t('Yes','نعم'):t('Not detected','غير مكتشف')}</span><span>{t('Device subscription','اشتراك الجهاز')}: {current?t('Active','نشط'):t('Not registered','غير مسجل')}</span></div>
-   <div className="actions nc-device-actions">{current?<button type="button" className="secondary" disabled={busy} onClick={()=>run(()=>revokeDevice(db,user),t('This device was revoked.','تم إلغاء اشتراك الجهاز.'))}>{t('Disable this device','إيقاف هذا الجهاز')}</button>:<button type="button" disabled={busy||!data?.configured||!supported||permission==='denied'||ios&&!pwa?.installed} onClick={()=>run(()=>enableDevice(db,user,data.publicKey),t('Subscription registered.','تم تسجيل اشتراك الجهاز.'))}>{t('Enable notifications','تفعيل الإشعارات')}</button>}</div>
+   <div className="actions nc-device-actions">{current?<Action disabled={busy} onClick={()=>run(()=>revokeDevice(db,user),t('This device was revoked.','تم إلغاء اشتراك الجهاز.'))}>{t('Disable this device','إيقاف هذا الجهاز')}</Action>:<Action tone="primary" disabled={busy||!data?.configured||!supported||permission==='denied'||ios&&!pwa?.installed} onClick={()=>run(()=>enableDevice(db,user,data.publicKey),t('Subscription registered.','تم تسجيل اشتراك الجهاز.'))}>{t('Enable notifications','تفعيل الإشعارات')}</Action>}</div>
   </>}
   {showPreferences&&prefs&&<form className="notification-preferences nc-preferences-form" onSubmit={e=>{e.preventDefault();run(()=>notificationRequest(db,'preferences',{prefs:{...prefs,quiet_start:prefs.quiet_start?.slice(0,5)||null,quiet_end:prefs.quiet_end?.slice(0,5)||null}}),t('Preferences saved','تم حفظ التفضيلات'))}}>
    <h3>{t('Notification preferences','تفضيلات الإشعارات')}</h3>
-   {[[ 'push_enabled','Enable push for registered devices','السماح بإشعارات الأجهزة المسجلة'],['opportunity_alerts','Opportunity alerts','تنبيهات الفرص'],['application_alerts','Application alerts','تحديثات التقديم'],['system_alerts','System alerts','تنبيهات النظام'],['marketing_alerts','Opt in to marketing messages','الموافقة على الرسائل التسويقية'],['deadline_reminders','Deadline reminders','تذكيرات المواعيد']].map(([key,en,ar])=><label className="check" key={key}><input type="checkbox" checked={!!prefs[key]} disabled={key==='push_enabled'&&!devices.some(d=>d.valid)} onChange={e=>setPrefs({...prefs,[key]:e.target.checked})}/>{t(en,ar)}</label>)}
+   {[[ 'push_enabled','Enable push for registered devices','السماح بإشعارات الأجهزة المسجلة'],['opportunity_alerts','Opportunity alerts','تنبيهات الفرص'],['application_alerts','Application alerts','تحديثات التقديم'],['system_alerts','System alerts','تنبيهات النظام'],['marketing_alerts','Opt in to marketing messages','الموافقة على الرسائل التسويقية'],['deadline_reminders','Deadline reminders','تذكيرات المواعيد']].map(([key,en,ar])=><SwitchRow key={key} checked={prefs[key]} disabled={key==='push_enabled'&&!devices.some(d=>d.valid)} onChange={value=>setPrefs({...prefs,[key]:value})}>{t(en,ar)}</SwitchRow>)}
    <div className="notification-reminder-options">{[168,72,24,1].map(h=><label className="check" key={h}><input type="checkbox" checked={(prefs.reminder_hours||[]).includes(h)} onChange={e=>setPrefs({...prefs,reminder_hours:e.target.checked?[...(prefs.reminder_hours||[]),h]:(prefs.reminder_hours||[]).filter(v=>v!==h)})}/>{h===168?t('7 days','7 أيام'):h===72?t('3 days','3 أيام'):h===24?t('24 hours','24 ساعة'):t('1 hour','ساعة واحدة')}</label>)}</div>
    <div className="formgrid nc-quiet-hours">
     <label>{t('Quiet hours start','بداية ساعات الهدوء')}<input type="time" value={prefs.quiet_start?.slice(0,5)||''} onChange={e=>setPrefs({...prefs,quiet_start:e.target.value||null})}/></label>
     <label>{t('Quiet hours end','نهاية ساعات الهدوء')}<input type="time" value={prefs.quiet_end?.slice(0,5)||''} onChange={e=>setPrefs({...prefs,quiet_end:e.target.value||null})}/></label>
     <label>{t('Time zone (IANA)','المنطقة الزمنية')}<input value={prefs.timezone||'UTC'} maxLength={80} onChange={e=>setPrefs({...prefs,timezone:e.target.value})}/></label>
-    <button type="button" className="secondary" onClick={()=>setPrefs({...prefs,timezone:Intl.DateTimeFormat().resolvedOptions().timeZone})}>{t('Use device time zone','استخدم توقيت الجهاز')}</button>
+    <Action onClick={()=>setPrefs({...prefs,timezone:Intl.DateTimeFormat().resolvedOptions().timeZone})}>{t('Use device time zone','استخدم توقيت الجهاز')}</Action>
    </div>
-   <button disabled={busy}>{t('Save preferences','حفظ التفضيلات')}</button>
+   <Action tone="primary" type="submit" disabled={busy}>{t('Save preferences','حفظ التفضيلات')}</Action>
   </form>}
   {showDevices&&<div className="nc-connected-devices">
    {view==='all'&&<h3>{t('Connected devices','الأجهزة المتصلة')}</h3>}
@@ -209,7 +210,7 @@ function NotificationSettingsPanel({db,user,t,pwa,status,view='all'}){
     <span className="nc-device-icon"><Icon name={d.platform==='ios'||d.platform==='android'?'phone':'system'} size={22}/></span>
     <div className="nc-device-copy"><strong>{d.platform==='ios'?'iPhone / iPad':d.platform==='android'?'Android':d.platform==='desktop'?'Desktop':t('Other device','جهاز آخر')}{d.device_id===local?' · '+t('This device','هذا الجهاز'):''}</strong><small>{d.valid?t('Active','نشط'):t('Inactive','غير نشط')} · {t('Last active','آخر نشاط')}: {showDate(d.updated_at)}</small></div>
     <span className={'nc-device-status '+(d.valid?'is-active':'')}>{d.valid?t('Connected','متصل'):t('Inactive','غير نشط')}</span>
-    {d.valid&&<button type="button" className="secondary" disabled={busy} onClick={()=>{if(confirm(t('Revoke this device?','إلغاء اشتراك هذا الجهاز؟')))run(()=>revokeDevice(db,user,d.id),t('Device revoked','تم إلغاء الجهاز'))}}>{t('Revoke','إلغاء')}</button>}
+    {d.valid&&<Action disabled={busy} onClick={()=>{if(confirm(t('Revoke this device?','إلغاء اشتراك هذا الجهاز؟')))run(()=>revokeDevice(db,user,d.id),t('Device revoked','تم إلغاء الجهاز'))}}>{t('Revoke','إلغاء')}</Action>}
    </article>)}</div>}
   </div>}
  </section>;
@@ -272,7 +273,7 @@ export function NotificationInbox({db,user,t,pwa,inbox,navigate,ar=false,deadlin
   {tab==='inbox'&&<>
    <section className="panel nc-inbox-panel">
     <div className="nc-inbox-panel-heading"><div><h2>{t('Inbox','صندوق الإشعارات')} <small>{formatCount(inbox.count)} {t('unread','غير مقروءة')}</small></h2><p>{t('Your latest notifications, organized by date.','أحدث إشعاراتك مرتبة حسب التاريخ.')}</p></div>
-     <div className="nc-inbox-actions"><button type="button" className="secondary" disabled={busy||!inbox.count} onClick={()=>act(null,'read')}><Icon name="check-circle" size={15}/>{t('Mark all as read','تحديد الكل كمقروء')}</button><button type="button" className="ghost" disabled={busy||inbox.loading} onClick={refreshAll}><Icon name="refresh" size={15}/>{t('Refresh','تحديث')}</button></div>
+     <div className="nc-inbox-actions"><Action disabled={busy||!inbox.count} onClick={()=>act(null,'read')}><Icon name="check-circle" size={15}/>{t('Mark all as read','تحديد الكل كمقروء')}</Action><button type="button" className="ghost" disabled={busy||inbox.loading} onClick={refreshAll}><Icon name="refresh" size={15}/>{t('Refresh','تحديث')}</button></div>
     </div>
     <div className="nc-inbox-toolbar"><label className="nc-inbox-search"><Icon name="search" size={17}/><input type="search" value={search} onChange={e=>Q(e.target.value)} placeholder={t('Search notifications…','ابحث في الإشعارات…')}/></label>
      <div className="nc-inbox-filters">{[['all','All','الكل'],['unread','Unread','غير مقروءة'],['opportunity','Opportunities','الفرص'],['application','Applications','التقديمات'],['system','System','النظام'],['marketing','Offers','العروض']].map(([key,en,arLabel])=><button type="button" key={key} className={filter===key?'is-active':''} aria-pressed={filter===key} onClick={()=>F(key)}>{t(en,arLabel)}</button>)}</div>
@@ -291,6 +292,6 @@ export function NotificationInbox({db,user,t,pwa,inbox,navigate,ar=false,deadlin
   </>}
   {tab==='settings'&&<NotificationSettingsPanel db={db} user={user} t={t} pwa={pwa} status={status} view="preferences"/>}
   {tab==='devices'&&<NotificationSettingsPanel db={db} user={user} t={t} pwa={pwa} status={status} view="devices"/>}
-  {tab==='deadlines'&&<section className="panel nc-full-deadlines"><div className="nc-inbox-panel-heading"><div><h2>{t('Upcoming deadlines','المواعيد القادمة')}</h2><p>{t('Keep track of saved opportunities and application deadlines.','تابع مواعيد الفرص المحفوظة والتقديمات.')}</p></div></div>{!deadlineRemindersEnabled?<div className="nc-empty-state"><Icon name="calendar" size={28}/><strong>{t('Deadline reminders are disabled','تذكيرات المواعيد متوقفة')}</strong><p>{t('Enable deadline reminders in notification settings.','فعّل تذكيرات المواعيد من إعدادات التنبيه.')}</p><button type="button" className="secondary" onClick={()=>T('settings')}>{t('Open settings','فتح الإعدادات')}</button></div>:<NotificationDeadlineList items={deadlineItems} t={t} ar={ar} onOpen={onOpenDeadline}/>}</section>}
+  {tab==='deadlines'&&<section className="panel nc-full-deadlines"><div className="nc-inbox-panel-heading"><div><h2>{t('Upcoming deadlines','المواعيد القادمة')}</h2><p>{t('Keep track of saved opportunities and application deadlines.','تابع مواعيد الفرص المحفوظة والتقديمات.')}</p></div></div>{!deadlineRemindersEnabled?<div className="nc-empty-state"><Icon name="calendar" size={28}/><strong>{t('Deadline reminders are disabled','تذكيرات المواعيد متوقفة')}</strong><p>{t('Enable deadline reminders in notification settings.','فعّل تذكيرات المواعيد من إعدادات التنبيه.')}</p><Action onClick={()=>T('settings')}>{t('Open settings','فتح الإعدادات')}</Action></div>:<NotificationDeadlineList items={deadlineItems} t={t} ar={ar} onOpen={onOpenDeadline}/>}</section>}
  </div>;
 }
