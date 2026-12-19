@@ -85,23 +85,18 @@ test('mobile profile overview is a vertical profile and editor is a separate vie
 });
 
 
-test('mobile glass dock uses five equal fixed slots with a contained selection lens',()=>{
-  assert.ok(dock.includes('<nav'));
-  assert.ok(dock.includes('className="mobile-nav"'));
-  assert.ok(dock.includes('mobile-nav-item'));
-  assert.ok(dock.includes('className="mobile-nav-indicator"'));
-  assert.ok(dock.includes('onDockClick(id)'));
-  assert.ok(dock.includes('(rtl?[...items].reverse():items)'));
-  assert.doesNotMatch(dock,/import \{TabBar\} from 'glisse'/);
-  assert.match(pwaStyles,/grid-template-columns:repeat\(5,minmax\(0,1fr\)\)/);
-  assert.match(pwaStyles,/height:72px!important/);
-  assert.match(pwaStyles,/\.mobile-nav-indicator[\s\S]*max-width:calc\(20% - 2px\)/);
-});
-test('mobile dock labels and icons remain inside each equal-width slot',()=>{
-  assert.match(pwaStyles,/\.mobile-nav-item,[\s\S]*width:100%!important/);
-  assert.match(pwaStyles,/\.mobile-nav-label[\s\S]*font-size:10px!important/);
-  assert.match(pwaStyles,/\.mobile-nav-icon svg[\s\S]*width:25px!important/);
-  assert.ok(pwaStyles.includes('env(safe-area-inset-bottom)'));
+test('mobile navigation uses the native Glisse Liquid Glass TabBar',()=>{
+  assert.ok(dock.includes("import {TabBar} from 'glisse'"));
+  assert.ok(dock.includes('<TabBar'));
+  assert.ok(dock.includes('className="forsa-glisse-tabbar"'));
+  assert.ok(dock.includes('onValueChange={open}'));
+  assert.ok(dock.includes("value={activeId}"));
+  assert.ok(dock.includes("value:'for-you'"));
+  assert.ok(dock.includes("value:'saved'"));
+  assert.ok(dock.includes("value:'profile'"));
+  assert.ok(layout.includes("import 'glisse/styles.css'"));
+  assert.ok(pwaStyles.includes('.forsa-glisse-tabbar'));
+  assert.doesNotMatch(pwaStyles,/\.mobile-nav-indicator|\.mobile-nav-item/);
 });
 test('bookmark and carousel controls use fixed compact dimensions',()=>{
   assert.match(heroStyles,/\.home-layout \.save-opportunity-button,[\s\S]*width:42px!important/);
