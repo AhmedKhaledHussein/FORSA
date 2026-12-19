@@ -939,7 +939,7 @@ html[data-theme="light"]{
 }
 .hero-search .lg-button{border-radius:999px!important;min-height:42px!important;padding-inline:22px!important}
 .filters input,.filters select,.admin-header-search,.admin-header-search input,
-.nav-popover,.admin-header-results,.popover-item,
+.admin-header-results,.popover-item,
 .dialog.panel,.admin-card,.admin-dashboard-grid .admin-card{
  background:var(--forsa-glass-bg)!important;
  border-color:var(--forsa-glass-border)!important;
@@ -964,7 +964,7 @@ input:focus,select:focus,textarea:focus{
  box-shadow:0 0 0 3px color-mix(in srgb,var(--forsa-glass-accent) 18%,transparent)!important;
 }
 @media(prefers-reduced-transparency:reduce){
- .hero-search,.filters input,.filters select,.nav-popover,.admin-header-search,
+ .hero-search,.filters input,.filters select,.admin-header-search,
  .admin-header-results,.dialog.panel,.admin-card,.op,.panel,.category{
   backdrop-filter:none!important;-webkit-backdrop-filter:none!important;
   background:var(--surface,#17132a)!important;
@@ -1169,3 +1169,12 @@ html[data-theme="light"] .forsa-liquid-tabbar.lg-tab-bar .lg-tab[data-selected]{
  .home-layout .rail-arrow{flex-basis:44px!important;width:44px!important;min-width:44px!important;height:44px!important;min-height:44px!important}
  .home-layout .actions>button,.home-layout .actions>a{min-height:42px!important;padding:9px 13px!important}
 }
+
+/* Glisse header menus: layout only; the library supplies the Liquid Glass material. */
+.nav-dropdown{position:relative;min-width:0}
+.nav-popover{position:absolute;z-index:180;top:calc(100% + 10px);inset-inline-end:0;min-width:220px;max-width:min(340px,calc(100vw - 24px));max-height:min(70dvh,560px);overflow:auto;overscroll-behavior:contain;color:var(--fg);}
+.nav-popover .popover-item{width:100%;min-height:42px;display:flex;align-items:center;gap:10px;border:0!important;border-radius:12px!important;background:transparent!important;box-shadow:none!important;text-align:start;color:var(--fg)}
+.nav-popover .popover-item:hover,.nav-popover .popover-item:focus-visible{background:color-mix(in srgb,var(--lg-fill,#8247ff) 16%,transparent)!important}
+.nav-popover .account-summary{display:flex;align-items:center;gap:12px;padding:8px 10px 12px;min-width:0}
+.nav-popover .account-summary>div{display:grid;gap:3px;min-width:0;overflow-wrap:anywhere}
+@media(max-width:767px){.nav-popover{max-width:calc(100vw - 20px);max-height:calc(100dvh - 110px)}}
